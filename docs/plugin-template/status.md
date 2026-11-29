@@ -3,7 +3,7 @@
 > 更新时间：2026-11-29
 > 代码仓库：[OrzMC/PluginTemplate](https://github.com/OrzMC/PluginTemplate)
 > 父仓库集成路径：`tools/PluginTemplate`
-> 当前子仓库 main：`f7a7856`
+> 当前子仓库 main：`ee2cf4f`
 > v1.0.0 范围：Paper 26.3 + Folia 26.3；GitHub Releases + Hangar + Modrinth
 
 ## 已完成
@@ -18,7 +18,7 @@
 | P5.5.1–P5.5.4 | provenance、只读 Project Registry、GitHub 只读发现、版本 drift report、多项目 Registry disposable 验收 | 子仓库 PR #42–#50 |
 | P5.6 | 只读多项目升级规划，串联 Registry、pinned drift 与三方 planner | [子仓库 PR #51](https://github.com/OrzMC/PluginTemplate/pull/51)，merge `cd9d060`；CI #46259549763 + CodeQL #46259549725 success |
 | P5.6.1 | 七项目端到端 planner acceptance：plan_ready/current/blocked/unknown、冲突候选、共享 base comparison、项目文件/HEAD/worktree 位级不变 | [子仓库 PR #54](https://github.com/OrzMC/PluginTemplate/pull/54)，merge `07154a3`；CI 与 CodeQL 均通过；[验收记录](https://github.com/OrzMC/PluginTemplate/blob/main/docs/acceptance/p5-6-1-multi-project-planner.md) |
-| P2.5 初始实现 | Paper/Folia 共用 Global/Region/Entity/Async one-shot scheduler；任务归属 Module ResourceScope；配置 reload I/O 异步执行并按 sender context 回送 | [子仓库 PR #56](https://github.com/OrzMC/PluginTemplate/pull/56)，merge `f7a7856`；CI #46263737110 + CodeQL #46263737149 success；MockBukkit scheduler tests |
+| P2.5 初始实现与证据文档 | Paper/Folia 共用 Global/Region/Entity/Async one-shot scheduler；任务归属 Module ResourceScope；配置 reload I/O 异步执行并按 sender context 回送；补齐 Folia audit、runtime acceptance 和 smoke 证据 | [子仓库 PR #56](https://github.com/OrzMC/PluginTemplate/pull/56)，merge `f7a7856`；[文档 PR #57](https://github.com/OrzMC/PluginTemplate/pull/57)，merge `ee2cf4f`；CI #46263737110/#46264280233、CodeQL #46263737149/#46264280249 均通过 |
 | P2.5 Paper smoke | Paper 26.3 build 263、Java 25：插件启用、`/template`、reload、正常关闭、退出码 0 | CI #46263737110 / paper-smoke |
 | P2.5 Folia smoke | Folia 26.3 build 29、Java 25：插件启用、`/template`、reload、正常关闭、退出码 0；仅在 disposable JAR copy 注入测试用 `folia-supported: true`，原始产物不变 | CI #46263737110 / folia-smoke；[验收流程](https://github.com/OrzMC/PluginTemplate/blob/main/docs/folia-acceptance.md) |
 

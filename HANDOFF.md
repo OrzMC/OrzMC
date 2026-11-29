@@ -249,11 +249,11 @@ python3 scripts/verify/check.py        # 父仓库组合校验（登记表一致
 | 项 | 内容 |
 |---|---|
 | **独立仓库** | [OrzMC/PluginTemplate](https://github.com/OrzMC/PluginTemplate)，父仓库挂载路径 `tools/PluginTemplate`。 |
-| **当前指针** | 本 PR 将父仓库 gitlink 更新到子仓库 main `f7a785624494bdcf7da4cd3d20eb52edfd427b42`（短 SHA `f7a7856`）。 |
+| **当前指针** | 本 PR 将父仓库 gitlink 更新到子仓库 main `ee2cf4f20810012e19c2e7514ad452bff94778cb`（短 SHA `ee2cf4f`）。 |
 | **v1.0.0 目标** | Java 25；Paper 26.3 + Folia 26.3；GitHub Releases + Hangar + Modrinth。详细范围见子仓库 `docs/v1.0.0-release-plan.md`。 |
 | **P1 基线** | Java 25 / Gradle Kotlin DSL / `plugin-core` + `plugin-paper`；Paper 26.3 build 263 隔离服务器验收通过。 |
 | **P5 安全升级体系** | P5.1–P5.6.1 已全部完成。P5.6 PR #51（`cd9d060`）；P5.6.1 七项目 planner acceptance PR #54（`07154a3`），覆盖 plan_ready/current/blocked/unknown、冲突候选、共享 base comparison 与项目/worktree 只读不变性。自动升级仍关闭。 |
-| **P2.5 初始实现** | 子仓库 PR #56 已合并（`f7a7856`）：Paper/Folia 共用 Global/Region/Entity/Async scheduler；任务归属模块 ResourceScope；配置 reload I/O 异步执行，回复回到 entity/region/global 上下文。 |
+| **P2.5 初始实现** | 子仓库 PR #56 已合并（`f7a7856`），文档证据 PR #57 已合并（`ee2cf4f`）：Paper/Folia 共用 Global/Region/Entity/Async scheduler；任务归属模块 ResourceScope；配置 reload I/O 异步执行，回复回到 entity/region/global 上下文。 |
 | **CI / CodeQL** | CI #46263737110 与 CodeQL #46263737149 均 success；Gradle/Python 测试、样例项目构建/JAR、Paper smoke 与 Folia smoke 全部通过。 |
 | **Paper smoke** | Paper 26.3 build 263、Java 25：插件启用、`/template`、配置 reload、正常关闭、退出码 0。 |
 | **Folia smoke** | Folia 26.3 build 29、Java 25：插件启用、`/template`、配置 reload、正常关闭、退出码 0。当前 smoke 仅在 disposable JAR copy 中临时注入 `folia-supported: true`，原始 JAR 未修改；这不是完整 Folia 兼容验收。 |
@@ -537,6 +537,14 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
 - 本轮只修改父仓库子模块登记与文档；未改 `tools/RealTime`、`plugin`（OrzMCPlugin）或模板业务代码。父仓库 PR 保持 Draft，不自动合并。
 
 ## 5. 会话日志（Session Log，只追加，最新在最上）
+
+### 2026-11-29 — AI（PluginTemplate P2.5 文档证据收尾与父指针同步）
+
+- 子仓库 PR [#57](https://github.com/OrzMC/PluginTemplate/pull/57) 已合并（`ee2cf4f`）：Roadmap 标记 P2.5 完成；Folia audit、P2 runtime design 和 Folia acceptance 记录 PR #56、CI #46263737110、CodeQL #46263737149、Paper 26.3 build 263 与 Folia 26.3 build 29 smoke 证据。
+- Folia smoke 仍是基础 console smoke，使用 disposable JAR copy 注入 `folia-supported: true`；实际 plugin.yml 尚未声明兼容。P2.6/P2.7 的玩家实体、区域、跨区移动和退休回调验收仍待完成。
+- 父仓库上一轮 PR #268 已同步子模块到 `f7a7856`；本 PR 再将 `tools/PluginTemplate` gitlink 更新到最新子仓库 main `ee2cf4f`，同步状态表和 HANDOFF。
+- 下一步：P2.6/P2.7 Folia 完整兼容验收；之后实现 Hangar/Modrinth tag-only 发布，再完成 v1.0.0 新项目/Agent 接手验收。
+
 
 ### 2026-11-29 — AI（PluginTemplate P5.6.1 收尾 + P2.5 Folia scheduler 基础合并）
 
