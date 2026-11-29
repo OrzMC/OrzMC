@@ -3,7 +3,7 @@
 > 更新时间：2026-11-29
 > 代码仓库：[OrzMC/PluginTemplate](https://github.com/OrzMC/PluginTemplate)
 > 父仓库集成路径：`tools/PluginTemplate`
-> 当前子仓库 main：`0c7b760`
+> 当前子仓库 main：`51efaed`
 
 ## 已完成
 
@@ -41,8 +41,9 @@
 | P5.3 | 基于真实模板副本和 initializer 生成项目的升级演练：模板修改/新增/删除、package path 归一化、user-owned 文件忽略、用户改动冲突、server.properties 保护；验证规划器只读 | [子仓库 PR #34](https://github.com/OrzMC/PluginTemplate/pull/34)，已合并 `81dfb11`；CI #46228534292 build + Paper smoke success，CodeQL #46228534264 success |
 | P5.4 设计 | 明确事务式 PR-only 升级边界；拆分 P5.4a 本地三方合并/暂存与 P5.4b 隔离 worktree、验证、推送和 PR 创建；禁止主工作区写入、自动删除、强推和自动合并 | [子仓库 PR #35](https://github.com/OrzMC/PluginTemplate/pull/35)，已合并 `d60ca67`；CI #46229149966 build + Paper smoke success，CodeQL #46229149960 success |
 | P5.4a | 本地升级准备器：三方文本合并，保留不重叠的用户修改；冲突/不安全路径整体中止；显式输出项目外 staging bundle；删除候选只报告，不写回项目 | [子仓库 PR #36](https://github.com/OrzMC/PluginTemplate/pull/36)，已合并 `8f972d5`；CI #46229554226 build + Paper smoke success，CodeQL #46229554228 success；首次测试失败后修正 fixture 并复跑全绿 |
-| P5.4c（准备阶段） | 独立生成项目端到端验收手册、只读环境预检工具及预检单元测试；CI build + Paper smoke、CodeQL 均通过。真实项目执行仍待本地操作员完成 | [子仓库 PR #38](https://github.com/OrzMC/PluginTemplate/pull/38)，已合并 `0c7b760`；CI Run #46232427826、CodeQL #46232427812 success；验收文档 `docs/acceptance/p5-4c-real-project.md` |
+| P5.4c | 真实生成项目端到端验收：两轮执行，第一轮发现 D1/D2/D4/D5/D6，修复后第二轮 PASS；preflight ready、planner 无误报、三方合并保留用户修改、staging/dry-run/publish 符合边界，生成项目 CI（含 41 个 Python 测试）通过，8 个负向/恢复用例全部通过。一次性仓库/PR 已删除，原始证据保留在仓库外 | [验收记录](https://github.com/OrzMC/PluginTemplate/blob/main/docs/acceptance/p5-4c-real-project.md)；子仓库 PR #39/#40/#41；第二轮 PR head `2aded86`，3 个 allowlist 文件，`+7/-2` |
 | P5.4b | 隔离 worktree PR 发布器：校验模板/项目 HEAD 与 clean Git snapshots；merge 文件必须已跟踪、add 目标必须不存在；显式 `--publish` 后才运行构建、推送分支并创建 PR；失败保留恢复状态，不自动合并 | [子仓库 PR #37](https://github.com/OrzMC/PluginTemplate/pull/37)，已合并 `0981595`；CI #46230291415 build + Paper smoke success，CodeQL #46230291449 success；使用本地 bare remote + fake gh CLI 完成发布流程集成测试 |
+| P5.4d（验收缺陷修复） | 修复身份替换双向对称/整词匹配、生成项目首次 CI、Python 缓存产物误纳入 managed glob、符号链接 manifest 误判；修正 push 状态提示与 planner 语义文档 | [PR #39](https://github.com/OrzMC/PluginTemplate/pull/39) `2edf640`；[PR #40](https://github.com/OrzMC/PluginTemplate/pull/40) `5b4bd22`；[PR #41](https://github.com/OrzMC/PluginTemplate/pull/41) `51efaed`；CI build/Paper smoke/CodeQL 通过 |
 
 ## 当前配置约定
 
