@@ -10,7 +10,7 @@
 | 阶段 | 范围 | 当前状态 | 退出条件 |
 |---|---|---|---|
 | P1 | Java 25 / Gradle / Core + Paper 最小模板 | 已完成 | Paper 26.3 build 263 隔离真机验收通过 |
-| P2 | 生命周期、配置、命令、调度和 Folia 线程安全 | P2.1–P2.5 已合并；P2.6/P2.7 待完成 | 同一发布 JAR 在 Paper/Folia 26.3 完整验收；再声明 Folia 支持 |
+| P2 | 生命周期、配置、命令、调度和 Folia 线程安全 | P2.1–P2.5 已合并；P2.6 源码审计/单测已合并；P2.7 live scheduler harness 已通过，sender/cross-region 最终验收待完成 | 同一发布 JAR 在 Paper/Folia 26.3 完整验收；再声明 Folia 支持 |
 | P3 | 测试、CI、CodeQL、依赖与安全设置 | CI/CodeQL/Paper+Folia smoke 已实现；仓库安全设置核验待完成 | 全量测试和安全门禁通过 |
 | P4 | 初始化与发布 | 初始化器/GitHub Release 已实现；Hangar/Modrinth 待实现 | Tag 驱动同一 JAR 发布到 GitHub Releases、Hangar、Modrinth |
 | P5 | 模板安全演进 | P5.1–P5.6.1 已完成 | 冻结 Registry/planner 架构，只修复证据支持的缺陷 |
@@ -43,9 +43,11 @@
 
 - [x] Paper 26.3 build 263 基础 smoke：插件加载、命令、配置 reload、正常关闭。
 - [x] Folia 26.3 build 29 基础 smoke：插件加载、命令、配置 reload、正常关闭（当前为测试 JAR 注入 metadata）。
-- [ ] Player entity scheduler、跨区域移动后任务仍跟随实体。
-- [ ] Entity retirement callback 与任务取消行为。
-- [ ] Region/global/async 调度上下文验证。
+- [x] Live Folia harness: Global/Region/Entity/Async scheduler + region block read + live entity task + entity retirement callback (CI #46266136287; CodeQL #46266136232).
+- [ ] Player command reply via EntityScheduler; entity task continuity while crossing regions.
+- [x] Entity retirement callback and cancellation contract exercised by live harness.
+- [x] Region/global/async scheduler paths exercised by live harness.
+- [ ] BlockCommandSender response returns to its owning region.
 - [ ] 模块关闭时待执行任务取消；运行中异步工作不得访问已停用的 Bukkit 状态。
 - [ ] 无 thread-ownership/region violation 日志。
 - [ ] 在真实发布候选 JAR 添加 `folia-supported: true` 后，重新执行 Folia smoke，确认不再需要测试 metadata 注入。

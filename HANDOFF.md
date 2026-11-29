@@ -249,14 +249,14 @@ python3 scripts/verify/check.py        # 父仓库组合校验（登记表一致
 | 项 | 内容 |
 |---|---|
 | **独立仓库** | [OrzMC/PluginTemplate](https://github.com/OrzMC/PluginTemplate)，父仓库挂载路径 `tools/PluginTemplate`。 |
-| **当前指针** | 本 PR 将父仓库 gitlink 更新到子仓库 main `9146338f9099943085664534312380aa1fd5a1d1`（短 SHA `9146338`）。 |
+| **当前指针** | 本 PR 将父仓库 gitlink 更新到子仓库 main `0a011b5c9ebc6ba5ffb1236573134f70de2c1a5a`（短 SHA `0a011b5`）。 |
 | **v1.0.0 目标** | Java 25；Paper 26.3 + Folia 26.3；GitHub Releases + Hangar + Modrinth。详细范围见子仓库 `docs/v1.0.0-release-plan.md`。 |
 | **P1 基线** | Java 25 / Gradle Kotlin DSL / `plugin-core` + `plugin-paper`；Paper 26.3 build 263 隔离服务器验收通过。 |
 | **P5 安全升级体系** | P5.1–P5.6.1 已全部完成。P5.6 PR #51（`cd9d060`）；P5.6.1 七项目 planner acceptance PR #54（`07154a3`），覆盖 plan_ready/current/blocked/unknown、冲突候选、共享 base comparison 与项目/worktree 只读不变性。自动升级仍关闭。 |
 | **P2.5 初始实现** | 子仓库 PR #56 已合并（`f7a7856`），文档证据 PR #57 已合并（`ee2cf4f`）：Paper/Folia 共用 Global/Region/Entity/Async scheduler；任务归属模块 ResourceScope；配置 reload I/O 异步执行，回复回到 entity/region/global 上下文。 |
 | **CI / CodeQL** | CI #46263737110 与 CodeQL #46263737149 均 success；Gradle/Python 测试、样例项目构建/JAR、Paper smoke 与 Folia smoke 全部通过。 |
 | **Paper smoke** | Paper 26.3 build 263、Java 25：插件启用、`/template`、配置 reload、正常关闭、退出码 0。 |
-| **Folia smoke** | Folia 26.3 build 29、Java 25：插件启用、`/template`、配置 reload、正常关闭、退出码 0。当前 smoke 仅在 disposable JAR copy 中临时注入 `folia-supported: true`，原始 JAR 未修改；这不是完整 Folia 兼容验收。 |
+| **Folia smoke** | Folia 26.3 build 29、Java 25：插件启用、`/template`、配置 reload、正常关闭、退出码 0。独立 live harness 另验证 Global/Region/Entity/Async 调度、region block read、live entity task、真实实体移除与 retirement callback（CI #46266136287；CodeQL #46266136232）。主插件 smoke 仍只在 disposable JAR copy 中临时注入 `folia-supported: true`，原始 JAR 未修改；玩家命令回复、命令方块 sender、跨区移动及真实 metadata 最终验收仍未完成。 |
 | **尚未完成** | P2.6 全量线程安全审计与回归；P2.7 玩家 EntityScheduler、RegionScheduler、跨区域移动、实体退休回调和同一真实候选 JAR 双端验收；GitHub Dependency Graph/安全设置核验；Hangar/Modrinth 发布链路；v1.0.0 新项目/Agent 接手验收。 |
 | **真机与生产边界** | 本轮只使用 GitHub-hosted runner 的 disposable Paper/Folia 服务端；未触碰生产 OrzMC 服务器、世界、插件、配置或数据。 |
 | **红线** | `tools/RealTime` 与 `plugin`（OrzMCPlugin）保持只读。 |
@@ -537,6 +537,15 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
 - 本轮只修改父仓库子模块登记与文档；未改 `tools/RealTime`、`plugin`（OrzMCPlugin）或模板业务代码。父仓库 PR 保持 Draft，不自动合并。
 
 ## 5. 会话日志（Session Log，只追加，最新在最上）
+
+### 2026-11-29 — AI（PluginTemplate P2.7 live Folia scheduler harness）
+
+- 子仓库 PR [#59](https://github.com/OrzMC/PluginTemplate/pull/59) 已合并（`0a011b5`）：新增独立 `foliaAcceptance` source set 与测试插件 JAR，不进入正式模板 JAR；CI Folia smoke 安装该 harness。
+- Folia 26.3 STABLE build 29、Temurin 25.0.5.1 真实运行通过：GlobalRegionScheduler、RegionScheduler（所属区域 block read）、EntityScheduler（live ArmorStand）、AsyncScheduler、实体移除触发 retirement callback；runner 检测到 `FOLIA_ACCEPTANCE_PASS`，服务器正常关闭，退出码 0。
+- CI #46266136287、CodeQL #46266136232 success；Paper smoke 同样通过。主插件的 `folia-supported: true` 仍仅在 disposable 测试 JAR 中注入，真实 descriptor 尚未声明。
+- 剩余 P2.7：真实玩家命令回复 EntityScheduler、命令方块回复 RegionScheduler、实体/玩家跨 region 移动后任务连续性；随后以正式 metadata JAR 重跑 Paper/Folia 双端验收。
+- 本 PR 将父仓库 `tools/PluginTemplate` gitlink 更新到 `0a011b5`，同步 status、roadmap、README 和 HANDOFF。
+
 
 ### 2026-11-29 — AI（PluginTemplate P2.6 源码审计与回归测试）
 
