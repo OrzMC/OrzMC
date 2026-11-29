@@ -3,7 +3,7 @@
 > 更新时间：2026-11-29
 > 代码仓库：[OrzMC/PluginTemplate](https://github.com/OrzMC/PluginTemplate)
 > 父仓库集成路径：`tools/PluginTemplate`
-> 当前子仓库 main：`d60ca67`
+> 当前子仓库 main：`8f972d5`
 
 ## 已完成
 
@@ -40,6 +40,7 @@
 | P5.2 | 只读三方升级规划器：校验 base/project/target 模板身份和版本；归一化初始化器替换；分类 update/add/already-current/user-modified/conflict/delete-candidate/protected；不写文件、不联网、不自动解决冲突 | [子仓库 PR #33](https://github.com/OrzMC/PluginTemplate/pull/33)，已合并 `c444107`；CI #46228069478 build + Paper smoke success，CodeQL #46228069500 success |
 | P5.3 | 基于真实模板副本和 initializer 生成项目的升级演练：模板修改/新增/删除、package path 归一化、user-owned 文件忽略、用户改动冲突、server.properties 保护；验证规划器只读 | [子仓库 PR #34](https://github.com/OrzMC/PluginTemplate/pull/34)，已合并 `81dfb11`；CI #46228534292 build + Paper smoke success，CodeQL #46228534264 success |
 | P5.4 设计 | 明确事务式 PR-only 升级边界；拆分 P5.4a 本地三方合并/暂存与 P5.4b 隔离 worktree、验证、推送和 PR 创建；禁止主工作区写入、自动删除、强推和自动合并 | [子仓库 PR #35](https://github.com/OrzMC/PluginTemplate/pull/35)，已合并 `d60ca67`；CI #46229149966 build + Paper smoke success，CodeQL #46229149960 success |
+| P5.4a | 本地升级准备器：三方文本合并，保留不重叠的用户修改；冲突/不安全路径整体中止；显式输出项目外 staging bundle；删除候选只报告，不写回项目 | [子仓库 PR #36](https://github.com/OrzMC/PluginTemplate/pull/36)，已合并 `8f972d5`；CI #46229554226 build + Paper smoke success，CodeQL #46229554228 success；首次测试失败后修正 fixture 并复跑全绿 |
 
 ## 当前配置约定
 
@@ -68,7 +69,7 @@ Minecraft Java/Paper 没有标准 `--accept-eula` 启动参数。维护者已确
 3. CodeQL 已合并，PR 和 main 扫描均成功，专用构建禁用 Gradle build cache 并强制重跑任务，避免 FROM-CACHE 导致源码提取为空。
 4. P4.3：执行一次手动 Release workflow build-only 验收；如需验证自动创建 Release，需先确认允许推送测试 tag（会在 GitHub 创建 Release 和公开资产）。Hangar/Modrinth 发布作为可选后续阶段，必须由用户提供项目 ID 和发布凭据，不在模板中保存密钥。
 5. P5.4a：实现本地三方合并引擎和全量暂存事务，先在临时 Git 仓库测试；默认只读，冲突时不得产生任何暂存结果。\n6. P5.4b：基于独立 Git worktree 创建升级分支，运行生成项目验证后显式推送并创建 PR；PR 不自动合并，删除候选仍只报告。
-5. P2.5 Folia 仍单独评估：先补充 Paper Lifecycle API/Brigadier 命令可测性评估，再设计 global/region/entity/async 独立实现、线程安全审查和真实 Folia smoke；完成前不声明 Folia 支持。
+6. P2.5 Folia 仍单独评估：先补充 Paper Lifecycle API/Brigadier 命令可测性评估，再设计 global/region/entity/async 独立实现、线程安全审查和真实 Folia smoke；完成前不声明 Folia 支持。
 
 ## 不变约束
 
