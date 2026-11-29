@@ -3,7 +3,7 @@
 > 更新时间：2026-11-29
 > 代码仓库：[OrzMC/PluginTemplate](https://github.com/OrzMC/PluginTemplate)
 > 父仓库集成路径：`tools/PluginTemplate`
-> 当前子仓库 main：`6a59bca`
+> 当前子仓库 main：`e3b1fa5`
 
 ## 已完成
 
@@ -45,6 +45,7 @@
 | P5.4c | 真实生成项目端到端验收，两轮执行后 PASS：preflight ready、planner 零误报、三方合并/staging/dry-run/publish 符合安全边界，生成项目 CI 与 41 个 Python 测试通过，8 个负向/恢复用例全部通过；一次性验收仓库已删除，原始证据留在仓库外 | [验收记录](https://github.com/OrzMC/PluginTemplate/blob/main/docs/acceptance/p5-4c-real-project.md)；子仓库 PR #38；验收 PR head `2aded86`，3 文件 allowlist、`+7/-2`，从未合并 |
 | P5.4d | 修复真实验收发现的模板缺陷：身份替换双向对称/整词匹配、生成项目 CI、Python 缓存产物过滤、符号链接 manifest 拒绝及 push 状态提示；自动升级仍关闭 | [子仓库 PR #39](https://github.com/OrzMC/PluginTemplate/pull/39)、[#40](https://github.com/OrzMC/PluginTemplate/pull/40)、[#41](https://github.com/OrzMC/PluginTemplate/pull/41)，均已合并；CI build/Paper smoke/CodeQL 均通过 |
 | P5.5.1 | 生成项目来源元数据：template ID/version/repository、精确 source commit、project UUID、UTC 初始化时间写入 `project-info.json`；要求模板源为 clean Git checkout，旧项目保持兼容 | [子仓库 PR #42](https://github.com/OrzMC/PluginTemplate/pull/42)，已合并 `6a59bca`；CI #46255051415 build + Paper smoke success，CodeQL #46255051409 success；[元数据规范](https://github.com/OrzMC/PluginTemplate/blob/main/docs/project-provenance.md) |
+| P5.5.2a（基础阶段） | 只读、本地优先 Project Registry：显式登记 owner/repository 与工作区相对 checkout，读取模板身份、P5.5.1 provenance、Git HEAD/cleanliness；报告 legacy/mismatch/missing/unsafe；不联网、不写项目。GitHub 授权范围内的远程发现仍待完成 | [子仓库 PR #43](https://github.com/OrzMC/PluginTemplate/pull/43)，已合并 `e3b1fa5`；CI #46256013729 build + Paper smoke success，CodeQL #46256013716 success；[Registry 规范](https://github.com/OrzMC/PluginTemplate/blob/main/docs/project-registry.md) |
 
 ## 当前配置约定
 
@@ -73,7 +74,7 @@ Minecraft Java/Paper 没有标准 `--accept-eula` 启动参数。维护者已确
 3. CodeQL 已合并，PR 和 main 扫描均成功，专用构建禁用 Gradle build cache 并强制重跑任务，避免 FROM-CACHE 导致源码提取为空。
 4. P4.3：执行一次手动 Release workflow build-only 验收；如需验证自动创建 Release，需先确认允许推送测试 tag（会在 GitHub 创建 Release 和公开资产）。Hangar/Modrinth 发布作为可选后续阶段，必须由用户提供项目 ID 和发布凭据，不在模板中保存密钥。
 5. P5.4c：**已执行并通过**（2026-11-29，模板基线 `2edf640`）。两轮执行：第一轮暴露模板既有缺陷 D1/D2/D4/D5/D6，修复后（子仓库 #39 `2edf640`）第二轮 PASS；随后 #40（`5b4bd22`）修掉 D8/D9 两个 planner 健壮性问题。第二轮 preflight ready、planner 零误报、staging/dry-run/publish 全按预期、生成项目 CI 绿、8 个负向/恢复用例全通过；一次性验收仓库已删除，原始证据留在仓库外，摘要见子仓库 `docs/acceptance/p5-4c-real-project.md`。**自动升级暂不启用**：口径为“全自动合并，否则不做”，门槛见子仓库 `docs/template-upgrades.md`；tag 仍不打，待功能稳定后再评估。
-6. P5.5.1 已完成并合入（子仓库 PR #42，`6a59bca`），新生成项目记录不可变来源 commit 与 project UUID；下一步 P5.5.2 只读 Project Registry，先显式登记仓库，再做授权范围内发现，不修改下游项目。
+6. P5.5.1 已完成（子仓库 PR #42，`6a59bca`）。P5.5.2a 本地只读 Registry 基础已合入（PR #43，`e3b1fa5`）；下一步补充 GitHub 授权范围内的只读远程发现，再做版本差异报告。
 7. P2.5 Folia 仍单独评估：先补充 Paper Lifecycle API/Brigadier 命令可测性评估，再设计 global/region/entity/async 独立实现、线程安全审查和真实 Folia smoke；完成前不声明 Folia 支持。
 
 ## 不变约束
