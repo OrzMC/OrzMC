@@ -3,7 +3,7 @@
 > 更新时间：2026-11-29
 > 代码仓库：[OrzMC/PluginTemplate](https://github.com/OrzMC/PluginTemplate)
 > 父仓库集成路径：`tools/PluginTemplate`
-> 当前子仓库 main：`34a31c1`（Hangar/Modrinth tag-only 发布集成与 fail-closed 验证已合并）
+> 当前子仓库 main：`1f8967c`（Hangar/Modrinth 发布集成、fail-closed 验证及验收文档已合并）
 > v1.0.0 范围：Paper 26.3 + Folia 26.3；GitHub Releases + Hangar + Modrinth
 
 ## 已完成
