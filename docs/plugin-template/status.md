@@ -3,7 +3,7 @@
 > 更新时间：2026-11-29
 > 代码仓库：[OrzMC/PluginTemplate](https://github.com/OrzMC/PluginTemplate)
 > 父仓库集成路径：`tools/PluginTemplate`
-> 当前子仓库 main：`384f3b5`
+> 当前子仓库 main：`a4a411c`
 
 ## 已完成
 
@@ -33,6 +33,7 @@
 | P3.14 | 修复 CodeQL 在 Gradle FROM-CACHE 场景下无法捕获 Java 编译的问题；CodeQL 专用构建关闭 build cache 并 rerun tasks | [子仓库 PR #26](https://github.com/OrzMC/PluginTemplate/pull/26)，PR CI #45967584648、CodeQL #45967584670 success；main CI #45967828428、CodeQL #45967828374 success，main SARIF 上传成功，merge `577b264` |
 | P3.15 | Fork PR 也执行 CodeQL 查询；仅关闭 fork PR 的 SARIF 上传，可信任 PR/main/schedule 正常上传 | [子仓库 PR #27](https://github.com/OrzMC/PluginTemplate/pull/27)，PR CI #45968419043、CodeQL #45968419045、main CI #45968683011、CodeQL #45968682975 均 success，merge `384f3b5` |
 | P3.16 | 首次定时 Nightly Paper Compatibility 全链路验收：最新 STABLE 解析、SHA-256 校验、Paper 启动、插件命令/reload、干净关闭及 evidence artifact | [CI Run #46136136828](https://github.com/OrzMC/PluginTemplate/actions/runs/46136136828)，2026-11-28 scheduled run success；Paper 26.3 build 263、Java 25；artifact 5,170 bytes |
+| P4.1 | 安全项目初始化器：项目/插件名、Java package、命令、权限前缀参数化；默认 Dry Run、显式 Apply、原子 staging、禁止覆盖既有目录；生成项目自动 Gradle build 与 JAR 检查 | [子仓库 PR #29](https://github.com/OrzMC/PluginTemplate/pull/29)，已合并 `a4a411c`；CI #46226392803 build + Paper smoke success，CodeQL #46226392798 success；生成样例项目构建和 JAR 检查通过 |
 
 ## 当前配置约定
 
@@ -59,7 +60,8 @@ Minecraft Java/Paper 没有标准 `--accept-eula` 启动参数。维护者已确
 1. 管理员需在 `OrzMC/PluginTemplate` → Settings → Security → Code security and analysis 启用 Dependency graph，并核对 Dependabot alerts/security updates、Secret scanning/push protection；CI Run #45968683137 已确认依赖图生成成功，但提交因 Dependency graph disabled 被 GitHub 拒绝。启用后重新运行 Dependency Submission workflow。
 2. 首次定时 nightly 已于 2026-11-28 成功（CI Run #46136136828）：Paper 26.3 build 263、Java 25、插件启动、命令/reload、干净关闭及 5,170-byte evidence artifact 全部通过；继续观察后续每日运行。
 3. CodeQL 已合并，PR 和 main 扫描均成功，专用构建禁用 Gradle build cache 并强制重跑任务，避免 FROM-CACHE 导致源码提取为空。
-4. Paper YAML adapter 已有 MockBukkit 覆盖；下一步补充 Paper Lifecycle API/Brigadier 命令可测性评估与验证策略，再独立评估 P2.5 Folia adapter。Folia 必须具备 global/region/entity/async 独立实现、线程安全审查和真实 Folia smoke 后才能声明支持。
+4. P4.2：完善初始化器生成后的独立仓库初始化、版本/作者/许可证元数据和交接说明；随后实现 GitHub Release 自动化。Hangar/Modrinth 发布作为可选后续阶段，必须由用户提供项目 ID 和发布凭据，不在模板中保存密钥。
+5. P2.5 Folia 仍单独评估：先补充 Paper Lifecycle API/Brigadier 命令可测性评估，再设计 global/region/entity/async 独立实现、线程安全审查和真实 Folia smoke；完成前不声明 Folia 支持。
 
 ## 不变约束
 
