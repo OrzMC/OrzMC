@@ -1,6 +1,6 @@
 # OrzMC PluginTemplate 方案
 
-> 状态：P5.1–P5.6.1 已完成；P2.5 Paper/Folia scheduler 基础与双端 smoke 已合并；P2.6/P2.7 Folia 完整兼容验收、Hangar/Modrinth 发布仍待完成
+> 状态：P5.1–P5.6.1 已完成；P2.5/P2.6 自动化 Folia 基础已合并；P2.7 交互式 Folia sender-context 验收待完成；Hangar/Modrinth tag-only 发布集成已合并，真实市场上传待配置项目 ID/Token
 > 最后更新：2026-11-29
 > 目标仓库：`OrzMC/PluginTemplate`（已创建）
 > 本文档归属：`OrzMC/OrzMC` 父仓库的伞级方案；模板代码最终进入独立仓库，不进入父仓库子模块目录。
