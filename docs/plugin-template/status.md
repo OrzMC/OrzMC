@@ -3,7 +3,7 @@
 > 更新时间：2026-11-29
 > 代码仓库：[OrzMC/PluginTemplate](https://github.com/OrzMC/PluginTemplate)
 > 父仓库集成路径：`tools/PluginTemplate`
-> 当前子仓库 main：`11d84d8`
+> 当前子仓库 main：`1d89a21`
 
 ## 已完成
 
@@ -35,6 +35,7 @@
 | P3.16 | 首次定时 Nightly Paper Compatibility 全链路验收：最新 STABLE 解析、SHA-256 校验、Paper 启动、插件命令/reload、干净关闭及 evidence artifact | [CI Run #46136136828](https://github.com/OrzMC/PluginTemplate/actions/runs/46136136828)，2026-11-28 scheduled run success；Paper 26.3 build 263、Java 25；artifact 5,170 bytes |
 | P4.1 | 安全项目初始化器：项目/插件名、Java package、命令、权限前缀参数化；默认 Dry Run、显式 Apply、原子 staging、禁止覆盖既有目录；生成项目自动 Gradle build 与 JAR 检查 | [子仓库 PR #29](https://github.com/OrzMC/PluginTemplate/pull/29)，已合并 `a4a411c`；CI #46226392803 build + Paper smoke success，CodeQL #46226392798 success；生成样例项目构建和 JAR 检查通过 |
 | P4.2 | 项目版本/描述/作者/MIT License 元数据参数化；Gradle `-Pversion` release override；tag 驱动 GitHub Release 自动构建、JAR 检查、SHA-256 和 Release assets；手动运行只构建不发布 | [子仓库 PR #30](https://github.com/OrzMC/PluginTemplate/pull/30)，已合并 `11d84d8`；CI #46226928679 build + Paper smoke success，CodeQL #46226928634 success；Release workflow YAML syntax validated，实际 tag 发布验收仍待首个测试 tag |
+| P4.3 | 生成项目集成测试显式传入 version/description/author，使用 `-Pversion=1.2.3` 构建，并从最终 JAR 验证 plugin.yml version 和 description | [子仓库 PR #31](https://github.com/OrzMC/PluginTemplate/pull/31)，已合并 `1d89a21`；CI #46227171146 build + Paper smoke success，CodeQL #46227171096 success |
 
 ## 当前配置约定
 
