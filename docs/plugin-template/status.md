@@ -3,7 +3,7 @@
 > 更新时间：2026-11-29
 > 代码仓库：[OrzMC/PluginTemplate](https://github.com/OrzMC/PluginTemplate)
 > 父仓库集成路径：`tools/PluginTemplate`
-> 当前子仓库 main：`0a011b5`
+> 当前子仓库 main：`062944c`
 > v1.0.0 范围：Paper 26.3 + Folia 26.3；GitHub Releases + Hangar + Modrinth
 
 ## 已完成
@@ -24,13 +24,13 @@
 
 ## 尚未完成 / 当前阶段
 
-P2.6 源码审计与 MockBukkit 回归测试已通过子仓库 PR #58 合并（`9146338`）；CI #46265024016 与 CodeQL #46265024047 success。P2.7 新增 live Folia scheduler harness（PR #59，`0a011b5`），CI #46266136287 与 CodeQL #46266136232 success；Folia 26.3 build 29 实际验证 Global/Region/Entity/Async、区域内 block read、真实实体任务与退休回调。仍待 player command response、command-block region response、跨区移动和正式 descriptor 验收。
+P2.6 源码审计与 MockBukkit 回归测试已通过子仓库 PR #58 合并（`9146338`）；CI #46265024016 与 CodeQL #46265024047 success。P2.7 live Folia scheduler harness（PR #59，`0a011b5`）及跨 region EntityScheduler 验证（PR #60，`5705e48`）均已合并；CI #46266576646/#46267048835 与 CodeQL #46266576654/#46267048837 success。Folia 26.3 build 29 实际验证 Global/Region/Entity/Async、region block read、实体任务、实体退休回调，以及 teleportAsync 跨 region 后复用 captured EntityScheduler。交互验收交接见子仓库 `docs/folia-interactive-acceptance-handoff.md`。仍待 player command response、command-block region response 和真实 descriptor 最终验收。
 
 | 阶段 | 任务 | 退出条件 |
 |---|---|---|
 | P2.6 | 完成全量 Folia 线程安全审计；补足实体退休/取消竞态、玩家命令上下文、region 调度和跨区域状态测试 | Paper/Folia API 调用点与共享状态均有审查证据；自动化测试通过 |
 | P2.7 | 完整 Folia 26.3 运行时验收 | 玩家 EntityScheduler、RegionScheduler、Global/Async、退休回调、模块关闭、无线程违规；同一真实候选 JAR 在 Paper/Folia 均通过 |
-| P3 收敛 | 核对 Dependency Graph、Dependabot、Secret Scanning、Push Protection 等仓库安全设置 | 安全设置核验完成并记录 |
+| P3 收敛 | 核对 Dependency Graph、Dependabot、Secret Scanning、Push Protection 等仓库安全设置 | 安全设置核验完成并记录；当前 Dependency Submission workflow 因 repository Dependency Graph 未启用而失败 |
 | P4.4 | Hangar + Modrinth 发布实现 | 同一 tag、同一版本、同一 JAR SHA-256 发布到 GitHub Releases/Hangar/Modrinth；PR/手动构建不发布 |
 | M3 | 新项目/Agent 独立接手验收、v1.0.0 发布 | 全新 clone 初始化、构建、测试、Paper/Folia 验收、三平台发布和 HANDOFF 全通过 |
 
