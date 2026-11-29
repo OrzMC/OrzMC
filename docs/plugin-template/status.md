@@ -70,7 +70,7 @@ Minecraft Java/Paper 没有标准 `--accept-eula` 启动参数。维护者已确
 2. 首次定时 nightly 已于 2026-11-28 成功（CI Run #46136136828）：Paper 26.3 build 263、Java 25、插件启动、命令/reload、干净关闭及 5,170-byte evidence artifact 全部通过；继续观察后续每日运行。
 3. CodeQL 已合并，PR 和 main 扫描均成功，专用构建禁用 Gradle build cache 并强制重跑任务，避免 FROM-CACHE 导致源码提取为空。
 4. P4.3：执行一次手动 Release workflow build-only 验收；如需验证自动创建 Release，需先确认允许推送测试 tag（会在 GitHub 创建 Release 和公开资产）。Hangar/Modrinth 发布作为可选后续阶段，必须由用户提供项目 ID 和发布凭据，不在模板中保存密钥。
-5. P5.4c：按 `docs/acceptance/p5-4c-real-project.md` 在本地创建独立 `PluginTemplateAcceptance` 仓库，完成 happy path 与负向/恢复场景，收集证据；目前仅完成手册和只读 preflight 工具，真实生成项目验收尚未执行。
+5. P5.4c：**已执行并通过**（2026-11-29，模板基线 `2edf640`）。两轮执行：第一轮暴露模板既有缺陷 D1/D2/D4/D5/D6，修复后（子仓库 #39 `2edf640`）第二轮 PASS；随后 #40（`5b4bd22`）修掉 D8/D9 两个 planner 健壮性问题。第二轮 preflight ready、planner 零误报、staging/dry-run/publish 全按预期、生成项目 CI 绿、8 个负向/恢复用例全通过；一次性验收仓库已删除，原始证据留在仓库外，摘要见子仓库 `docs/acceptance/p5-4c-real-project.md`。**自动升级暂不启用**：口径为“全自动合并，否则不做”，门槛见子仓库 `docs/template-upgrades.md`；tag 仍不打，待功能稳定后再评估。
 6. P2.5 Folia 仍单独评估：先补充 Paper Lifecycle API/Brigadier 命令可测性评估，再设计 global/region/entity/async 独立实现、线程安全审查和真实 Folia smoke；完成前不声明 Folia 支持。
 
 ## 不变约束
