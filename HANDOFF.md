@@ -249,7 +249,7 @@ python3 scripts/verify/check.py        # 父仓库组合校验（登记表一致
 | 项 | 内容 |
 |---|---|
 | **独立仓库** | [OrzMC/PluginTemplate](https://github.com/OrzMC/PluginTemplate)，父仓库挂载路径 `tools/PluginTemplate`。 |
-| **当前指针** | 本 PR 将父仓库 gitlink 更新到子仓库 main `ee2cf4f20810012e19c2e7514ad452bff94778cb`（短 SHA `ee2cf4f`）。 |
+| **当前指针** | 本 PR 将父仓库 gitlink 更新到子仓库 main `9146338f9099943085664534312380aa1fd5a1d1`（短 SHA `9146338`）。 |
 | **v1.0.0 目标** | Java 25；Paper 26.3 + Folia 26.3；GitHub Releases + Hangar + Modrinth。详细范围见子仓库 `docs/v1.0.0-release-plan.md`。 |
 | **P1 基线** | Java 25 / Gradle Kotlin DSL / `plugin-core` + `plugin-paper`；Paper 26.3 build 263 隔离服务器验收通过。 |
 | **P5 安全升级体系** | P5.1–P5.6.1 已全部完成。P5.6 PR #51（`cd9d060`）；P5.6.1 七项目 planner acceptance PR #54（`07154a3`），覆盖 plan_ready/current/blocked/unknown、冲突候选、共享 base comparison 与项目/worktree 只读不变性。自动升级仍关闭。 |
@@ -537,6 +537,15 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
 - 本轮只修改父仓库子模块登记与文档；未改 `tools/RealTime`、`plugin`（OrzMCPlugin）或模板业务代码。父仓库 PR 保持 Draft，不自动合并。
 
 ## 5. 会话日志（Session Log，只追加，最新在最上）
+
+### 2026-11-29 — AI（PluginTemplate P2.6 源码审计与回归测试）
+
+- 子仓库 PR [#58](https://github.com/OrzMC/PluginTemplate/pull/58) 已合并（`9146338`）：移除配置存储在异步 reload 路径中冗余的 `JavaPlugin.saveResource` 调用；缺失文件由 ConfigService 默认值初始化；新增缺失配置文件、AsyncScheduler 非主线程、EntityScheduler retired callback 合同测试。
+- 源码审计：Core 仅使用 JDK 类型；生产代码未发现旧 BukkitScheduler/main-thread 假设；当前示例无共享 gameplay state/world/entity listener；命令回复分别路由到 entity/region/global context。
+- CI #46265024016 与 CodeQL #46265024047 success；Paper/Folia smoke 均通过。
+- 重要边界：MockBukkit 无法真实模拟实体 remove/退休，测试使用 EntityScheduler proxy 模拟“已退休时 callback + null task”合同；真实 Folia entity retirement、玩家跨 region、block command region 仍待 P2.7 验收。
+- 本 PR 将父仓库 `tools/PluginTemplate` gitlink 更新到 `9146338`，并同步 status 与 HANDOFF。
+
 
 ### 2026-11-29 — AI（PluginTemplate P2.5 文档证据收尾与父指针同步）
 
