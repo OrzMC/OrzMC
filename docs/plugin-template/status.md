@@ -3,7 +3,7 @@
 > 更新时间：2026-11-29
 > 代码仓库：[OrzMC/PluginTemplate](https://github.com/OrzMC/PluginTemplate)
 > 父仓库集成路径：`tools/PluginTemplate`
-> 当前子仓库 main：`8f972d5`
+> 当前子仓库 main：`0981595`
 
 ## 已完成
 
@@ -41,6 +41,7 @@
 | P5.3 | 基于真实模板副本和 initializer 生成项目的升级演练：模板修改/新增/删除、package path 归一化、user-owned 文件忽略、用户改动冲突、server.properties 保护；验证规划器只读 | [子仓库 PR #34](https://github.com/OrzMC/PluginTemplate/pull/34)，已合并 `81dfb11`；CI #46228534292 build + Paper smoke success，CodeQL #46228534264 success |
 | P5.4 设计 | 明确事务式 PR-only 升级边界；拆分 P5.4a 本地三方合并/暂存与 P5.4b 隔离 worktree、验证、推送和 PR 创建；禁止主工作区写入、自动删除、强推和自动合并 | [子仓库 PR #35](https://github.com/OrzMC/PluginTemplate/pull/35)，已合并 `d60ca67`；CI #46229149966 build + Paper smoke success，CodeQL #46229149960 success |
 | P5.4a | 本地升级准备器：三方文本合并，保留不重叠的用户修改；冲突/不安全路径整体中止；显式输出项目外 staging bundle；删除候选只报告，不写回项目 | [子仓库 PR #36](https://github.com/OrzMC/PluginTemplate/pull/36)，已合并 `8f972d5`；CI #46229554226 build + Paper smoke success，CodeQL #46229554228 success；首次测试失败后修正 fixture 并复跑全绿 |
+| P5.4b | 隔离 worktree PR 发布器：校验模板/项目 HEAD 与 clean Git snapshots；merge 文件必须已跟踪、add 目标必须不存在；显式 `--publish` 后才运行构建、推送分支并创建 PR；失败保留恢复状态，不自动合并 | [子仓库 PR #37](https://github.com/OrzMC/PluginTemplate/pull/37)，已合并 `0981595`；CI #46230291415 build + Paper smoke success，CodeQL #46230291449 success；使用本地 bare remote + fake gh CLI 完成发布流程集成测试 |
 
 ## 当前配置约定
 
@@ -68,7 +69,7 @@ Minecraft Java/Paper 没有标准 `--accept-eula` 启动参数。维护者已确
 2. 首次定时 nightly 已于 2026-11-28 成功（CI Run #46136136828）：Paper 26.3 build 263、Java 25、插件启动、命令/reload、干净关闭及 5,170-byte evidence artifact 全部通过；继续观察后续每日运行。
 3. CodeQL 已合并，PR 和 main 扫描均成功，专用构建禁用 Gradle build cache 并强制重跑任务，避免 FROM-CACHE 导致源码提取为空。
 4. P4.3：执行一次手动 Release workflow build-only 验收；如需验证自动创建 Release，需先确认允许推送测试 tag（会在 GitHub 创建 Release 和公开资产）。Hangar/Modrinth 发布作为可选后续阶段，必须由用户提供项目 ID 和发布凭据，不在模板中保存密钥。
-5. P5.4b：基于独立 Git worktree 创建升级分支，运行生成项目验证后显式推送并创建 PR；PR 不自动合并，删除候选仍只报告。
+5. P5.4：在一个独立生成项目仓库上完成端到端验收：分别准备 base/target 模板 Git checkout，生成 clean staging bundle，先 dry-run，再由维护者显式 `--publish`，确认 PR 内容、CI 和回滚/恢复路径；未完成前不对真实项目批量启用。
 6. P2.5 Folia 仍单独评估：先补充 Paper Lifecycle API/Brigadier 命令可测性评估，再设计 global/region/entity/async 独立实现、线程安全审查和真实 Folia smoke；完成前不声明 Folia 支持。
 
 ## 不变约束
