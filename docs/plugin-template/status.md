@@ -3,7 +3,7 @@
 > 更新时间：2026-11-29
 > 代码仓库：[OrzMC/PluginTemplate](https://github.com/OrzMC/PluginTemplate)
 > 父仓库集成路径：`tools/PluginTemplate`
-> 当前子仓库 main：`ee2cf4f`
+> 当前子仓库 main：`9146338`
 > v1.0.0 范围：Paper 26.3 + Folia 26.3；GitHub Releases + Hangar + Modrinth
 
 ## 已完成
@@ -23,6 +23,8 @@
 | P2.5 Folia smoke | Folia 26.3 build 29、Java 25：插件启用、`/template`、reload、正常关闭、退出码 0；仅在 disposable JAR copy 注入测试用 `folia-supported: true`，原始产物不变 | CI #46263737110 / folia-smoke；[验收流程](https://github.com/OrzMC/PluginTemplate/blob/main/docs/folia-acceptance.md) |
 
 ## 尚未完成 / 当前阶段
+
+P2.6 源码审计与 MockBukkit 回归测试已通过子仓库 PR #58 合并（`9146338`）；CI #46265024016 与 CodeQL #46265024047 success。覆盖 async config store 不调用 JavaPlugin resource API、AsyncScheduler 非主线程执行、EntityScheduler retired callback 合同。真实 Folia 玩家跨区、block region 和实体真实退休仍未验收。
 
 | 阶段 | 任务 | 退出条件 |
 |---|---|---|
