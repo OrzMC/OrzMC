@@ -3,7 +3,7 @@
 > 更新时间：2026-11-29
 > 代码仓库：[OrzMC/PluginTemplate](https://github.com/OrzMC/PluginTemplate)
 > 父仓库集成路径：`tools/PluginTemplate`
-> 当前子仓库 main：`9146338`
+> 当前子仓库 main：`0a011b5`
 > v1.0.0 范围：Paper 26.3 + Folia 26.3；GitHub Releases + Hangar + Modrinth
 
 ## 已完成
@@ -24,7 +24,7 @@
 
 ## 尚未完成 / 当前阶段
 
-P2.6 源码审计与 MockBukkit 回归测试已通过子仓库 PR #58 合并（`9146338`）；CI #46265024016 与 CodeQL #46265024047 success。覆盖 async config store 不调用 JavaPlugin resource API、AsyncScheduler 非主线程执行、EntityScheduler retired callback 合同。真实 Folia 玩家跨区、block region 和实体真实退休仍未验收。
+P2.6 源码审计与 MockBukkit 回归测试已通过子仓库 PR #58 合并（`9146338`）；CI #46265024016 与 CodeQL #46265024047 success。P2.7 新增 live Folia scheduler harness（PR #59，`0a011b5`），CI #46266136287 与 CodeQL #46266136232 success；Folia 26.3 build 29 实际验证 Global/Region/Entity/Async、区域内 block read、真实实体任务与退休回调。仍待 player command response、command-block region response、跨区移动和正式 descriptor 验收。
 
 | 阶段 | 任务 | 退出条件 |
 |---|---|---|
