@@ -249,7 +249,7 @@ python3 scripts/verify/check.py        # 父仓库组合校验（登记表一致
 | 项 | 内容 |
 |---|---|
 | **独立仓库** | [OrzMC/PluginTemplate](https://github.com/OrzMC/PluginTemplate)，父仓库挂载路径 `tools/PluginTemplate`。 |
-| **当前指针** | 本 PR 将父仓库 gitlink 更新到子仓库 main `0a011b5c9ebc6ba5ffb1236573134f70de2c1a5a`（短 SHA `0a011b5`）。 |
+| **当前指针** | 本 PR 将父仓库 gitlink 更新到子仓库 main `062944c8257c54450691db3e9d31120085e88c55`（短 SHA `062944c`）。 |
 | **v1.0.0 目标** | Java 25；Paper 26.3 + Folia 26.3；GitHub Releases + Hangar + Modrinth。详细范围见子仓库 `docs/v1.0.0-release-plan.md`。 |
 | **P1 基线** | Java 25 / Gradle Kotlin DSL / `plugin-core` + `plugin-paper`；Paper 26.3 build 263 隔离服务器验收通过。 |
 | **P5 安全升级体系** | P5.1–P5.6.1 已全部完成。P5.6 PR #51（`cd9d060`）；P5.6.1 七项目 planner acceptance PR #54（`07154a3`），覆盖 plan_ready/current/blocked/unknown、冲突候选、共享 base comparison 与项目/worktree 只读不变性。自动升级仍关闭。 |
@@ -538,12 +538,22 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
 
 ## 5. 会话日志（Session Log，只追加，最新在最上）
 
+### 2026-11-29 — AI（PluginTemplate P2.7 跨 region scheduler 验收与交互交接）
+
+- 子仓库 PR [#60](https://github.com/OrzMC/PluginTemplate/pull/60) 已合并（`5705e48`）：Folia live harness 新增跨 region 验收，捕获 EntityScheduler 后通过 `teleportAsync` 将实体移动到 x=512，再通过捕获的 scheduler 执行实体任务并验证目标位置。
+- 子仓库 PR [#61](https://github.com/OrzMC/PluginTemplate/pull/61) 已合并（`062944c`）：记录 cross-region 证据并新增 `docs/folia-interactive-acceptance-handoff.md`，供本地 Agent 在 disposable Folia server 上完成玩家命令和命令方块 sender-context 验收。
+- CI #46267048835 与 CodeQL #46267048837 success；Paper 26.3 build 263 smoke、Folia 26.3 build 29 live harness smoke 均通过。
+- 当前 live harness 覆盖 Global/Region/Entity/Async、region block read、entity retirement、跨 region EntityScheduler。剩余玩家命令回复、命令方块回复、正式 `folia-supported: true` metadata 最终验收。
+- 本 PR 将父仓库 `tools/PluginTemplate` gitlink 更新到 `062944c`，同步 status、roadmap、README 和 HANDOFF。
+- 另：Dependency Submission workflow 因 GitHub repository Dependency Graph 未启用而失败；需在仓库 Settings → Security → Code security and analysis 中启用后再验证。
+
+
 ### 2026-11-29 — AI（PluginTemplate P2.7 live Folia scheduler harness）
 
 - 子仓库 PR [#59](https://github.com/OrzMC/PluginTemplate/pull/59) 已合并（`0a011b5`）：新增独立 `foliaAcceptance` source set 与测试插件 JAR，不进入正式模板 JAR；CI Folia smoke 安装该 harness。
 - Folia 26.3 STABLE build 29、Temurin 25.0.5.1 真实运行通过：GlobalRegionScheduler、RegionScheduler（所属区域 block read）、EntityScheduler（live ArmorStand）、AsyncScheduler、实体移除触发 retirement callback；runner 检测到 `FOLIA_ACCEPTANCE_PASS`，服务器正常关闭，退出码 0。
 - CI #46266136287、CodeQL #46266136232 success；Paper smoke 同样通过。主插件的 `folia-supported: true` 仍仅在 disposable 测试 JAR 中注入，真实 descriptor 尚未声明。
-- 剩余 P2.7：真实玩家命令回复 EntityScheduler、命令方块回复 RegionScheduler、实体/玩家跨 region 移动后任务连续性；随后以正式 metadata JAR 重跑 Paper/Folia 双端验收。
+- 剩余 P2.7：真实玩家命令回复 EntityScheduler、命令方块回复 RegionScheduler；跨 region EntityScheduler 连续性已由 harness 通过。交互验收步骤已沉淀在子仓库 `docs/folia-interactive-acceptance-handoff.md`；随后以正式 metadata JAR 重跑 Paper/Folia 双端验收。
 - 本 PR 将父仓库 `tools/PluginTemplate` gitlink 更新到 `0a011b5`，同步 status、roadmap、README 和 HANDOFF。
 
 
