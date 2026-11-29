@@ -1,13 +1,13 @@
 # OrzMC PluginTemplate 方案
 
-> 状态：P0/P1、P2.0–P2.4 已完成；P3 Paper smoke、MockBukkit、Dependabot、CodeQL 自动化已实现；真实 Paper smoke 已至少通过 22 次
-> 最后更新：2026-11-27
+> 状态：P5.1–P5.6.1 已完成；P2.5 Paper/Folia scheduler 基础与双端 smoke 已合并；P2.6/P2.7 Folia 完整兼容验收、Hangar/Modrinth 发布仍待完成
+> 最后更新：2026-11-29
 > 目标仓库：`OrzMC/PluginTemplate`（已创建）
 > 本文档归属：`OrzMC/OrzMC` 父仓库的伞级方案；模板代码最终进入独立仓库，不进入父仓库子模块目录。
 
 ## 1. 目标
 
-建设一套可重复使用的 Paper 插件工程模板，并在通过真实 Folia 验收后扩展 Folia 支持。新插件从创建之日起具备：
+建设一套可重复使用的 Paper/Folia 插件工程模板。v1.0.0 目标为 Paper 26.3 + Folia 26.3，并支持 GitHub Releases、Hangar、Modrinth 发布；Folia 兼容声明必须等待完整线程安全与运行时验收。新插件从创建之日起具备：
 
 - 独立构建、测试和发布能力；
 - 清晰的 Core / Paper / Feature 分层；
@@ -42,7 +42,7 @@
 | 命令 | Paper LifecycleEvents + Brigadier | 命令注册与业务用例分离 |
 | Folia | P1 暂不声明支持；P2 通过真实 Folia smoke 后再启用 | 不把通用 sync/async 包装误当成区域线程安全 |
 | 测试 | JUnit + MockBukkit + 真实 Paper smoke；Folia smoke 在 P2 加入 | 证据按层次分开，避免 mock 冒充真实运行 |
-| 发布 | GitHub Release 必备；Hangar/Modrinth 可选 | 无外部凭据时明确跳过 |
+| 发布 | GitHub Release 必备；Hangar/Modrinth 为 v1.0.0 必需 | 无外部凭据时明确跳过 |
 | Agent | `AGENTS.md` 为事实源，角色/工作流/策略按需加载 | 支持多 Agent 接手和 Worktree 隔离 |
 | 模板升级 | manifest + upgrade notes + Agent 辅助 PR | 不覆盖用户业务代码 |
 | SDK / Build Logic | 首版不拆独立仓库 | 至少两个独立插件证明重复需求后再抽取 |
@@ -67,6 +67,9 @@
 - [实施路线与验收标准](roadmap.md)
 - [GitHub Actions 真实 Paper 服务器冒烟测试设计](github-actions-smoke.md)
 - [MockBukkit 测试边界](../../tools/PluginTemplate/docs/mockbukkit.md)
+- [v1.0.0 正式发布计划](../../tools/PluginTemplate/docs/v1.0.0-release-plan.md)
+- [Folia 兼容性审计](../../tools/PluginTemplate/docs/folia-compatibility-audit.md)
+- [Folia 运行时验收流程](../../tools/PluginTemplate/docs/folia-acceptance.md)
 - [依赖与密钥安全设置](../../tools/PluginTemplate/docs/security.md)
 
 ## 7. 状态与治理
@@ -74,7 +77,7 @@
 - P0 已完成主要源文件路径、构建配置、插件元数据、调度器、生命周期、测试策略和许可证审计。
 - P0 的 Java preset、传统 plugin.yml、生命周期、命令与 Folia 声明边界已在 P1 实现中落地；配置模型和构建约定仍需最终评审。
 - P1 已通过 GitHub Actions 构建/JAR 检查及 Paper 26.3 build 263 隔离服务器验收。
-- P2.0 架构设计已合并；P2.1 ResourceScope/lifecycle 已合并；P2.2 Typed config、校验、v0→v1 schema migration、Paper YAML adapter 与事务式 reload 已合并（子仓库 PR #6，CI Run #45 全绿）。
+- P2.0 架构设计已合并；P2.1 ResourceScope/lifecycle、P2.2 Typed config、校验、v0→v1 schema migration、Paper YAML adapter 与事务式 reload、P2.3 Lifecycle API/Brigadier 命令、P2.4 scheduler baseline 均已合并。P2.5 初始 Folia scheduler 实现已合并（子仓库 PR #56，commit `f7a7856`）：Global/Region/Entity/Async 调度、模块资源归属、异步配置 reload；CI #46263737110 与 CodeQL #46263737149 success，Paper 26.3 build 263 与 Folia 26.3 build 29 基础 smoke 均成功。Folia smoke 目前通过 disposable JAR copy 注入测试 metadata，尚未声明正式支持。P2.6/P2.7 仍需完成完整线程安全审计、玩家/区域/实体退休验收。
 P3.0–P3.7 已完成 Paper smoke runner、双重 EULA 门禁、精简 evidence artifact、负向回归测试、daily latest-STABLE nightly workflow 和运维文档。P3.8/P3.9 增加 MockBukkit listener 生命周期集成测试、skipped-test fail-closed、JUnit reports 和测试范围说明（子仓库 PR #17/#18）。P3.10 增加 Dependabot weekly updates、SECURITY.md 和 Gradle dependency graph submission workflow（子仓库 PR #19，merge `3911980`）。P3.11 增加 CodeQL Java/Kotlin advanced analysis workflow（子仓库 PR #24，PR CI #45965508559、CodeQL #45965508460 success，merge `d7b8e71`）。P3.12 合并首批 4 个 Dependabot 更新 PR #20–#23，均通过构建和真实 Paper smoke。P3.13 增加 MockBukkit Paper YAML adapter 测试，PR #25 的构建、真实 Paper smoke 和 CodeQL 均通过。P3.14 修复 CodeQL Gradle build cache 导致的 Java 源码提取失败，PR 与 main 的 CodeQL 上传均成功。P3.15 Fork PR 也执行 CodeQL 查询，仅跳过 SARIF 上传。真实 Paper smoke 已累计至少 22 次通过；首次定时 nightly 执行仍待验证。Dependency Submission 仍因 GitHub Dependency Graph 设置关闭而失败，管理员需在 Settings → Security & analysis 启用后重跑。
 - 本方案保存在父仓库 `docs/plugin-template/`；模板工程代码进入独立 `OrzMC/PluginTemplate`。
 - 当前推进不修改 RealTime 或 OrzMCPlugin。任何源项目改造先提交详细评估，未经明确批准不执行。

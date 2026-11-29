@@ -244,23 +244,24 @@ python3 scripts/verify/check.py        # 父仓库组合校验（登记表一致
 | **本轮的硬口径（别回退）** | ① 分组顺序 **自建 → exaroton → MCSM**，一个页面、页顶只有一个「添加服务器」（左）与「全部折叠/展开」（右）；实例卡动作顺序 **插件/模组 → 控制台**（插件/模组共用一个 `InstanceAddonSheet`）；② **不要再做"卡中卡"**：账号卡内部的行是 `.plain`（`ServerCard(surface:)`），Liquid Glass 只留一层；③ 状态徽章唯一实现 `OrzMCStatusBadge`；④ 图标动作统一走 `OrzMCActionButton`（可用 0.85 / 禁用 0.35 / 命中区 22/32）；刷新统一走 `OrzMCRefreshButton`（刷新中同槽位转圈）；⑤ 控制台是**导航页**不是 sheet；⑥ 整卡可点（透明垫层 + `contentShape`），`tapIdentifier` 留在内容里的主按钮上 |
 | **开放决策** | 已拍板：多供应商 UI **按供应商分组**；MCSM 走独立 OpenAPI 依赖；抽象层在 API 之上；能下沉就下沉到 `Sources/*` |
 
-### 1.6 Paper 插件模板仓库（2026-11-27）——**P1 已验收，子模块与父仓库均已合入**
+### 1.6 Paper/Folia 插件模板仓库（2026-11-29）——**P5 收尾；P2.5 scheduler 基础已合并**
 
 | 项 | 内容 |
 |---|---|
 | **独立仓库** | [OrzMC/PluginTemplate](https://github.com/OrzMC/PluginTemplate)，父仓库挂载路径 `tools/PluginTemplate`。 |
-| **当前指针** | `tools/PluginTemplate` gitlink 指向子仓库 `main` = `cd9d0600e83f618796a0505b09c4d04473cfb946`（P5.5 全阶段与 P5.6 只读多项目升级规划已合并；CI #46259549763 + CodeQL #46259549725 success）。父仓库 bump 提交：`git log --oneline -1 -- tools/PluginTemplate`。 |
-| **P1 基线** | Java 25 / Gradle Kotlin DSL / `plugin-core` + `plugin-paper`；传统 `plugin.yml`、Paper Lifecycle API + Brigadier；Folia 未声明。 |
-| **自动化 CI** | 子仓库实现基线 CI Run #33 与 MIT/README 跟进提交 CI Run #35 均成功；后者验证 Gradle 构建、JAR 检查和 Artifact 上传。 |
-| **真机验收** | 2026-11-27 使用 Temurin JDK 25.0.5.1+2、Paper 26.3 build 263，在仓库外隔离测试服（端口 25599）通过构建、JAR 检查、插件启用、`/template` 命令和正常关闭；进程退出码 0。临时测试目录已清理。详见子仓库 `docs/real-server-acceptance.md`。该验收不代表 Folia 兼容。 |
-| **P5.4c 验收（2026-11-29）** | **PASS**。模板基线 `2edf640`（无 release tag，已记录限制）；BASE `5dd16a2` / TARGET `ba257ae` / 生成项目 `57e1dee`→`02aa696`；一次性私有仓按手册新建、**验收后已删除**（PR head `2aded86`，3 文件 allowlist、`+7/-2`，从未合并）。preflight ready；planner 52 unchanged / 1 conflict（staging 三方合并成功）/ 1 add / 1 delete_candidate / 1 update，**零误报 user_modified**；bundle 在项目外、三仓前后状态一致；dry-run 位级不变；生成项目 `CI`（gradle + 其自身 41 个 Python 测试）**绿**；8 个负向/恢复用例全 PASS。原始证据留在仓库外，仓库内只保留摘要（子仓库 `docs/acceptance/p5-4c-real-project.md`）。<br>**已修并合入**：#39（D1 整词替换、D4 双向归一化、D2 `.gitignore`、D5 push 提示、D6 `gradlew.bat` 归一化）、#40（D8 managed 通配忽略构建产物、D9 拒绝符号链接清单）。<br>**遗留**：CodeQL 在一次性私有仓不可用（未开 Advanced Security，环境限制，模板仓里通过）。 |
-| **红线** | `tools/RealTime` 与 `plugin`（OrzMCPlugin）保持只读，不因模板化工作而自动改造。 |
-| **PR** | 子仓库 [#1](https://github.com/OrzMC/PluginTemplate/pull/1) 与父仓库 [#228](https://github.com/OrzMC/OrzMC/pull/228) 均已于 2026-11-27 squash 合并。 |
-| **P2.0 设计** | 已通过父仓库 PR #230 合并 GitHub Actions Paper smoke 设计；PluginTemplate PR #3 合并 P2 runtime architecture，明确 ResourceScope、类型化配置、命令/事件边界和 global/region/entity/async 调度语义。 |
-| **P2.1 实现** | PluginTemplate PR #4 已合并（commit `456bdff`）；新增 ResourceScope/ResourceHandle/ModuleContext，ModuleManager 在正常关闭和启动回滚时清理资源，清理失败不阻断其他模块。CI Run #41 全部通过（Gradle Verify、JAR inspection、Artifact upload）。Roadmap 已通过 PR #5 同步。 |
-| **自动化服务器测试** | 方案已确定：GitHub-hosted runner 临时启动 Paper，标准输入驱动控制台，无需 RCON/家庭服务器；PR 固定 build、nightly latest STABLE；仍待实现 smoke workflow。只有维护者接受 EULA 并设置 `MINECRAFT_EULA_ACCEPTED=true` 后才能启用。 |
-| **下一步** | P5.6.1：增加多项目端到端规划验收，覆盖 current/behind/blocked/unknown、共享 base commit、用户自定义文件/冲突分类、缺失历史 commit 与只读不变性；不 staging、不创建 PR、不写项目。P5.6 已合并（子仓库 PR #51，`cd9d060`）。**自动升级仍不启用**（口径＝全自动合并，否则不做，门槛见子仓库 `docs/template-upgrades.md`）。P2.5 Folia 仍独立评估。 |
+| **当前指针** | 本 PR 将父仓库 gitlink 更新到子仓库 main `f7a785624494bdcf7da4cd3d20eb52edfd427b42`（短 SHA `f7a7856`）。 |
+| **v1.0.0 目标** | Java 25；Paper 26.3 + Folia 26.3；GitHub Releases + Hangar + Modrinth。详细范围见子仓库 `docs/v1.0.0-release-plan.md`。 |
+| **P1 基线** | Java 25 / Gradle Kotlin DSL / `plugin-core` + `plugin-paper`；Paper 26.3 build 263 隔离服务器验收通过。 |
+| **P5 安全升级体系** | P5.1–P5.6.1 已全部完成。P5.6 PR #51（`cd9d060`）；P5.6.1 七项目 planner acceptance PR #54（`07154a3`），覆盖 plan_ready/current/blocked/unknown、冲突候选、共享 base comparison 与项目/worktree 只读不变性。自动升级仍关闭。 |
+| **P2.5 初始实现** | 子仓库 PR #56 已合并（`f7a7856`）：Paper/Folia 共用 Global/Region/Entity/Async scheduler；任务归属模块 ResourceScope；配置 reload I/O 异步执行，回复回到 entity/region/global 上下文。 |
+| **CI / CodeQL** | CI #46263737110 与 CodeQL #46263737149 均 success；Gradle/Python 测试、样例项目构建/JAR、Paper smoke 与 Folia smoke 全部通过。 |
+| **Paper smoke** | Paper 26.3 build 263、Java 25：插件启用、`/template`、配置 reload、正常关闭、退出码 0。 |
+| **Folia smoke** | Folia 26.3 build 29、Java 25：插件启用、`/template`、配置 reload、正常关闭、退出码 0。当前 smoke 仅在 disposable JAR copy 中临时注入 `folia-supported: true`，原始 JAR 未修改；这不是完整 Folia 兼容验收。 |
+| **尚未完成** | P2.6 全量线程安全审计与回归；P2.7 玩家 EntityScheduler、RegionScheduler、跨区域移动、实体退休回调和同一真实候选 JAR 双端验收；GitHub Dependency Graph/安全设置核验；Hangar/Modrinth 发布链路；v1.0.0 新项目/Agent 接手验收。 |
+| **真机与生产边界** | 本轮只使用 GitHub-hosted runner 的 disposable Paper/Folia 服务端；未触碰生产 OrzMC 服务器、世界、插件、配置或数据。 |
+| **红线** | `tools/RealTime` 与 `plugin`（OrzMCPlugin）保持只读。 |
 
+**下一步顺序**：P2.6 完成线程安全审计和剩余测试 → P2.7 完整 Folia 26.3 运行时验收（通过后才添加真实 `folia-supported: true`）→ 核对 GitHub 安全设置 → 实现 Hangar/Modrinth tag-only 发布 → 新项目/Agent 接手验收 → 发布 v1.0.0 并进入维护模式。
 ## 2. 状态快照（Repo State，历史记录）
 
 > 最新接力分支：`feat/ui-refresh-handoff`；本轮仅 bump `swift/app` 到 `b13b422`（远端 app 分支 `feat/ui-refresh`）。以下历史表格不作为当前 Git 指针依据，实际以 `git ls-tree HEAD` 为准。
@@ -536,6 +537,17 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
 - 本轮只修改父仓库子模块登记与文档；未改 `tools/RealTime`、`plugin`（OrzMCPlugin）或模板业务代码。父仓库 PR 保持 Draft，不自动合并。
 
 ## 5. 会话日志（Session Log，只追加，最新在最上）
+
+### 2026-11-29 — AI（PluginTemplate P5.6.1 收尾 + P2.5 Folia scheduler 基础合并）
+
+- 子仓库 PR #54 已合并（`07154a3`）：七项目 disposable multi-project planner acceptance 完成；P5.6.1 关闭，P5 安全升级体系冻结。
+- v1.0.0 范围已由子仓库 PR #55 合并：Paper 26.3 + Folia 26.3；GitHub Releases + Hangar + Modrinth；不启用自动升级合并或生产服务器自动升级。
+- 子仓库 PR #56 已合并（`f7a7856`）：新增 Paper/Folia Global/Region/Entity/Async scheduler adapter、模块资源归属、异步配置 reload 和上下文安全回复；MockBukkit scheduler tests。
+- CI #46263737110 与 CodeQL #46263737149 success；Paper 26.3 build 263 smoke、Folia 26.3 build 29 smoke 均通过。Folia smoke 的 `folia-supported: true` 只注入 disposable 测试 JAR，正式 plugin.yml 尚未声明 Folia。
+- 父仓库 PR 同步 `tools/PluginTemplate` gitlink 到 `f7a7856`，并更新本节、`docs/plugin-template/status.md`、roadmap 和 README。
+- 下一步 P2.6/P2.7：全量 Folia 线程安全审计、玩家实体/区域/退休回调验收；通过后才声明 Folia 支持。随后实现 Hangar/Modrinth tag-only 发布，完成 v1.0.0 新项目与 Agent 接手验收。
+- 未修改 `tools/RealTime` 或 `plugin`（OrzMCPlugin）；未触碰生产服务器。
+
 
 ### 2026-11-29 — AI（RealTime 0.10.0 命令面整备：#90–#96 合并 + 双核心测试服验收通过）
 
