@@ -3,7 +3,7 @@
 > 更新时间：2026-11-29
 > 代码仓库：[OrzMC/PluginTemplate](https://github.com/OrzMC/PluginTemplate)
 > 父仓库集成路径：`tools/PluginTemplate`
-> 当前子仓库 main：`0c7b760`
+> 当前子仓库 main：`6a59bca`
 
 ## 已完成
 
@@ -41,8 +41,10 @@
 | P5.3 | 基于真实模板副本和 initializer 生成项目的升级演练：模板修改/新增/删除、package path 归一化、user-owned 文件忽略、用户改动冲突、server.properties 保护；验证规划器只读 | [子仓库 PR #34](https://github.com/OrzMC/PluginTemplate/pull/34)，已合并 `81dfb11`；CI #46228534292 build + Paper smoke success，CodeQL #46228534264 success |
 | P5.4 设计 | 明确事务式 PR-only 升级边界；拆分 P5.4a 本地三方合并/暂存与 P5.4b 隔离 worktree、验证、推送和 PR 创建；禁止主工作区写入、自动删除、强推和自动合并 | [子仓库 PR #35](https://github.com/OrzMC/PluginTemplate/pull/35)，已合并 `d60ca67`；CI #46229149966 build + Paper smoke success，CodeQL #46229149960 success |
 | P5.4a | 本地升级准备器：三方文本合并，保留不重叠的用户修改；冲突/不安全路径整体中止；显式输出项目外 staging bundle；删除候选只报告，不写回项目 | [子仓库 PR #36](https://github.com/OrzMC/PluginTemplate/pull/36)，已合并 `8f972d5`；CI #46229554226 build + Paper smoke success，CodeQL #46229554228 success；首次测试失败后修正 fixture 并复跑全绿 |
-| P5.4c（准备阶段） | 独立生成项目端到端验收手册、只读环境预检工具及预检单元测试；CI build + Paper smoke、CodeQL 均通过。真实项目执行仍待本地操作员完成 | [子仓库 PR #38](https://github.com/OrzMC/PluginTemplate/pull/38)，已合并 `0c7b760`；CI Run #46232427826、CodeQL #46232427812 success；验收文档 `docs/acceptance/p5-4c-real-project.md` |
-| P5.4b | 隔离 worktree PR 发布器：校验模板/项目 HEAD 与 clean Git snapshots；merge 文件必须已跟踪、add 目标必须不存在；显式 `--publish` 后才运行构建、推送分支并创建 PR；失败保留恢复状态，不自动合并 | [子仓库 PR #37](https://github.com/OrzMC/PluginTemplate/pull/37)，已合并 `0981595`；CI #46230291415 build + Paper smoke success，CodeQL #46230291449 success；使用本地 bare remote + fake gh CLI 完成发布流程集成测试 |
+| P5.4b | 隔离 worktree PR 发布器：校验模板/项目 HEAD 与 clean Git snapshots；merge 文件必须已跟踪、add 目标必须不存在；显式 `--publish` 后才运行构建、推送分支并创建 PR；失败保留恢复状态，不自动合并 | [子仓库 PR #37](https://github.com/OrzMC/PluginTemplate/pull/37)，已合并 `0981595`；CI #46230291415 build + Paper smoke success，CodeQL #46230291449 success；本地 bare remote + fake gh CLI 集成测试通过 |
+| P5.4c | 真实生成项目端到端验收，两轮执行后 PASS：preflight ready、planner 零误报、三方合并/staging/dry-run/publish 符合安全边界，生成项目 CI 与 41 个 Python 测试通过，8 个负向/恢复用例全部通过；一次性验收仓库已删除，原始证据留在仓库外 | [验收记录](https://github.com/OrzMC/PluginTemplate/blob/main/docs/acceptance/p5-4c-real-project.md)；子仓库 PR #38；验收 PR head `2aded86`，3 文件 allowlist、`+7/-2`，从未合并 |
+| P5.4d | 修复真实验收发现的模板缺陷：身份替换双向对称/整词匹配、生成项目 CI、Python 缓存产物过滤、符号链接 manifest 拒绝及 push 状态提示；自动升级仍关闭 | [子仓库 PR #39](https://github.com/OrzMC/PluginTemplate/pull/39)、[#40](https://github.com/OrzMC/PluginTemplate/pull/40)、[#41](https://github.com/OrzMC/PluginTemplate/pull/41)，均已合并；CI build/Paper smoke/CodeQL 均通过 |
+| P5.5.1 | 生成项目来源元数据：template ID/version/repository、精确 source commit、project UUID、UTC 初始化时间写入 `project-info.json`；要求模板源为 clean Git checkout，旧项目保持兼容 | [子仓库 PR #42](https://github.com/OrzMC/PluginTemplate/pull/42)，已合并 `6a59bca`；CI #46255051415 build + Paper smoke success，CodeQL #46255051409 success；[元数据规范](https://github.com/OrzMC/PluginTemplate/blob/main/docs/project-provenance.md) |
 
 ## 当前配置约定
 
@@ -71,7 +73,8 @@ Minecraft Java/Paper 没有标准 `--accept-eula` 启动参数。维护者已确
 3. CodeQL 已合并，PR 和 main 扫描均成功，专用构建禁用 Gradle build cache 并强制重跑任务，避免 FROM-CACHE 导致源码提取为空。
 4. P4.3：执行一次手动 Release workflow build-only 验收；如需验证自动创建 Release，需先确认允许推送测试 tag（会在 GitHub 创建 Release 和公开资产）。Hangar/Modrinth 发布作为可选后续阶段，必须由用户提供项目 ID 和发布凭据，不在模板中保存密钥。
 5. P5.4c：**已执行并通过**（2026-11-29，模板基线 `2edf640`）。两轮执行：第一轮暴露模板既有缺陷 D1/D2/D4/D5/D6，修复后（子仓库 #39 `2edf640`）第二轮 PASS；随后 #40（`5b4bd22`）修掉 D8/D9 两个 planner 健壮性问题。第二轮 preflight ready、planner 零误报、staging/dry-run/publish 全按预期、生成项目 CI 绿、8 个负向/恢复用例全通过；一次性验收仓库已删除，原始证据留在仓库外，摘要见子仓库 `docs/acceptance/p5-4c-real-project.md`。**自动升级暂不启用**：口径为“全自动合并，否则不做”，门槛见子仓库 `docs/template-upgrades.md`；tag 仍不打，待功能稳定后再评估。
-6. P2.5 Folia 仍单独评估：先补充 Paper Lifecycle API/Brigadier 命令可测性评估，再设计 global/region/entity/async 独立实现、线程安全审查和真实 Folia smoke；完成前不声明 Folia 支持。
+6. P5.5.1 已完成并合入（子仓库 PR #42，`6a59bca`），新生成项目记录不可变来源 commit 与 project UUID；下一步 P5.5.2 只读 Project Registry，先显式登记仓库，再做授权范围内发现，不修改下游项目。
+7. P2.5 Folia 仍单独评估：先补充 Paper Lifecycle API/Brigadier 命令可测性评估，再设计 global/region/entity/async 独立实现、线程安全审查和真实 Folia smoke；完成前不声明 Folia 支持。
 
 ## 不变约束
 
