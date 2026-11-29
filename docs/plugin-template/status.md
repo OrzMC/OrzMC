@@ -68,7 +68,7 @@ Minecraft Java/Paper 没有标准 `--accept-eula` 启动参数。维护者已确
 2. 首次定时 nightly 已于 2026-11-28 成功（CI Run #46136136828）：Paper 26.3 build 263、Java 25、插件启动、命令/reload、干净关闭及 5,170-byte evidence artifact 全部通过；继续观察后续每日运行。
 3. CodeQL 已合并，PR 和 main 扫描均成功，专用构建禁用 Gradle build cache 并强制重跑任务，避免 FROM-CACHE 导致源码提取为空。
 4. P4.3：执行一次手动 Release workflow build-only 验收；如需验证自动创建 Release，需先确认允许推送测试 tag（会在 GitHub 创建 Release 和公开资产）。Hangar/Modrinth 发布作为可选后续阶段，必须由用户提供项目 ID 和发布凭据，不在模板中保存密钥。
-5. P5.4a：实现本地三方合并引擎和全量暂存事务，先在临时 Git 仓库测试；默认只读，冲突时不得产生任何暂存结果。\n6. P5.4b：基于独立 Git worktree 创建升级分支，运行生成项目验证后显式推送并创建 PR；PR 不自动合并，删除候选仍只报告。
+5. P5.4b：基于独立 Git worktree 创建升级分支，运行生成项目验证后显式推送并创建 PR；PR 不自动合并，删除候选仍只报告。
 6. P2.5 Folia 仍单独评估：先补充 Paper Lifecycle API/Brigadier 命令可测性评估，再设计 global/region/entity/async 独立实现、线程安全审查和真实 Folia smoke；完成前不声明 Folia 支持。
 
 ## 不变约束
