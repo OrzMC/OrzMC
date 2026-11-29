@@ -3,7 +3,7 @@
 > 更新时间：2026-11-29
 > 代码仓库：[OrzMC/PluginTemplate](https://github.com/OrzMC/PluginTemplate)
 > 父仓库集成路径：`tools/PluginTemplate`
-> 当前子仓库 main：`0c7b760`
+> 当前子仓库 main：`6a59bca`
 
 ## 已完成
 
@@ -71,7 +71,8 @@ Minecraft Java/Paper 没有标准 `--accept-eula` 启动参数。维护者已确
 3. CodeQL 已合并，PR 和 main 扫描均成功，专用构建禁用 Gradle build cache 并强制重跑任务，避免 FROM-CACHE 导致源码提取为空。
 4. P4.3：执行一次手动 Release workflow build-only 验收；如需验证自动创建 Release，需先确认允许推送测试 tag（会在 GitHub 创建 Release 和公开资产）。Hangar/Modrinth 发布作为可选后续阶段，必须由用户提供项目 ID 和发布凭据，不在模板中保存密钥。
 5. P5.4c：**已执行并通过**（2026-11-29，模板基线 `2edf640`）。两轮执行：第一轮暴露模板既有缺陷 D1/D2/D4/D5/D6，修复后（子仓库 #39 `2edf640`）第二轮 PASS；随后 #40（`5b4bd22`）修掉 D8/D9 两个 planner 健壮性问题。第二轮 preflight ready、planner 零误报、staging/dry-run/publish 全按预期、生成项目 CI 绿、8 个负向/恢复用例全通过；一次性验收仓库已删除，原始证据留在仓库外，摘要见子仓库 `docs/acceptance/p5-4c-real-project.md`。**自动升级暂不启用**：口径为“全自动合并，否则不做”，门槛见子仓库 `docs/template-upgrades.md`；tag 仍不打，待功能稳定后再评估。
-6. P2.5 Folia 仍单独评估：先补充 Paper Lifecycle API/Brigadier 命令可测性评估，再设计 global/region/entity/async 独立实现、线程安全审查和真实 Folia smoke；完成前不声明 Folia 支持。
+6. P5.5.1 已完成并合入（子仓库 PR #42，`6a59bca`），新生成项目记录不可变来源 commit 与 project UUID；下一步 P5.5.2 只读 Project Registry，先显式登记仓库，再做授权范围内发现，不修改下游项目。
+7. P2.5 Folia 仍单独评估：先补充 Paper Lifecycle API/Brigadier 命令可测性评估，再设计 global/region/entity/async 独立实现、线程安全审查和真实 Folia smoke；完成前不声明 Folia 支持。
 
 ## 不变约束
 
