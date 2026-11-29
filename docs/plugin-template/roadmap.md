@@ -10,9 +10,9 @@
 | 阶段 | 范围 | 当前状态 | 退出条件 |
 |---|---|---|---|
 | P1 | Java 25 / Gradle / Core + Paper 最小模板 | 已完成 | Paper 26.3 build 263 隔离真机验收通过 |
-| P2 | 生命周期、配置、命令、调度和 Folia 线程安全 | P2.1–P2.5/P2.6 已合并；P2.7 live scheduler harness 已验证跨 region EntityScheduler，玩家/命令方块 sender-context 最终验收待完成 | 同一发布 JAR 在 Paper/Folia 26.3 完整验收；再声明 Folia 支持 |
+| P2 | 生命周期、配置、命令、调度和 Folia 线程安全 | P2.1–P2.6 自动化实现/回归已合并；P2.7 live harness 已验证 scheduler、retirement、cross-region；玩家/命令方块 sender-context 最终验收待完成 | 同一发布 JAR 在 Paper/Folia 26.3 完整验收；再声明 Folia 支持 |
 | P3 | 测试、CI、CodeQL、依赖与安全设置 | CI/CodeQL/Paper+Folia smoke 已实现；仓库安全设置核验待完成 | 全量测试和安全门禁通过 |
-| P4 | 初始化与发布 | 初始化器/GitHub Release 已实现；Hangar/Modrinth 待实现 | Tag 驱动同一 JAR 发布到 GitHub Releases、Hangar、Modrinth |
+| P4 | 初始化与发布 | 初始化器/GitHub Release/Hangar/Modrinth tag-only 集成已实现；真实市场项目配置与发布验收待完成 | Tag 驱动同一 JAR 发布到 GitHub Releases、Hangar、Modrinth |
 | P5 | 模板安全演进 | P5.1–P5.6.1 已完成 | 冻结 Registry/planner 架构，只修复证据支持的缺陷 |
 | M3 | v1.0.0 正式发布 | 待执行 | 新项目/Agent 接手、Paper/Folia、三平台发布、父子仓库同步全部通过 |
 
@@ -29,25 +29,25 @@
 
 ## P2.6 — Folia 线程安全审计与回归测试
 
-- [ ] 审计所有 Bukkit/Paper API 调用点，确认无旧 BukkitScheduler、主线程假设或跨区域直接访问。
-- [ ] 审计共享可变状态、配置快照、模块生命周期、异步回调和 shutdown 竞态。
-- [ ] 补充实体退休、任务取消、资源关闭竞态测试。
-- [ ] 验证 Player/Entity 命令回复使用 EntityScheduler。
-- [ ] 验证命令方块回复使用对应 RegionScheduler；console 回复使用 GlobalRegionScheduler。
-- [ ] 验证 region 调度以目标 Location 所属 region 执行。
-- [ ] 证明异步任务不读取或修改 Bukkit 世界、实体、背包等状态。
+- [x] 全量源码扫描：无旧 BukkitScheduler、主线程假设、跨区域直接访问调用点。
+- [x] 审计共享配置快照、模块生命周期、异步回调和 shutdown 竞态；当前模板无跨区域共享 gameplay state。
+- [x] 实体退休、任务取消、资源关闭竞态的 Core/MockBukkit 回归测试。
+- [x] Global/Region/Entity/Async scheduler adapter 路径与跨 region EntityScheduler live harness。
+- [ ] Folia 真实玩家命令最终回复通过 EntityScheduler。
+- [ ] 命令方块最终回复通过对应 RegionScheduler；console 使用 GlobalRegionScheduler。
 
-**出口：** API 调用点和共享状态审计完成；MockBukkit/单测通过；未发现未处理的 Folia 线程违规。
+**出口：** 自动化源码审计和回归测试已通过；仅剩真实 player/block sender-context 交互验收。
 
 ## P2.7 — Paper/Folia 26.3 完整运行时验收
 
 - [x] Paper 26.3 build 263 基础 smoke：插件加载、命令、配置 reload、正常关闭。
 - [x] Folia 26.3 build 29 基础 smoke：插件加载、命令、配置 reload、正常关闭（当前为测试 JAR 注入 metadata）。
 - [x] Live Folia harness: Global/Region/Entity/Async scheduler + region block read + live entity task + entity retirement callback (CI #46266136287; CodeQL #46266136232).
-- [ ] Player command reply via EntityScheduler; entity task continuity while crossing regions.
+- [x] EntityScheduler continuity while crossing regions (live harness #46266576646).
+- [ ] Player command reply via EntityScheduler in an interactive Folia client session.
 - [x] Entity retirement callback and cancellation contract exercised by live harness.
 - [x] Region/global/async scheduler paths exercised by live harness.
-- [ ] BlockCommandSender response returns to its owning region.
+- [ ] BlockCommandSender response returns to its owning region in an interactive Folia server session.
 - [ ] 模块关闭时待执行任务取消；运行中异步工作不得访问已停用的 Bukkit 状态。
 - [ ] 无 thread-ownership/region violation 日志。
 - [ ] 在真实发布候选 JAR 添加 `folia-supported: true` 后，重新执行 Folia smoke，确认不再需要测试 metadata 注入。
@@ -60,16 +60,16 @@
 - [x] Paper 26.3 和 Folia 26.3 基础 smoke。
 - [x] CodeQL Java/Kotlin。
 - [ ] 核对 Dependency Graph、Dependabot alerts/security updates、Secret Scanning、Push Protection。
-- [ ] 确保 PR/手动 build workflow 不获得 Hangar/Modrinth 发布凭据。
+- [x] PR/手动 build workflow 不获得 Hangar/Modrinth 发布凭据；仅稳定 Tag 发布步骤读取对应 secrets。
 
 ## P4 — Hangar / Modrinth 发布
 
-- [ ] 配置 Hangar Gradle publishing 插件。
-- [ ] 配置 Modrinth Minotaur 或官方 API 发布实现。
-- [ ] 定义非秘密项目 ID/slug、Minecraft 版本、平台/loader、release channel 和 changelog metadata。
-- [ ] 使用 `HANGAR_API_TOKEN` 与 `MODRINTH_TOKEN` GitHub Actions secrets；绝不提交/打印凭据。
-- [ ] 只在 `v*` tag 发布时执行正式发布；PR 和手动 workflow_dispatch 只构建、不发布。
-- [ ] 验证 GitHub Releases、Hangar、Modrinth 的版本一致且 JAR SHA-256 完全相同。
+- [x] Hangar Publish Plugin 0.1.4：Paper 26.3。
+- [x] Modrinth Minotaur 2.10.0：Paper + Folia 26.3 loaders。
+- [x] 一个 `:plugin-paper:jar` 构建产物供 Hangar、Modrinth 和 GitHub Release 共用。
+- [x] 稳定 `vX.Y.Z` tag-only 发布；prerelease/snapshot tag 拒绝进入 Release channel。
+- [x] 必需项目变量/Token 缺失时 fail-closed；CI 验证 Gradle 发布任务已注册。
+- [ ] 配置真实项目 ID/Token，启用 Hangar `Supports Folia` 项目标签并完成 live upload + checksum 核验。
 
 ## M3 — v1.0.0 正式交付与冻结
 
@@ -77,7 +77,7 @@
 - [ ] 新 Agent 只读 AGENTS/文档即可独立完成初始化、构建和测试。
 - [ ] Paper 26.3 + Folia 26.3 完整运行时验收通过。
 - [ ] CodeQL、依赖安全设置和全量测试通过。
-- [ ] GitHub Releases + Hangar + Modrinth tag 发布成功，同一 JAR checksum。
+- [ ] GitHub Releases + Hangar + Modrinth live tag 发布成功，同一 JAR checksum（自动化已实现，等待真实项目配置）。
 - [ ] 父仓库 `tools/PluginTemplate` 子模块指针与文档同步。
 - [ ] 发布 `v1.0.0`，更新 HANDOFF，进入维护模式。
 
