@@ -1,85 +1,94 @@
 # PluginTemplate 实施路线与验收标准
 
-> 状态：P0 源码审计完成；P1 已验收；P2.0 运行时架构与 GitHub Actions 冒烟测试设计中
-> 最后更新：2026-11-27
+> 当前阶段：P5 安全升级体系已收尾；P2.5 初始 Folia scheduler 基础已合并；推进 P2.6/P2.7。
+> 最后更新：2026-11-29
+> v1.0.0 正式范围：Paper 26.3 + Folia 26.3；GitHub Releases + Hangar + Modrinth。
+> 详细范围与硬停止点以子仓库 [v1.0.0 Release Plan](https://github.com/OrzMC/PluginTemplate/blob/main/docs/v1.0.0-release-plan.md) 为准。
 
 ## 阶段总览
 
-| 阶段 | 范围 | 主要交付 | 退出条件 |
+| 阶段 | 范围 | 当前状态 | 退出条件 |
 |---|---|---|---|
-| P0 | 调研与架构决策 | 架构、能力矩阵、源码映射、决策记录 | 关键设计决策评审完成 |
-| P1 | 模板仓库与最小工程 | 独立仓库、Gradle wrapper、Core/Paper 模块、最小插件、README/AGENTS | **已完成**：GitHub Actions 构建/JAR 检查与 Paper 26.3 build 263 真机验收通过 |
-| P2 | 通用运行时基础设施 | P2.0 架构设计；生命周期、配置、命令、权限、事件、调度、日志、诊断 | 模块测试通过；Paper/Folia smoke 通过后才声明对应支持 |
-| P3 | 研发质量体系 | JUnit、MockBukkit、真实服 smoke、CI、secret scan、JAR inspection | PR 门禁可在新仓库/fork 运行 |
-| P4 | 发布与初始化 | GitHub Release、可选 Hangar/Modrinth、init-project 工具 | 初始化后无残留占位符 |
-| P5 | 模板升级与真实验证 | manifest、upgrade notes、迁移检查；以 RealTime 作为只读兼容性评估对象 | 可生成新项目并在隔离分支演练升级 |
+| P1 | Java 25 / Gradle / Core + Paper 最小模板 | 已完成 | Paper 26.3 build 263 隔离真机验收通过 |
+| P2 | 生命周期、配置、命令、调度和 Folia 线程安全 | P2.1–P2.5 已合并；P2.6/P2.7 待完成 | 同一发布 JAR 在 Paper/Folia 26.3 完整验收；再声明 Folia 支持 |
+| P3 | 测试、CI、CodeQL、依赖与安全设置 | CI/CodeQL/Paper+Folia smoke 已实现；仓库安全设置核验待完成 | 全量测试和安全门禁通过 |
+| P4 | 初始化与发布 | 初始化器/GitHub Release 已实现；Hangar/Modrinth 待实现 | Tag 驱动同一 JAR 发布到 GitHub Releases、Hangar、Modrinth |
+| P5 | 模板安全演进 | P5.1–P5.6.1 已完成 | 冻结 Registry/planner 架构，只修复证据支持的缺陷 |
+| M3 | v1.0.0 正式发布 | 待执行 | 新项目/Agent 接手、Paper/Folia、三平台发布、父子仓库同步全部通过 |
 
-## P0 已完成
+## 已完成的关键里程碑
 
-- [x] 对比 RealTime 和 OrzMCPlugin 的工程结构、测试、CI、发布和 Agent 实践。
-- [x] 归纳模板核心、可选能力和不抽取的业务代码。
-- [x] 建立目标模块结构与线程模型边界。
-- [x] 核对关键源文件路径、Gradle 配置、插件元数据、调度器、生命周期、测试策略和许可证。
-- [x] 记录源文件复用边界与许可证约束。
-- [x] 建立 P0 决策记录（Java preset、Folia 门槛、生命周期、命令、许可证、不过早拆 SDK）。
-- [ ] 维护者最终评审 P0 决策记录（Java preset、Folia 门槛、生命周期、命令 API、配置模型、构建约定）。
-- [x] 维护者创建独立 `OrzMC/PluginTemplate` 仓库。
+- [x] P1：Java 25、Gradle Kotlin DSL、`plugin-core` + `plugin-paper`、Paper 26.3 build 263 隔离服务器验收。
+- [x] P2.1–P2.4：ResourceScope、生命周期回滚、Typed Config、Paper YAML、Lifecycle API/Brigadier、Paper scheduler baseline。
+- [x] P3：JUnit/MockBukkit、EULA fail-closed、Paper smoke/nightly、JAR inspection、Dependabot、CodeQL。
+- [x] P4.1–P4.3：安全初始化器、生成项目构建/JAR 检查、tag 驱动 GitHub Release workflow。
+- [x] P5.1–P5.6：manifest、三方合并、事务 staging、隔离 worktree PR publisher、provenance、Registry、drift、multi-project planner。
+- [x] P5.6.1：七项目 disposable acceptance，PR #54，merge `07154a3`。
+- [x] P2.5 初始实现：PR #56，merge `f7a7856`；Global/Region/Entity/Async scheduler、模块任务归属、异步配置 reload、Paper/Folia smoke 工作流。
+- [x] CI 证据：CI #46263737110、CodeQL #46263737149 success；Paper 26.3 build 263 smoke 与 Folia 26.3 build 29 smoke 均成功。Folia 测试副本临时注入支持 metadata，原始发布 JAR 未修改。
 
-## P1 验收清单
+## P2.6 — Folia 线程安全审计与回归测试
 
-- [x] 新仓库在 GitHub-hosted clean runner 执行 `./gradlew --no-daemon clean check build` 成功（CI Run #35）。
-- [x] Paper 26.3 build 263 测试服务器启动，插件被加载，`/template` 命令可用（本地隔离服务器验收）。
-- [x] 插件正常禁用、模块停止日志出现，服务端进程以退出码 0 结束。
-- [x] 默认 JAR 检查通过；包含 Core 类，不打包 Bukkit/Paper API 类。
-- [x] 模板保持通用；无 RealTime/OrzMCPlugin 业务代码复制，二者仍为只读参考。
-- [x] README 已说明构建、运行时验收入口、Paper 支持范围及 MIT 许可证；初始化/发布工具仍属于 P4。
-- [x] 维护者确认 MIT License，LICENSE 已合入 main。
+- [ ] 审计所有 Bukkit/Paper API 调用点，确认无旧 BukkitScheduler、主线程假设或跨区域直接访问。
+- [ ] 审计共享可变状态、配置快照、模块生命周期、异步回调和 shutdown 竞态。
+- [ ] 补充实体退休、任务取消、资源关闭竞态测试。
+- [ ] 验证 Player/Entity 命令回复使用 EntityScheduler。
+- [ ] 验证命令方块回复使用对应 RegionScheduler；console 回复使用 GlobalRegionScheduler。
+- [ ] 验证 region 调度以目标 Location 所属 region 执行。
+- [ ] 证明异步任务不读取或修改 Bukkit 世界、实体、背包等状态。
 
-## P2.0 — 架构设计与自动化验收基线\n\n- [x] 明确 Core / Paper 依赖方向、组合根与资源生命周期原则（见 [architecture](architecture.md)）。\n- [x] 明确 GitHub-hosted runner 运行真实 Paper 进程的方案、版本固定、日志、超时和安全边界（见 [GitHub Actions smoke design](github-actions-smoke.md)）。\n- [x] 明确 EULA 需要维护者主动接受后才允许 CI 写入 `eula=true`；默认不启用 Paper smoke。\n- [ ] 维护者确认 P2.0 设计后，进入 P2.1 配置能力实现。\n\n## P2 验收清单
+**出口：** API 调用点和共享状态审计完成；MockBukkit/单测通过；未发现未处理的 Folia 线程违规。
 
-- [ ] 生命周期启动失败回滚、逆序关闭、stop 幂等和异常隔离测试通过。
-- [ ] 配置首次生成、非法值诊断、热重载失败保护和 schema 迁移测试通过。
-- [ ] 命令权限、参数、Tab 补全和执行上下文测试通过。
-- [ ] Scheduler global/region/entity/async 路由有 fake 测试。
-- [ ] Folia 真实服 smoke 证明无启动异常及线程模型违规。
-- [ ] 只有 P2 Folia 证据全部通过，才允许设置 `folia-supported: true`。
-- [ ] optional integration 缺失时不会阻断插件启动。
+## P2.7 — Paper/Folia 26.3 完整运行时验收
 
-## P3 验收清单
+- [x] Paper 26.3 build 263 基础 smoke：插件加载、命令、配置 reload、正常关闭。
+- [x] Folia 26.3 build 29 基础 smoke：插件加载、命令、配置 reload、正常关闭（当前为测试 JAR 注入 metadata）。
+- [ ] Player entity scheduler、跨区域移动后任务仍跟随实体。
+- [ ] Entity retirement callback 与任务取消行为。
+- [ ] Region/global/async 调度上下文验证。
+- [ ] 模块关闭时待执行任务取消；运行中异步工作不得访问已停用的 Bukkit 状态。
+- [ ] 无 thread-ownership/region violation 日志。
+- [ ] 在真实发布候选 JAR 添加 `folia-supported: true` 后，重新执行 Folia smoke，确认不再需要测试 metadata 注入。
 
-- [x] 当前 PR workflow 使用 `contents: read`；Paper smoke workflow 仍待实现。
-- [ ] secret scan 对常见 token/private key 样式有正反例。
-- [ ] JAR inspection 检查元数据、主类、依赖和重复类。
-- [ ] CI 测试产物和失败日志可下载。
-- [x] 已确定 nightly 兼容性检查与 PR 快速门禁分离；workflow 待实现。
-- [x] 设计不依赖 PAT、RCON 凭据或组织专属 Secret；EULA 使用显式仓库变量门禁。
+**出口：** 同一候选 JAR 在 Paper 26.3 和 Folia 26.3 全部通过，且有可复核日志/报告。此前不得宣称 Folia 正式支持。
 
-## P4 验收清单
+## P3 — 质量与安全设置收敛
 
-- [ ] 初始化工具支持项目名、包名、作者、命令根节点、权限前缀和平台版本。
-- [ ] 重命名覆盖源码目录、资源文件、Gradle 坐标、README、工作流和 Agent 身份。
-- [ ] 支持 dry-run，显示变更文件和残留占位符。
-- [ ] 初始化完成后自动执行验证。
-- [ ] GitHub Release 默认可用；Hangar/Modrinth 未配置时明确跳过。
+- [x] Python suite、Gradle `clean check build`、sample project build/JAR inspection。
+- [x] Paper 26.3 和 Folia 26.3 基础 smoke。
+- [x] CodeQL Java/Kotlin。
+- [ ] 核对 Dependency Graph、Dependabot alerts/security updates、Secret Scanning、Push Protection。
+- [ ] 确保 PR/手动 build workflow 不获得 Hangar/Modrinth 发布凭据。
 
-## P5 验收清单
+## P4 — Hangar / Modrinth 发布
 
-- [ ] manifest 记录模板版本、模块开关、语言 preset、平台和 API 版本。
-- [ ] 升级工具先生成计划/PR，不直接覆盖项目工作区。
-- [ ] 冲突文件标记为人工处理，不静默覆盖。
-- [ ] 至少在一个从模板创建的测试插件中完成升级演练。
-- [ ] RealTime 只作为只读兼容性评估对象；任何迁移/改造均需单独批准。
+- [ ] 配置 Hangar Gradle publishing 插件。
+- [ ] 配置 Modrinth Minotaur 或官方 API 发布实现。
+- [ ] 定义非秘密项目 ID/slug、Minecraft 版本、平台/loader、release channel 和 changelog metadata。
+- [ ] 使用 `HANGAR_API_TOKEN` 与 `MODRINTH_TOKEN` GitHub Actions secrets；绝不提交/打印凭据。
+- [ ] 只在 `v*` tag 发布时执行正式发布；PR 和手动 workflow_dispatch 只构建、不发布。
+- [ ] 验证 GitHub Releases、Hangar、Modrinth 的版本一致且 JAR SHA-256 完全相同。
 
-## 风险与缓解
+## M3 — v1.0.0 正式交付与冻结
 
-| 风险 | 缓解 |
-|---|---|
-| 模板过重 | 最小默认配置；可选 preset 延迟加载 |
-| Paper/Folia API 演进 | 版本集中管理；CI 固定支持矩阵；升级时复测 |
-| 过早抽 SDK | 先模板内复用；两个以上真实项目证明稳定后再外提 |
-| Java/Kotlin 双维护成本 | 先 Java baseline；Kotlin preset 后续独立验证 |
-| GPL 源码复用导致许可证义务 | P1 前明确模板许可证；默认不复制 GPL 源码 |
-| 模板升级覆盖业务代码 | 只生成升级 PR；冲突文件人工处理 |
-| AI Agent 并发冲突 | 独立 Worktree + 文件所有权 + PR 审查 |
-| 发布凭据泄露 | PR 不注入 secret；受保护 Environment + 最小权限 |
-| 误宣称 Folia 兼容 | 元数据声明必须以真实 Folia smoke 和线程安全审查为前提 |
+- [ ] 全新 clone 初始化独立插件项目，构建、测试和 JAR 检查通过。
+- [ ] 新 Agent 只读 AGENTS/文档即可独立完成初始化、构建和测试。
+- [ ] Paper 26.3 + Folia 26.3 完整运行时验收通过。
+- [ ] CodeQL、依赖安全设置和全量测试通过。
+- [ ] GitHub Releases + Hangar + Modrinth tag 发布成功，同一 JAR checksum。
+- [ ] 父仓库 `tools/PluginTemplate` 子模块指针与文档同步。
+- [ ] 发布 `v1.0.0`，更新 HANDOFF，进入维护模式。
+
+## 明确不纳入 v1.0.0
+
+- 自动合并模板升级 PR、自动应用下游升级。
+- 生产服务器部署或自动升级。
+- Paper/Folia 以外的平台。
+- 每次 commit/branch push 的 marketplace 发布。
+- 多模板目录、SDK/Build Logic 拆分、自治式项目运营。
+
+## 不变约束
+
+- `OrzMC/RealTime` 与 `OrzMC/OrzMCPlugin` 仅作只读参考；未经单独授权不修改。
+- 不触碰生产服务器、世界、配置、备份或数据。
+- 无实际验收证据不标记完成。
