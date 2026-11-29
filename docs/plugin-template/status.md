@@ -3,7 +3,7 @@
 > 更新时间：2026-11-29
 > 代码仓库：[OrzMC/PluginTemplate](https://github.com/OrzMC/PluginTemplate)
 > 父仓库集成路径：`tools/PluginTemplate`
-> 当前子仓库 main：`1f8967c`（Hangar/Modrinth 发布集成、fail-closed 验证及验收文档已合并）
+> 当前子仓库 main：`02f9ee8`（Hangar/Modrinth 发布集成、fail-closed 验证、多项目 Registry 验收、macOS 本地门禁修复已合并）
 > v1.0.0 范围：Paper 26.3 + Folia 26.3；GitHub Releases + Hangar + Modrinth
 
 ## 已完成
@@ -19,6 +19,7 @@
 | P5.6 | 只读多项目升级规划，串联 Registry、pinned drift 与三方 planner | [子仓库 PR #51](https://github.com/OrzMC/PluginTemplate/pull/51)，merge `cd9d060`；CI #46259549763 + CodeQL #46259549725 success |
 | P5.6.1 | 七项目端到端 planner acceptance：plan_ready/current/blocked/unknown、冲突候选、共享 base comparison、项目文件/HEAD/worktree 位级不变 | [子仓库 PR #54](https://github.com/OrzMC/PluginTemplate/pull/54)，merge `07154a3`；CI 与 CodeQL 均通过；[验收记录](https://github.com/OrzMC/PluginTemplate/blob/main/docs/acceptance/p5-6-1-multi-project-planner.md) |
 | P2.5 初始实现与证据文档 | Paper/Folia 共用 Global/Region/Entity/Async one-shot scheduler；任务归属 Module ResourceScope；配置 reload I/O 异步执行并按 sender context 回送；补齐 Folia audit、runtime acceptance 和 smoke 证据 | [子仓库 PR #56](https://github.com/OrzMC/PluginTemplate/pull/56)，merge `f7a7856`；[文档 PR #57](https://github.com/OrzMC/PluginTemplate/pull/57)，merge `ee2cf4f`；CI #46263737110/#46264280233、CodeQL #46263737149/#46264280249 均通过 |
+| 本地质量门禁（macOS） | `resolve_checkout` 改为与 resolved workspace root 比较：先前只要 workspace 祖先含符号链接（macOS `tempfile` 的 `/var`、`/tmp -> /private/tmp`）就误判 `unsafe_checkout_path`，导致 P5.5 registry/drift/planner 11 个测试在本机必挂而 Linux CI 全绿。修复后本机 `python3 -m unittest discover -s tests -p 'test_*.py'` = **90 tests OK** | [子仓库 PR #66](https://github.com/OrzMC/PluginTemplate/pull/66)，merge `02f9ee8`；CI（build/paper-smoke/folia-smoke/Analyze Java）与 CodeQL 全绿 |
 | P2.5 Paper smoke | Paper 26.3 build 263、Java 25：插件启用、`/template`、reload、正常关闭、退出码 0 | CI #46263737110 / paper-smoke |
 | P2.5 Folia smoke | Folia 26.3 build 29、Java 25：插件启用、`/template`、reload、正常关闭、退出码 0；仅在 disposable JAR copy 注入测试用 `folia-supported: true`，原始产物不变 | CI #46263737110 / folia-smoke；[验收流程](https://github.com/OrzMC/PluginTemplate/blob/main/docs/folia-acceptance.md) |
 | P4.4 Hangar + Modrinth 发布集成 | Hangar Publish Plugin 0.1.4、Minotaur 2.10.0；stable `vX.Y.Z` tag-only 发布；同一 JAR 上传；缺少项目变量/Token fail-closed；独立 Python preflight 和真实 subprocess 回归测试 | [子仓库 PR #62](https://github.com/OrzMC/PluginTemplate/pull/62)，merge `1b7d97e`；[PR #64](https://github.com/OrzMC/PluginTemplate/pull/64)，merge `34a31c1`；CI #46268852947、CodeQL #46268852948 均通过；[发布说明](https://github.com/OrzMC/PluginTemplate/blob/main/docs/release.md) |
@@ -31,7 +32,7 @@ P2.6 源码审计与 MockBukkit 回归测试已通过子仓库 PR #58 合并（`
 |---|---|---|
 | P2.6 | 完成全量 Folia 线程安全审计；补足实体退休/取消竞态、玩家命令上下文、region 调度和跨区域状态测试 | Paper/Folia API 调用点与共享状态均有审查证据；自动化测试通过 |
 | P2.7 | 完整 Folia 26.3 运行时验收 | 玩家 EntityScheduler、RegionScheduler、Global/Async、退休回调、模块关闭、无线程违规；同一真实候选 JAR 在 Paper/Folia 均通过 |
-| P3 收敛 | 核对 Dependency Graph、Dependabot、Secret Scanning、Push Protection 等仓库安全设置 | 安全设置核验完成并记录；当前 Dependency Submission workflow 因 repository Dependency Graph 未启用而失败 |
+| P3 收敛 | 核对 Dependency Graph、Dependabot、Secret Scanning、Push Protection 等仓库安全设置 | **已核验（2026-11-29）**：Dependabot alerts 已启用；本次已启用 **Dependabot security updates、Secret scanning、Push protection**；仍缺 **Dependency Graph**（无 REST API，需 Settings → Code security and analysis 手动开启），因此 Dependency Submission workflow 仍失败；`secret scanning non-provider patterns` 与 `validity checks` 仍 disabled |
 | P4.4 | Hangar + Modrinth 发布实现 | 实现与 CI 已完成；待配置项目 ID/Token 并完成真实三平台发布及 SHA-256 核验 |
 | M3 | 新项目/Agent 独立接手验收、v1.0.0 发布 | 全新 clone 初始化、构建、测试、Paper/Folia 验收、三平台发布和 HANDOFF 全通过 |
 
@@ -53,7 +54,7 @@ P2.6 源码审计与 MockBukkit 回归测试已通过子仓库 PR #58 合并（`
 ## 下一步
 
 1. P2.6/P2.7：完成玩家命令回复与命令方块 RegionScheduler 交互验收；之后才添加真实 `folia-supported: true` 并重跑 Folia smoke。
-2. P3：核实 GitHub Dependency Graph、Dependabot alerts/security updates、Secret Scanning、Push Protection。
+2. P3：安全设置已核验并启用 Dependabot security updates / Secret scanning / Push protection；**剩 GitHub Dependency Graph 需在 Settings → Code security and analysis 手动启用**（无 REST API），启用后重跑 Dependency Submission workflow 应变绿。
 3. P4：配置 `HANGAR_PROJECT_ID`、`MODRINTH_PROJECT_ID` 变量和 `HANGAR_API_TOKEN`、`MODRINTH_TOKEN` secrets；启用 Hangar Supports Folia 标签并执行一次真实发布验收。
 4. M3：全新项目初始化、Agent 独立接手验收；Paper/Folia + 三平台发布均有证据后发布 v1.0.0 并冻结进入维护模式。
 
