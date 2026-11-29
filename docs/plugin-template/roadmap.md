@@ -12,7 +12,7 @@
 | P1 | Java 25 / Gradle / Core + Paper 最小模板 | 已完成 | Paper 26.3 build 263 隔离真机验收通过 |
 | P2 | 生命周期、配置、命令、调度和 Folia 线程安全 | P2.1–P2.6 自动化实现/回归已合并；P2.7 live harness 已验证 scheduler、retirement、cross-region；玩家/命令方块 sender-context 最终验收待完成 | 同一发布 JAR 在 Paper/Folia 26.3 完整验收；再声明 Folia 支持 |
 | P3 | 测试、CI、CodeQL、依赖与安全设置 | CI/CodeQL/Paper+Folia smoke 已实现；仓库安全设置核验待完成 | 全量测试和安全门禁通过 |
-| P4 | 初始化与发布 | 初始化器/GitHub Release/Hangar/Modrinth tag-only 集成已实现；真实市场项目配置与发布验收待完成 | Tag 驱动同一 JAR 发布到 GitHub Releases、Hangar、Modrinth |
+| P4 | 初始化与发布 | 初始化器/GitHub Release/Hangar/Modrinth tag-only 集成与 fail-closed subprocess 测试已实现；真实市场项目配置与发布验收待完成 | Tag 驱动同一 JAR 发布到 GitHub Releases、Hangar、Modrinth |
 | P5 | 模板安全演进 | P5.1–P5.6.1 已完成 | 冻结 Registry/planner 架构，只修复证据支持的缺陷 |
 | M3 | v1.0.0 正式发布 | 待执行 | 新项目/Agent 接手、Paper/Folia、三平台发布、父子仓库同步全部通过 |
 
@@ -68,7 +68,7 @@
 - [x] Modrinth Minotaur 2.10.0：Paper + Folia 26.3 loaders。
 - [x] 一个 `:plugin-paper:jar` 构建产物供 Hangar、Modrinth 和 GitHub Release 共用。
 - [x] 稳定 `vX.Y.Z` tag-only 发布；prerelease/snapshot tag 拒绝进入 Release channel。
-- [x] 必需项目变量/Token 缺失时 fail-closed；CI 验证 Gradle 发布任务已注册。
+- [x] 必需项目变量/Token 缺失时 fail-closed；独立 Python validator 有 missing/blank 与完整配置 subprocess 测试；CI 验证 Gradle 发布任务已注册（PR #64，CI #46268852947，CodeQL #46268852948）。
 - [ ] 配置真实项目 ID/Token，启用 Hangar `Supports Folia` 项目标签并完成 live upload + checksum 核验。
 
 ## M3 — v1.0.0 正式交付与冻结

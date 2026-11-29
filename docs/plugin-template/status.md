@@ -3,7 +3,7 @@
 > 更新时间：2026-11-29
 > 代码仓库：[OrzMC/PluginTemplate](https://github.com/OrzMC/PluginTemplate)
 > 父仓库集成路径：`tools/PluginTemplate`
-> 当前子仓库 main：`1b7d97e`（Hangar/Modrinth tag-only 发布集成已合并）
+> 当前子仓库 main：`34a31c1`（Hangar/Modrinth tag-only 发布集成与 fail-closed 验证已合并）
 > v1.0.0 范围：Paper 26.3 + Folia 26.3；GitHub Releases + Hangar + Modrinth
 
 ## 已完成
@@ -21,11 +21,11 @@
 | P2.5 初始实现与证据文档 | Paper/Folia 共用 Global/Region/Entity/Async one-shot scheduler；任务归属 Module ResourceScope；配置 reload I/O 异步执行并按 sender context 回送；补齐 Folia audit、runtime acceptance 和 smoke 证据 | [子仓库 PR #56](https://github.com/OrzMC/PluginTemplate/pull/56)，merge `f7a7856`；[文档 PR #57](https://github.com/OrzMC/PluginTemplate/pull/57)，merge `ee2cf4f`；CI #46263737110/#46264280233、CodeQL #46263737149/#46264280249 均通过 |
 | P2.5 Paper smoke | Paper 26.3 build 263、Java 25：插件启用、`/template`、reload、正常关闭、退出码 0 | CI #46263737110 / paper-smoke |
 | P2.5 Folia smoke | Folia 26.3 build 29、Java 25：插件启用、`/template`、reload、正常关闭、退出码 0；仅在 disposable JAR copy 注入测试用 `folia-supported: true`，原始产物不变 | CI #46263737110 / folia-smoke；[验收流程](https://github.com/OrzMC/PluginTemplate/blob/main/docs/folia-acceptance.md) |
-| P4.4 Hangar + Modrinth 发布集成 | Hangar Publish Plugin 0.1.4、Minotaur 2.10.0；stable `vX.Y.Z` tag-only 发布；同一 JAR 上传；缺少项目变量/Token fail-closed；Gradle 任务注册与安全回归测试 | [子仓库 PR #62](https://github.com/OrzMC/PluginTemplate/pull/62)，merge `1b7d97e`；CI #46268280019、CodeQL #46268280047 均通过；[发布说明](https://github.com/OrzMC/PluginTemplate/blob/main/docs/release.md) |
+| P4.4 Hangar + Modrinth 发布集成 | Hangar Publish Plugin 0.1.4、Minotaur 2.10.0；stable `vX.Y.Z` tag-only 发布；同一 JAR 上传；缺少项目变量/Token fail-closed；独立 Python preflight 和真实 subprocess 回归测试 | [子仓库 PR #62](https://github.com/OrzMC/PluginTemplate/pull/62)，merge `1b7d97e`；[PR #64](https://github.com/OrzMC/PluginTemplate/pull/64)，merge `34a31c1`；CI #46268852947、CodeQL #46268852948 均通过；[发布说明](https://github.com/OrzMC/PluginTemplate/blob/main/docs/release.md) |
 
 ## 尚未完成 / 当前阶段
 
-P2.6 源码审计与 MockBukkit 回归测试已通过子仓库 PR #58 合并（`9146338`）；P2.7 live Folia scheduler harness（PR #59）及跨 region EntityScheduler 验证（PR #60）均已合并。最新 PR #62 的 CI #46268280019 与 CodeQL #46268280047 均通过，包含 Paper 26.3 与 Folia 26.3 smoke。Folia 26.3 build 29 已验证 Global/Region/Entity/Async、region block read、实体任务、实体退休回调，以及 teleportAsync 跨 region 后复用 captured EntityScheduler。仍待玩家命令回复、命令方块 region 回复和真实 descriptor 最终验收，具体步骤见子仓库 `docs/folia-interactive-acceptance-handoff.md`。P4.4 发布实现已完成；真实项目 ID/Token 尚未配置，因此没有执行真实市场上传。
+P2.6 源码审计与 MockBukkit 回归测试已通过子仓库 PR #58 合并（`9146338`）；P2.7 live Folia scheduler harness（PR #59）及跨 region EntityScheduler 验证（PR #60）均已合并。最新 PR #62 的 CI #46268280019 与 CodeQL #46268280047 均通过，包含 Paper 26.3 与 Folia 26.3 smoke。Folia 26.3 build 29 已验证 Global/Region/Entity/Async、region block read、实体任务、实体退休回调，以及 teleportAsync 跨 region 后复用 captured EntityScheduler。仍待玩家命令回复、命令方块 region 回复和真实 descriptor 最终验收，具体步骤见子仓库 `docs/folia-interactive-acceptance-handoff.md`。P4.4 发布实现与 fail-closed subprocess 验收已完成；真实项目 ID/Token 尚未配置，因此没有执行真实市场上传。
 
 | 阶段 | 任务 | 退出条件 |
 |---|---|---|
