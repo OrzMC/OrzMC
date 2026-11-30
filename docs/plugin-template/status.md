@@ -3,7 +3,7 @@
 > 更新时间：2026-11-29
 > 代码仓库：[OrzMC/PluginTemplate](https://github.com/OrzMC/PluginTemplate)
 > 父仓库集成路径：`tools/PluginTemplate`
-> 当前子仓库 main：`dcb5909`（**`v1.0.0` 已发布**：GitHub Release / Hangar / Modrinth 同一 JAR `8160d4f8…`；M3 全部验收通过，进入维护模式）
+> 当前子仓库 main：`810e05c`（**`v1.0.0` 已发布**：GitHub Release / Hangar / Modrinth 同一 JAR `8160d4f8…`；M3 全部验收通过，进入维护模式）
 > v1.0.0 范围：Paper 26.3 + Folia 26.3；GitHub Releases + Hangar + Modrinth
 
 ## 已完成
@@ -78,6 +78,11 @@ python3 scripts/platform_audit.py        # 0=对齐 1=漂移 2=审计跑不了
 GitHub Release 资产 `OrzMCPluginTemplate-1.0.0.jar` 35,998 B `sha256:8160d4f8…`；Hangar 版本 1.0.0（`Release` 渠道 / PAPER 26.3）
 文件 SHA-256 **与 GitHub 相同**；Modrinth 版本 ID `YtOsCTk5` 上传受理（项目仍在审核，公开页待通过）。
 不发布的手工构建产出**同一 SHA-256**，可复现。详见子仓库 `docs/acceptance/m3-v1-quality.md` §6。
+
+**`v1.0.1` 已发布（2026-11-30，首个自动带说明的版本）**：tag `v1.0.1` → 子仓库 `1843e49`，run 46393573037 全绿。
+三个目的地共用同一 JAR（35,998 B `sha256:832ba077…`）：GitHub Release 正文、Hangar 版本 changelog（869 字符）、
+Modrinth 版本 `rsqJ1Pca` 均为 `CHANGELOG.md` 的 1.0.1 小节；Hangar 主页与 Modrinth 描述/正文同步后复读校验通过。
+`template-manifest.json` 的 `template.version` 同步为 `1.0.1`。
 
 **发版内容规范化（2026-11-30）**：新增 `CHANGELOG.md`（面向用户）与 `scripts/release_notes.py`。现在打 tag 时
 先提取对应版本小节，缺失即**发版失败**；同一段文字写入 GitHub Release 正文、Hangar 版本 changelog、Modrinth 版本
