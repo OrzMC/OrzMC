@@ -3,7 +3,7 @@
 > 更新时间：2026-11-29
 > 代码仓库：[OrzMC/PluginTemplate](https://github.com/OrzMC/PluginTemplate)
 > 父仓库集成路径：`tools/PluginTemplate`
-> 当前子仓库 main：`149d1f4`（Hangar/Modrinth 发布集成、fail-closed 验证、多项目 Registry 验收、macOS 本地门禁修复、headless Folia 交互验收证据已合并）
+> 当前子仓库 main：`7741422`（Folia 支持已声明并通过同 JAR 双端门槛；首个真实三平台发布 `v0.0.1` 已完成）
 > v1.0.0 范围：Paper 26.3 + Folia 26.3；GitHub Releases + Hangar + Modrinth
 
 ## 已完成
@@ -39,26 +39,27 @@
 - 顺带记录的可复用结论：桥接的 `1.21.9/1.21.4/26.1` 客户端会被 `invalid_player_movement` 秒踢，
   `1.20.6/1.19.4/1.16.5` 可保持会话；Folia 控制台的 `execute if block` 会 NPE，方块检查要由玩家执行。
 
-### 命令方块用例：工具链已解决，卡在 Folia 执行（2026-11-30 补充）
+### Folia 支持已收口（2026-11-30）
 
-- 无 GUI 客户端也能编程命令方块：`query_block_nbt` 读 NBT（替代 26.3 已移除的 `/data`），
-  `bot.setCommandBlock()`（与 GUI 同一个包）写入 `Command`，读回确认。
-- `setblock … {…}` 的 block-entity NBT 在 26.3 不生效，所以命令行编程不可行、数据包可行。
-- **同一 fixture 对照**（同区块红石已验证正常）：Paper 26.3 build 263 `powered=1 SuccessCount=1` 并在控制台输出；
-  Folia 26.3 build 29 `powered=1 SuccessCount=0`，命令方块完全不执行。根因未知（区域/红石上下文或 Folia 26.3 问题）。
-- 因此该用例仍是 **BLOCKED**，但阻塞点已从"缺客户端"变为"Folia 不执行"；下一步尝试由玩家放置红石供电（此前
-  服务端拒绝了 bot 的放置），或按 Folia 上游问题排查。
+- **命令方块是平台限制，不是插件缺陷**：Folia 官方 FAQ 列出被禁用的命令族（Data/Function/Clone/Item/Loot/Tag/Team/Trigger…），
+  维护者在 PaperMC/Folia#429、#473 明确说明命令方块被"根本性禁用"（区域线程执行不安全，属有意为之），#387/#485 特性请求
+  closed as not planned。实测吻合：同 fixture 同供电，Paper 26.3 `SuccessCount=1` 并输出、Folia `SuccessCount=0`。
+  因此该用例对 Folia 记为 **N/A**；`BlockCommandSender` 回复路径只在 Paper 侧有意义。
+  （另纠正：不是"26.3 移除了 /data"，而是 Folia 禁用了 Data 命令；Paper 26.3 仍有。）
+- **P2.5–P2.7 全部通过**：live harness（Global/Region/Entity/Async、实体退休、跨 region EntityScheduler 连续性）+
+  交互式玩家用例（headless mineflayer 经 Via 桥接，跨 region 前后都收到 `/template reload` 回复，零线程违规）。
+- **最终门槛 PASS**：真实发布 JAR 同时跑 Paper 26.3 build 263 与 Folia 26.3 build 30，**SHA-256 相同**
+  （`db452ceb…`），`folia_test_metadata_injected: false`，两端插件启用/命令/reload/干净关闭均通过。
+  据此真实 descriptor 声明 `folia-supported: true`（子仓库 PR #70）。
 
 ## 尚未完成 / 当前阶段
 
-P2.6 源码审计与 MockBukkit 回归测试已通过子仓库 PR #58 合并（`9146338`）；P2.7 live Folia scheduler harness（PR #59）及跨 region EntityScheduler 验证（PR #60）均已合并。最新 PR #62 的 CI #46268280019 与 CodeQL #46268280047 均通过，包含 Paper 26.3 与 Folia 26.3 smoke。Folia 26.3 build 29 已验证 Global/Region/Entity/Async、region block read、实体任务、实体退休回调，以及 teleportAsync 跨 region 后复用 captured EntityScheduler。玩家命令回复已于 2026-11-29 用 headless 客户端验收通过；仍待命令方块 region 回复（26.3 命令面阻塞，需真实客户端）与真实 descriptor 最终验收，步骤见子仓库 `docs/folia-interactive-acceptance-handoff.md`。P4.4 发布实现与 fail-closed subprocess 验收已完成；真实项目 ID/Token 尚未配置，因此没有执行真实市场上传。
+P2.6/P2.7 已完成：source scan + MockBukkit 回归（PR #58）、live scheduler harness（PR #59）、跨 region EntityScheduler（PR #60）、玩家 sender-context 交互验收（2026-11-29，headless 经 Via 桥接）、同 JAR 双端门槛（Paper 26.3 build 263 / Folia 26.3 build 30，SHA-256 一致、`folia_test_metadata_injected: false`）。命令方块按 Folia 平台限制记为 N/A。`folia-supported: true` 已随 PR #70 进入真实 descriptor。P4.4 真实发布已用 `v0.0.1` 完成。
 
 | 阶段 | 任务 | 退出条件 |
 |---|---|---|
-| P2.6 | 完成全量 Folia 线程安全审计；补足实体退休/取消竞态、玩家命令上下文、region 调度和跨区域状态测试 | Paper/Folia API 调用点与共享状态均有审查证据；自动化测试通过（玩家命令上下文 2026-11-29 已验证；命令方块上下文阻塞于 26.3 命令面） |
-| P2.7 | 完整 Folia 26.3 运行时验收 | 玩家 EntityScheduler、RegionScheduler、Global/Async、退休回调、模块关闭、无线程违规；同一真实候选 JAR 在 Paper/Folia 均通过（玩家跨 region 回复已验证；命令方块 region 回复待真实 26.3 客户端） |
 | P3 收敛 | 核对 Dependency Graph、Dependabot、Secret Scanning、Push Protection 等仓库安全设置 | **已完成（2026-11-30）**：Dependabot alerts ✅、Dependabot security updates ✅、Secret scanning ✅、Push protection ✅；**Dependency Graph 已由维护者手动开启**，`dependency-submission.yml` 重跑 **success**（run 46339424825，SBOM 97 个包），PR 上 `submit-gradle` 也绿；`non-provider patterns` / `validity checks` 仍 disabled（当前层级不可用） |
-| P4.4 | Hangar + Modrinth 发布实现 | 实现与 CI 已完成；待配置项目 ID/Token 并完成真实三平台发布及 SHA-256 核验 |
+| P4.4 | Hangar + Modrinth 发布实现与真实发布 | **已完成**：`v0.0.1`（tag → commit `9155ef3`，run 46346047024 全步骤成功）产物 SHA-256 `4f19045f…` 在 GitHub Release 与 Hangar（channel `Release`、PAPER 26.3、`reviewState: reviewed`）一致；Modrinth 已上传 version `KJwvrmID`（project `khS9imv8`），**项目尚未公开可解析（待维护者上架）** |
 | M3 | 新项目/Agent 独立接手验收、v1.0.0 发布 | 全新 clone 初始化、构建、测试、Paper/Folia 验收、三平台发布和 HANDOFF 全通过 |
 
 ## 当前配置约定
@@ -69,7 +70,7 @@ P2.6 源码审计与 MockBukkit 回归测试已通过子仓库 PR #58 合并（`
 - 异步工作不得访问 Bukkit/Paper 世界、方块、实体、背包或其他服务端状态。
 - 配置 reload 的文件 I/O 在线程池执行；回复分别回到实体 scheduler、命令方块所在 region 或 console global scheduler。
 - scheduler task handle 归属发起模块的 ResourceScope；模块停止时取消待执行任务。
-- **当前 plugin.yml 尚未声明 `folia-supported: true`**。Folia smoke 使用 disposable 测试 JAR 临时补入 metadata；只有 P2.6/P2.7 全部通过后，才修改真实发布产物的 metadata。
+- **`plugin.yml` 已声明 `folia-supported: true`**（P2.5–P2.7 通过 + 同 JAR 双端门槛 PASS 之后）。Folia smoke 现在直接用真实产物运行，`folia_test_metadata_injected` 恒为 false。
 - 模板升级仍严格只读规划/人工审核 PR；不自动 apply、不自动合并、不操作生产服务器。
 
 ## EULA 自动化
@@ -78,9 +79,9 @@ P2.6 源码审计与 MockBukkit 回归测试已通过子仓库 PR #58 合并（`
 
 ## 下一步
 
-1. P2.6/P2.7：玩家命令回复已验收；剩命令方块 sender 的 RegionScheduler 回复（26.3 需真实客户端编辑命令方块，headless 无法编程）；两者齐备后才添加真实 `folia-supported: true` 并用同一 JAR 双跑 Paper/Folia smoke。
+1. ~~P2.6/P2.7 + `folia-supported`~~：已完成（玩家 sender-context 验收 + 同 JAR 双端门槛 PASS）。
 2. P3：安全设置已全部核验完成（Dependency Graph 开启后 Dependency Submission 已转绿）；只剩 `non-provider patterns` / `validity checks` 不可用，无需处理。
-3. P4：配置 `HANGAR_PROJECT_ID`、`MODRINTH_PROJECT_ID` 变量和 `HANGAR_API_TOKEN`、`MODRINTH_TOKEN` secrets；启用 Hangar Supports Folia 标签并执行一次真实发布验收。
+3. P4：已用 `v0.0.1` 完成真实三平台发布并核对 SHA-256；剩两项人工动作 —— Modrinth 项目上架、视 Folia 支持公告再决定是否启用 Hangar `Supports Folia` 标签。
 4. M3：全新项目初始化、Agent 独立接手验收；Paper/Folia + 三平台发布均有证据后发布 v1.0.0 并冻结进入维护模式。
 
 ## 不变约束
