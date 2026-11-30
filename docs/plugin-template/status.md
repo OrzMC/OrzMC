@@ -3,7 +3,7 @@
 > 更新时间：2026-11-29
 > 代码仓库：[OrzMC/PluginTemplate](https://github.com/OrzMC/PluginTemplate)
 > 父仓库集成路径：`tools/PluginTemplate`
-> 当前子仓库 main：`a2462e6`（Folia 支持已声明；`v0.0.1` 三平台发布完成；新增平台清单与只读审计）
+> 当前子仓库 main：`385ae4b`（Folia 支持已声明；`v0.0.1` 三平台发布完成；平台清单 + 只读审计 + 发版页面同步）
 > v1.0.0 范围：Paper 26.3 + Folia 26.3；GitHub Releases + Hangar + Modrinth
 
 ## 已完成
@@ -61,10 +61,13 @@
 python3 scripts/platform_audit.py        # 0=对齐 1=漂移 2=审计跑不了
 ```
 
-首次审计：Hangar 项目 `PluginTemplate` 仍是创建时的占位信息（分类 `misc`、许可证 `Unspecified`、
-一句话简介 `A PluginTemplate Project，Just For Test Create New Plugin`、关键词/链接/主页为空）；`SUPPORTS_FOLIA`
-已启用。Modrinth `khS9imv8` 在审核中，公开 API 404，记为 unavailable。
-这些字段在 Hangar 只能网页修改（无 PATCH 端点），值以 `docs/platform-listings.md` 为准。
+首次审计后维护者已手工修正网页字段，复跑审计确认：名称、分类 `dev_tools`、许可证 MIT、一句话简介、关键词、
+源码/Issue 链接、`PAPER` 26.3、版本渠道 `Release` **全部对齐**；`SUPPORTS_FOLIA` 已启用。
+
+**长文本改为发版同步**（`scripts/sync_platform_pages.py`）：以 `docs/platform-listings.md` 为准，tag 发布后自动
+`PATCH` Hangar 主页与 Modrinth `description`/`body`（`continue-on-error`），也可手动 `gh workflow run marketplace-pages.yml -f apply=true`。
+首次执行结果：**Modrinth 同步成功（200）**；**Hangar 返回 401 —— `HANGAR_API_TOKEN` 缺 `edit_page`**，需维护者补权限后重跑。
+Modrinth 项目 `khS9imv8` 仍在审核，公开 API 404（审计记为 unavailable）。
 
 ## 尚未完成 / 当前阶段
 
