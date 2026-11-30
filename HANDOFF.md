@@ -251,7 +251,7 @@ python3 scripts/verify/check.py        # 父仓库组合校验（登记表一致
 | 项 | 内容 |
 |---|---|
 | **独立仓库** | [OrzMC/PluginTemplate](https://github.com/OrzMC/PluginTemplate)，父仓库挂载路径 `tools/PluginTemplate`。 |
-| **当前指针** | `tools/PluginTemplate` gitlink 指向子仓库 `main` = `f499cd0`（**`v1.0.0` 已发布**；M3 全部验收通过；模板进入维护模式）。父仓库 bump 提交：`git log --oneline -1 -- tools/PluginTemplate`。 |
+| **当前指针** | `tools/PluginTemplate` gitlink 指向子仓库 `main` = `810e05c`（**`v1.0.1` 已发布**：发版自动带版本说明 + 概览页同步校验；旧版本 1.0.0 按维护者决定不回填）。父仓库 bump 提交：`git log --oneline -1 -- tools/PluginTemplate`。 |
 | **v1.0.0 目标** | Java 25；Paper 26.3 + Folia 26.3；GitHub Releases + Hangar + Modrinth。详细范围见子仓库 `docs/v1.0.0-release-plan.md`。 |
 | **P1 基线** | Java 25 / Gradle Kotlin DSL / `plugin-core` + `plugin-paper`；Paper 26.3 build 263 隔离服务器验收通过。 |
 | **P5 安全升级体系** | P5.1–P5.6.1 已全部完成。P5.6 PR #51（`cd9d060`）；P5.6.1 七项目 planner acceptance PR #54（`07154a3`），覆盖 plan_ready/current/blocked/unknown、冲突候选、共享 base comparison 与项目/worktree 只读不变性。自动升级仍关闭。 |
@@ -554,6 +554,16 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
 - 本轮只修改父仓库子模块登记与文档；未改 `tools/RealTime`、`plugin`（OrzMCPlugin）或模板业务代码。父仓库 PR 保持 Draft，不自动合并。
 
 ## 5. 会话日志（Session Log，只追加，最新在最上）
+
+### 2026-11-30（再续）— AI（PluginTemplate：发版内容规范化 + `v1.0.1`）
+
+- **发版必须带内容**：新增 `CHANGELOG.md` 与 `scripts/release_notes.py`，tag 时先提取版本小节（缺失/为空 → **发版失败**），
+  同一段文字写入 GitHub Release 正文、Hangar 版本 changelog、Modrinth 版本 changelog（`-PreleaseNotesFile` → 两个发布器）。
+- **概览页必过**：`release.yml` 的页面同步去掉 `continue-on-error`，写完后以 dry-run 复读两平台，仍不一致即发版失败。
+- **`v1.0.1` 已发布**（`1843e49`，run 46393573037 全绿）：GitHub `sha256:832ba077…`、Hangar 版本 1.0.1（changelog 869 字符、
+  同一 SHA-256）、Modrinth 版本 `rsqJ1Pca`；概览页复读均 `unchanged`（891 字符）。
+- **旧版本处理**：维护者决定不回填 `1.0.0`，因此删除每日 `version-notes-backfill.yml`；`scripts/sync_version_changelog.py`
+  保留供手动使用（Hangar 公共 API 无版本编辑路由，实测 405，网页走 internal `saveDescription`）。
 
 ### 2026-11-30（续）— AI（PluginTemplate：平台对齐收尾 + 分支清理 + M3 前四项验收）
 
