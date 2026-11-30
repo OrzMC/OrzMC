@@ -251,7 +251,7 @@ python3 scripts/verify/check.py        # 父仓库组合校验（登记表一致
 | 项 | 内容 |
 |---|---|
 | **独立仓库** | [OrzMC/PluginTemplate](https://github.com/OrzMC/PluginTemplate)，父仓库挂载路径 `tools/PluginTemplate`。 |
-| **当前指针** | `tools/PluginTemplate` gitlink 指向子仓库 `main` = `7741422`（Folia 支持声明 + `v0.0.1` 发布记录）。父仓库 bump 提交：`git log --oneline -1 -- tools/PluginTemplate`。 |
+| **当前指针** | `tools/PluginTemplate` gitlink 指向子仓库 `main` = `8c03cd4`（M3 前四项验收通过：D10–D14 修复 + `docs/acceptance/m3-v1-quality.md`；此前 `v0.0.1` 三平台发布、平台页面/图标审计 aligned）。父仓库 bump 提交：`git log --oneline -1 -- tools/PluginTemplate`。 |
 | **v1.0.0 目标** | Java 25；Paper 26.3 + Folia 26.3；GitHub Releases + Hangar + Modrinth。详细范围见子仓库 `docs/v1.0.0-release-plan.md`。 |
 | **P1 基线** | Java 25 / Gradle Kotlin DSL / `plugin-core` + `plugin-paper`；Paper 26.3 build 263 隔离服务器验收通过。 |
 | **P5 安全升级体系** | P5.1–P5.6.1 已全部完成。P5.6 PR #51（`cd9d060`）；P5.6.1 七项目 planner acceptance PR #54（`07154a3`），覆盖 plan_ready/current/blocked/unknown、冲突候选、共享 base comparison 与项目/worktree 只读不变性。自动升级仍关闭。 |
@@ -554,6 +554,27 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
 - 本轮只修改父仓库子模块登记与文档；未改 `tools/RealTime`、`plugin`（OrzMCPlugin）或模板业务代码。父仓库 PR 保持 Draft，不自动合并。
 
 ## 5. 会话日志（Session Log，只追加，最新在最上）
+
+### 2026-11-30（续）— AI（PluginTemplate：平台对齐收尾 + 分支清理 + M3 前四项验收）
+
+- **Hangar 页面同步打通**：此前 `PATCH /pages/editmain` 401 的根因不是 token 缺 `edit_page`，而是把 API key 直接当
+  `Authorization` 头发了（带错头连公开路由都 401）。对照 `RealTime/scripts/hangar-page.sh` 改为先
+  `POST /api/v1/authenticate?apiKey=…` 换 JWT，再 `Authorization: Bearer <jwt>`（子仓库 #80）。`marketplace-pages.yml -f apply=true`
+  run 46379777118：Hangar 主页写入成功（891 字符），Modrinth `unchanged`。复跑 `platform_audit.py` → **aligned（exit 0）**。
+- **图标**：维护者上传后核对 Hangar `avatarUrl`（256×256，内容为 `icon.png` 的方块汇聚徽标）；审计新增图标存在性校验
+  （Hangar `avatarUrl` / Modrinth `icon_url`，缺失即 FAIL）。Modrinth 项目仍审核中（匿名 API 404）。
+- **分支清理**：`PluginTemplate` 远端 60 → 1、父仓库 3 → 1，只保留 `main`；被删分支尖端 SHA 已记录在会话中可回溯。
+- **M3 前四项验收通过**（证据：子仓库 `docs/acceptance/m3-v1-quality.md`）：全新 clone（`36a5261`）→ 初始化
+  `OrzMC Demo Plugin`（命令 `demo`）→ `./gradlew --no-daemon clean check build`（JUnit 33 全过）→ JAR 检查
+  （无 `cn/orzmc/template` 残留）→ **Paper 26.3 build 263 与 Folia 26.3 build 30 同一 JAR 双端 smoke 均 `passed`**。
+- **干净 agent 交接测试**：`claude -p`（无上下文）只读仓库文档即跑通构建 + 119 个 Python 测试，并自行判断下一步是"M3 → v1.0.0"。
+  它同时指出 3 个文档缺口，已修：D11（README 缺 Python 测试命令）、D12（`inspect-jar.sh` 依赖 PATH 上的 `jar`）、
+  D13（AGENTS 构建命令缺 `--no-daemon`）；另修 D14（`test_init_project` 用本仓库当 source → 工作区有改动时必红，表现为偶发 FAILED）。
+- **M3 剩余**：`v1.0.0` 发版（tag → 三平台同一 JAR）与父仓库指针指向发版提交、最终文档/HANDOFF 复核。
+  ⚠️ **发版前置阻塞**：Modrinth 项目 `khS9imv8` 仍审核中（匿名 API 404）。`release.yml` 的 "Publish Hangar and Modrinth"
+  是单步，Modrinth 失败会让整步失败（Hangar 可能已上传 → 部分发布）；因此**审核通过前不要打 `v1.0.0` tag**。
+  手工 `release.yml -f version=1.0.0`（不发布）已跑通：run 46384937774 success，产物 `OrzMCPluginTemplate-1.0.0.jar`
+  35,998 B，SHA-256 `8160d4f85da53fc87c7dad1715fa95fe949a6cb687951e56b21a43f136f9103c`。
 
 ### 2026-11-30 — AI（PluginTemplate：Folia 收口 + folia-supported + v0.0.1 三平台发布）
 
