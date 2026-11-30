@@ -259,11 +259,12 @@ python3 scripts/verify/check.py        # 父仓库组合校验（登记表一致
 | **CI / CodeQL** | CI #46263737110 与 CodeQL #46263737149 均 success；Gradle/Python 测试、样例项目构建/JAR、Paper smoke 与 Folia smoke 全部通过。 |
 | **Paper smoke** | Paper 26.3 build 263、Java 25：插件启用、`/template`、配置 reload、正常关闭、退出码 0。 |
 | **Folia smoke** | Folia 26.3 build 29、Java 25：插件启用、`/template`、配置 reload、正常关闭、退出码 0。独立 live harness 另验证 Global/Region/Entity/Async 调度、region block read、live entity task、真实实体移除与 retirement callback（CI #46266136287；CodeQL #46266136232）。主插件 smoke 仍只在 disposable JAR copy 中临时注入 `folia-supported: true`，原始 JAR 未修改；玩家命令回复、命令方块 sender、跨区移动及真实 metadata 最终验收仍未完成。 |
-| **尚未完成** | Modrinth 项目上架（人工审核）；Hangar `Supports Folia` 标签是否现在启用（建议随 Folia 支持公告）；M3 新项目/Agent 接手验收 → v1.0.0 发布。 |
+| **尚未完成** | Modrinth 项目上架（人工审核，**不影响发版**：审核期也能发布版本）；Hangar `Supports Folia` 标签已启用。M3 验收与 `v1.0.0`/`v1.0.1` 发版均已完成，本线转维护模式。 |
 | **真机与生产边界** | 本轮只使用 GitHub-hosted runner 的 disposable Paper/Folia 服务端；未触碰生产 OrzMC 服务器、世界、插件、配置或数据。 |
 | **红线** | `tools/RealTime` 与 `plugin`（OrzMCPlugin）保持只读。 |
 
-**下一步顺序**：P2.6/P2.7 剩余 sender-context 交互验收 → 补真实 `folia-supported: true` 并用同一 JAR 双端验收 → 开启 GitHub Dependency Graph 后重跑 Dependency Submission → 配置 Hangar/Modrinth 项目变量与 Token 做一次真实发布 → 新项目/Agent 接手验收 → 发布 v1.0.0。
+**下一步顺序（2026-11-30 已全部完成，改为维护模式）**：每次发版只需两步 —— 在 `CHANGELOG.md` 写 `## [x.y.z]`，然后打 tag；
+版本说明、三平台发布、项目概览页刷新与校验都会自动完成（缺说明则发版失败）。范围仅限 bug/依赖/安全与 Paper·Folia 兼容性更新。
 
 **本轮交接要点（2026-11-29 跟进）**
 
@@ -554,6 +555,15 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
 - 本轮只修改父仓库子模块登记与文档；未改 `tools/RealTime`、`plugin`（OrzMCPlugin）或模板业务代码。父仓库 PR 保持 Draft，不自动合并。
 
 ## 5. 会话日志（Session Log，只追加，最新在最上）
+
+### 2026-11-30（收尾）— AI（PluginTemplate 线转入维护模式）
+
+- **本线结论**：`v1.0.0`（首个正式版，Paper 26.3 + Folia 26.3 同 JAR）与 `v1.0.1`（首个自动带版本说明的版本）均已三平台发布；
+  M3 四项验收（全新 clone → 初始化 → 构建 → JAR 检查 → 双端 smoke → 独立 agent 交接）通过，证据在子仓库 `docs/acceptance/m3-v1-quality.md`。
+- **发版契约**：`CHANGELOG.md` 版本小节是唯一说明来源，`release.yml` 构建前提取（缺失/为空即失败），同一段文字进
+  GitHub Release 正文 + Hangar 版本 changelog + Modrinth 版本 changelog；项目概览页（`docs/platform-listings.md`）同步后复读校验。
+- **指针与分支**：父仓库指针 `tools/PluginTemplate = 810e05c` 已等于子仓库 `main` 尖端（无待 bump 内容）；两仓库远端/本地均只剩 `main`。
+- **旧版本**：1.0.0 的 Hangar/Modrinth 版本说明按维护者决定不回填（Hangar 公共 API 无版本编辑路由）。
 
 ### 2026-11-30（再续）— AI（PluginTemplate：发版内容规范化 + `v1.0.1`）
 
