@@ -556,6 +556,24 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
 
 ## 5. 会话日志（Session Log，只追加，最新在最上）
 
+### 2026-11-30（续）— AI（GitHub 高级安全核验 + 告警清零，PluginTemplate/OrzMC 两仓）
+
+- **核验（只读）**：两仓 Secret Scanning / Push Protection / Dependabot alerts / 安全更新均 **Enabled**；
+  Code Scanning default setup 两仓原本 **not-configured**（PluginTemplate 靠自定义 `codeql.yml` 覆盖 java-kotlin，OrzMC 完全无扫描）。
+  证据：`security_and_analysis`、`/vulnerability-alerts` 204、`/automated-security-fixes` `{enabled:true}`、`/code-scanning/default-setup`。
+- **规则处置（OrzMC `ai-gate`，id 26910337）**：原本只有 `required_status_checks(verify)`——允许直推 main、允许删主分支、允许 force-push。
+  现已补 `deletion` + `non_fast_forward` + `pull_request`（审批 0、merge/squash/rebase），`verify` 原规则保留；
+  备份 `/tmp/ai-gate.before.json`，回滚 = 同一 id 的 `PUT`。⚠️ **OrzMC/main 现在必须走 PR**。
+- **其他开关**：OrzMC 启用 Code Scanning default setup（actions+python）；PluginTemplate 开启私密漏洞报告。
+- **未生效（重要）**：`secret_scanning_validity_checks` / `secret_scanning_non_provider_patterns` 的
+  `PATCH /repos/{owner}/{repo}` 返回 **200 但被静默忽略**（两种 payload 各试一次，回读仍 `disabled`）——
+  不是 403，所以是「API 写入无效」，需人工在 Settings → Code security and analysis 开启。
+- **告警清零**：OrzMC CodeQL `actions/missing-workflow-permissions`（#305 加 `permissions: contents: read`）→ 已 `fixed`；
+  PluginTemplate 7 条 Dependabot（#95 用两个 `resolutionStrategy.force` 强制到首个修复版）→ **open 归零**。
+  关键点：Hangar 发布插件走 `plugins {}` DSL，其传递依赖必须用 `buildscript { configurations.classpath }` 才能强制。
+- **指针**：`tools/PluginTemplate` `443189e` → `67f3ce6`（本轮合并 #94 文档 + #95 依赖修复后）。
+- **遗留**：PluginTemplate 审批人数仍为 0（会堵 AI 自动合并，未改）；OrzMC 无 `dependabot.yml`（只有告警+安全更新，无版本更新 PR）。
+
 ### 2026-11-30（收尾）— AI（PluginTemplate 线转入维护模式）
 
 - **本线结论**：`v1.0.0`（首个正式版，Paper 26.3 + Folia 26.3 同 JAR）与 `v1.0.1`（首个自动带版本说明的版本）均已三平台发布；
