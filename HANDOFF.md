@@ -251,7 +251,7 @@ python3 scripts/verify/check.py        # 父仓库组合校验（登记表一致
 | 项 | 内容 |
 |---|---|
 | **独立仓库** | [OrzMC/PluginTemplate](https://github.com/OrzMC/PluginTemplate)，父仓库挂载路径 `tools/PluginTemplate`。 |
-| **当前指针** | `tools/PluginTemplate` gitlink 指向子仓库 `main` = `810e05c`（**`v1.0.1` 已发布**：发版自动带版本说明 + 概览页同步校验；旧版本 1.0.0 按维护者决定不回填）。父仓库 bump 提交：`git log --oneline -1 -- tools/PluginTemplate`。 |
+| **当前指针** | `tools/PluginTemplate` gitlink 指向子仓库 `main` = `67d3aaa`（**`v1.0.1` 已发布**：发版自动带版本说明 + 概览页同步校验；旧版本 1.0.0 不回填；新生成项目改用仓库变量指向自己的市场）。父仓库 bump 提交：`git log --oneline -1 -- tools/PluginTemplate`。 |
 | **v1.0.0 目标** | Java 25；Paper 26.3 + Folia 26.3；GitHub Releases + Hangar + Modrinth。详细范围见子仓库 `docs/v1.0.0-release-plan.md`。 |
 | **P1 基线** | Java 25 / Gradle Kotlin DSL / `plugin-core` + `plugin-paper`；Paper 26.3 build 263 隔离服务器验收通过。 |
 | **P5 安全升级体系** | P5.1–P5.6.1 已全部完成。P5.6 PR #51（`cd9d060`）；P5.6.1 七项目 planner acceptance PR #54（`07154a3`），覆盖 plan_ready/current/blocked/unknown、冲突候选、共享 base comparison 与项目/worktree 只读不变性。自动升级仍关闭。 |
@@ -562,7 +562,11 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
   M3 四项验收（全新 clone → 初始化 → 构建 → JAR 检查 → 双端 smoke → 独立 agent 交接）通过，证据在子仓库 `docs/acceptance/m3-v1-quality.md`。
 - **发版契约**：`CHANGELOG.md` 版本小节是唯一说明来源，`release.yml` 构建前提取（缺失/为空即失败），同一段文字进
   GitHub Release 正文 + Hangar 版本 changelog + Modrinth 版本 changelog；项目概览页（`docs/platform-listings.md`）同步后复读校验。
-- **指针与分支**：父仓库指针 `tools/PluginTemplate = 810e05c` 已等于子仓库 `main` 尖端（无待 bump 内容）；两仓库远端/本地均只剩 `main`。
+- **指针与分支**：父仓库指针 `tools/PluginTemplate = 67d3aaa` 等于子仓库 `main` 尖端；两仓库远端/本地均只剩 `main`。
+- **生成项目可用性（子仓库 #92）**：`sync_platform_pages.py` / `platform_audit.py` 原先默认模板自己的
+  `PluginTemplate` / `khS9imv8`，新生成的项目发版会把模板的市场页面当目标（页面同步已改为必过 → 直接发版失败）。
+  现改为从 `HANGAR_PROJECT_ID` / `MODRINTH_PROJECT_ID` 解析，缺省才回落模板；`docs/initializer.md` 补「生成项目后的首次发版」清单
+  （替换 platform-listings、配变量与密钥、写自己的 CHANGELOG 小节、tag 即版本真值）。
 - **旧版本**：1.0.0 的 Hangar/Modrinth 版本说明按维护者决定不回填（Hangar 公共 API 无版本编辑路由）。
 
 ### 2026-11-30（再续）— AI（PluginTemplate：发版内容规范化 + `v1.0.1`）
