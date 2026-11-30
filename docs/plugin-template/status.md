@@ -3,7 +3,7 @@
 > 更新时间：2026-11-29
 > 代码仓库：[OrzMC/PluginTemplate](https://github.com/OrzMC/PluginTemplate)
 > 父仓库集成路径：`tools/PluginTemplate`
-> 当前子仓库 main：`810e05c`（**`v1.0.0` 已发布**：GitHub Release / Hangar / Modrinth 同一 JAR `8160d4f8…`；M3 全部验收通过，进入维护模式）
+> 当前子仓库 main：`67d3aaa`（**`v1.0.0` 已发布**：GitHub Release / Hangar / Modrinth 同一 JAR `8160d4f8…`；M3 全部验收通过，进入维护模式）
 > v1.0.0 范围：Paper 26.3 + Folia 26.3；GitHub Releases + Hangar + Modrinth
 
 ## 已完成
@@ -83,6 +83,10 @@ GitHub Release 资产 `OrzMCPluginTemplate-1.0.0.jar` 35,998 B `sha256:8160d4f8�
 三个目的地共用同一 JAR（35,998 B `sha256:832ba077…`）：GitHub Release 正文、Hangar 版本 changelog（869 字符）、
 Modrinth 版本 `rsqJ1Pca` 均为 `CHANGELOG.md` 的 1.0.1 小节；Hangar 主页与 Modrinth 描述/正文同步后复读校验通过。
 `template-manifest.json` 的 `template.version` 同步为 `1.0.1`。
+
+**生成项目可用性修复（2026-11-30）**：`sync_platform_pages.py` / `platform_audit.py` 改为从仓库变量
+（`HANGAR_PROJECT_ID` / `MODRINTH_PROJECT_ID`）解析目标，缺省才回落到模板 —— 此前新生成的项目发版会把**模板的**
+市场页面当成目标（页面同步已改为必过，因此会直接发版失败）。`docs/initializer.md` 增加「生成项目后的首次发版」清单。
 
 **发版内容规范化（2026-11-30）**：新增 `CHANGELOG.md`（面向用户）与 `scripts/release_notes.py`。现在打 tag 时
 先提取对应版本小节，缺失即**发版失败**；同一段文字写入 GitHub Release 正文、Hangar 版本 changelog、Modrinth 版本
