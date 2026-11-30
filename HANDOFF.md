@@ -251,7 +251,7 @@ python3 scripts/verify/check.py        # 父仓库组合校验（登记表一致
 | 项 | 内容 |
 |---|---|
 | **独立仓库** | [OrzMC/PluginTemplate](https://github.com/OrzMC/PluginTemplate)，父仓库挂载路径 `tools/PluginTemplate`。 |
-| **当前指针** | `tools/PluginTemplate` gitlink 指向子仓库 `main` = `8c03cd4`（M3 前四项验收通过：D10–D14 修复 + `docs/acceptance/m3-v1-quality.md`；此前 `v0.0.1` 三平台发布、平台页面/图标审计 aligned）。父仓库 bump 提交：`git log --oneline -1 -- tools/PluginTemplate`。 |
+| **当前指针** | `tools/PluginTemplate` gitlink 指向子仓库 `main` = `f499cd0`（**`v1.0.0` 已发布**；M3 全部验收通过；模板进入维护模式）。父仓库 bump 提交：`git log --oneline -1 -- tools/PluginTemplate`。 |
 | **v1.0.0 目标** | Java 25；Paper 26.3 + Folia 26.3；GitHub Releases + Hangar + Modrinth。详细范围见子仓库 `docs/v1.0.0-release-plan.md`。 |
 | **P1 基线** | Java 25 / Gradle Kotlin DSL / `plugin-core` + `plugin-paper`；Paper 26.3 build 263 隔离服务器验收通过。 |
 | **P5 安全升级体系** | P5.1–P5.6.1 已全部完成。P5.6 PR #51（`cd9d060`）；P5.6.1 七项目 planner acceptance PR #54（`07154a3`），覆盖 plan_ready/current/blocked/unknown、冲突候选、共享 base comparison 与项目/worktree 只读不变性。自动升级仍关闭。 |
@@ -570,11 +570,11 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
 - **干净 agent 交接测试**：`claude -p`（无上下文）只读仓库文档即跑通构建 + 119 个 Python 测试，并自行判断下一步是"M3 → v1.0.0"。
   它同时指出 3 个文档缺口，已修：D11（README 缺 Python 测试命令）、D12（`inspect-jar.sh` 依赖 PATH 上的 `jar`）、
   D13（AGENTS 构建命令缺 `--no-daemon`）；另修 D14（`test_init_project` 用本仓库当 source → 工作区有改动时必红，表现为偶发 FAILED）。
-- **M3 剩余**：`v1.0.0` 发版（tag → 三平台同一 JAR）与父仓库指针指向发版提交、最终文档/HANDOFF 复核。
-  ⚠️ **发版前置阻塞**：Modrinth 项目 `khS9imv8` 仍审核中（匿名 API 404）。`release.yml` 的 "Publish Hangar and Modrinth"
-  是单步，Modrinth 失败会让整步失败（Hangar 可能已上传 → 部分发布）；因此**审核通过前不要打 `v1.0.0` tag**。
-  手工 `release.yml -f version=1.0.0`（不发布）已跑通：run 46384937774 success，产物 `OrzMCPluginTemplate-1.0.0.jar`
-  35,998 B，SHA-256 `8160d4f85da53fc87c7dad1715fa95fe949a6cb687951e56b21a43f136f9103c`。
+- **`v1.0.0` 已发布**：tag `v1.0.0` → `cdb237c`，`release.yml` run 46386858433 全步骤 success。GitHub Release 资产
+  `OrzMCPluginTemplate-1.0.0.jar` 35,998 B `sha256:8160d4f8…f9103c`；Hangar 版本 1.0.0（`Release` / PAPER 26.3）文件
+  SHA-256 **与 GitHub 相同**；Modrinth 版本 `YtOsCTk5` 上传受理。维护者澄清并已实证：**Modrinth 项目审核期间可正常发布版本**，
+  不必等公开页通过（此前把 `release.yml` 的 Hangar+Modrinth 单步误判为阻塞）。不发布的手工构建产出同一 SHA-256。
+  **M3 收尾完成 → 模板进入维护模式**；仅剩 Modrinth 项目审核通过后复核公开页（图标/描述/版本可见性）。
 
 ### 2026-11-30 — AI（PluginTemplate：Folia 收口 + folia-supported + v0.0.1 三平台发布）
 

@@ -3,7 +3,7 @@
 > 更新时间：2026-11-29
 > 代码仓库：[OrzMC/PluginTemplate](https://github.com/OrzMC/PluginTemplate)
 > 父仓库集成路径：`tools/PluginTemplate`
-> 当前子仓库 main：`8c03cd4`（Folia 支持已声明；`v0.0.1` 三平台发布完成；平台页面/图标已同步且审计 **aligned**；M3 前四项验收已通过）
+> 当前子仓库 main：`f499cd0`（**`v1.0.0` 已发布**：GitHub Release / Hangar / Modrinth 同一 JAR `8160d4f8…`；M3 全部验收通过，进入维护模式）
 > v1.0.0 范围：Paper 26.3 + Folia 26.3；GitHub Releases + Hangar + Modrinth
 
 ## 已完成
@@ -73,6 +73,11 @@ python3 scripts/platform_audit.py        # 0=对齐 1=漂移 2=审计跑不了
 （JUnit 33 全过）→ JAR 检查通过（无 `cn/orzmc/template` 残留）→ **Paper 26.3 build 263 与 Folia 26.3 build 30
 同一 JAR 双端 smoke 均 `passed`** → 干净 agent（`claude -p`，无上下文）独立跑通 119 个 Python 测试并自行判断下一步。
 过程中发现并修复 D10（生成项目 smoke 写死 `template` 命令）、D11–D14（README/脚本/AGENTS/测试独立性）。
+
+**`v1.0.0` 发布（2026-11-30）**：tag `v1.0.0` → 子仓库 `cdb237c`，`release.yml` run 46386858433 全部步骤 success。
+GitHub Release 资产 `OrzMCPluginTemplate-1.0.0.jar` 35,998 B `sha256:8160d4f8…`；Hangar 版本 1.0.0（`Release` 渠道 / PAPER 26.3）
+文件 SHA-256 **与 GitHub 相同**；Modrinth 版本 ID `YtOsCTk5` 上传受理（项目仍在审核，公开页待通过）。
+不发布的手工构建产出**同一 SHA-256**，可复现。详见子仓库 `docs/acceptance/m3-v1-quality.md` §6。
 
 **长文本改为发版同步**（`scripts/sync_platform_pages.py`）：以 `docs/platform-listings.md` 为准，tag 发布后自动
 `PATCH` Hangar 主页与 Modrinth `description`/`body`（`continue-on-error`），也可手动 `gh workflow run marketplace-pages.yml -f apply=true`。
