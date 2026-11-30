@@ -3,7 +3,7 @@
 > 更新时间：2026-11-29
 > 代码仓库：[OrzMC/PluginTemplate](https://github.com/OrzMC/PluginTemplate)
 > 父仓库集成路径：`tools/PluginTemplate`
-> 当前子仓库 main：`6c0519b`（**`v1.0.0` 已发布**：GitHub Release / Hangar / Modrinth 同一 JAR `8160d4f8…`；M3 全部验收通过，进入维护模式）
+> 当前子仓库 main：`dcb5909`（**`v1.0.0` 已发布**：GitHub Release / Hangar / Modrinth 同一 JAR `8160d4f8…`；M3 全部验收通过，进入维护模式）
 > v1.0.0 范围：Paper 26.3 + Folia 26.3；GitHub Releases + Hangar + Modrinth
 
 ## 已完成
@@ -82,7 +82,7 @@ GitHub Release 资产 `OrzMCPluginTemplate-1.0.0.jar` 35,998 B `sha256:8160d4f8�
 **发版内容规范化（2026-11-30）**：新增 `CHANGELOG.md`（面向用户）与 `scripts/release_notes.py`。现在打 tag 时
 先提取对应版本小节，缺失即**发版失败**；同一段文字写入 GitHub Release 正文、Hangar 版本 changelog、Modrinth 版本
 changelog；项目概览页（`docs/platform-listings.md`）同步改为必过，并在写完后复读两平台校验。`1.0.0` 的 GitHub 正文
-已回填；Hangar 版本说明无 API（405）、Modrinth 审核中读取/编辑均 404，待审核通过或网页粘贴。
+已回填；Hangar 版本说明无 API（405，网页走 internal `saveDescription`）；Modrinth 审核中读取/编辑均 404。为此新增 `version-notes-backfill.yml`：每日重试，审核期记 `pending`，平台一恢复就自动写入，无需人工重试。
 
 **长文本改为发版同步**（`scripts/sync_platform_pages.py`）：以 `docs/platform-listings.md` 为准，tag 发布后自动
 `PATCH` Hangar 主页与 Modrinth `description`/`body`（`continue-on-error`），也可手动 `gh workflow run marketplace-pages.yml -f apply=true`。
