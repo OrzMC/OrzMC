@@ -3,7 +3,7 @@
 > 更新时间：2026-11-29
 > 代码仓库：[OrzMC/PluginTemplate](https://github.com/OrzMC/PluginTemplate)
 > 父仓库集成路径：`tools/PluginTemplate`
-> 当前子仓库 main：`7741422`（Folia 支持已声明并通过同 JAR 双端门槛；首个真实三平台发布 `v0.0.1` 已完成）
+> 当前子仓库 main：`a2462e6`（Folia 支持已声明；`v0.0.1` 三平台发布完成；新增平台清单与只读审计）
 > v1.0.0 范围：Paper 26.3 + Folia 26.3；GitHub Releases + Hangar + Modrinth
 
 ## 已完成
@@ -51,6 +51,20 @@
 - **最终门槛 PASS**：真实发布 JAR 同时跑 Paper 26.3 build 263 与 Folia 26.3 build 30，**SHA-256 相同**
   （`db452ceb…`），`folia_test_metadata_injected: false`，两端插件启用/命令/reload/干净关闭均通过。
   据此真实 descriptor 声明 `folia-supported: true`（子仓库 PR #70）。
+
+## 平台元数据对齐（2026-11-30）
+
+子仓库新增权威清单 `docs/platform-listings.md` 与只读审计 `scripts/platform_audit.py`（10 个离线单测），
+用于证明 Hangar/Modrinth 页面"现在是什么"：
+
+```
+python3 scripts/platform_audit.py        # 0=对齐 1=漂移 2=审计跑不了
+```
+
+首次审计：Hangar 项目 `PluginTemplate` 仍是创建时的占位信息（分类 `misc`、许可证 `Unspecified`、
+一句话简介 `A PluginTemplate Project，Just For Test Create New Plugin`、关键词/链接/主页为空）；`SUPPORTS_FOLIA`
+已启用。Modrinth `khS9imv8` 在审核中，公开 API 404，记为 unavailable。
+这些字段在 Hangar 只能网页修改（无 PATCH 端点），值以 `docs/platform-listings.md` 为准。
 
 ## 尚未完成 / 当前阶段
 
