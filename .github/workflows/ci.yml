@@ -6,6 +6,13 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Least privilege: this workflow only reads the repo and its submodules.
+# Declaring it explicitly keeps the token at contents: read instead of the
+# repository default, and satisfies the CodeQL check
+# actions/missing-workflow-permissions.
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
