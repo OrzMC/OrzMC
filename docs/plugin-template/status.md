@@ -3,7 +3,7 @@
 > 更新时间：2026-11-29
 > 代码仓库：[OrzMC/PluginTemplate](https://github.com/OrzMC/PluginTemplate)
 > 父仓库集成路径：`tools/PluginTemplate`
-> 当前子仓库 main：`36a5261`（Folia 支持已声明；`v0.0.1` 三平台发布完成；平台页面/图标已同步且审计 **aligned**）
+> 当前子仓库 main：`8c03cd4`（Folia 支持已声明；`v0.0.1` 三平台发布完成；平台页面/图标已同步且审计 **aligned**；M3 前四项验收已通过）
 > v1.0.0 范围：Paper 26.3 + Folia 26.3；GitHub Releases + Hangar + Modrinth
 
 ## 已完成
@@ -67,6 +67,12 @@ python3 scripts/platform_audit.py        # 0=对齐 1=漂移 2=审计跑不了
 **项目图标已入库**（子仓库 PR #77，`6004afe`）：`assets/branding/icon.png`（1254×1254 单一高分辨率资产，已剥离供给侧 `caBX` 内容凭证；README 顶部居中展示，维护规则见 `assets/branding/README.md`）。平台图标无 API，已由维护者手工上传：**Hangar 已生效并人工比对**（`hangarcdn…/avatars/project/7932.webp`），**Modrinth 审核中**；审计会校验 `avatarUrl`/`icon_url`。
 
 **页面同步已跑通**：Hangar 主页（891 字符）与 Modrinth `description`/`body` 均来自 `docs/platform-listings.md`；此前 401 的根因是**鉴权方式**（API key 不能直接当 Authorization 头，须先 `POST /api/v1/authenticate` 换 JWT），已按 `OrzMC/RealTime` 的 `hangar-page.sh` 对齐。复跑 `python3 scripts/platform_audit.py` → **aligned（exit 0）**。
+
+**M3 验收（前四项，2026-11-30）**：证据见子仓库 `docs/acceptance/m3-v1-quality.md`。
+全新 clone（`36a5261`）→ 初始化 `OrzMC Demo Plugin`（命令 `demo`）→ `./gradlew --no-daemon clean check build`
+（JUnit 33 全过）→ JAR 检查通过（无 `cn/orzmc/template` 残留）→ **Paper 26.3 build 263 与 Folia 26.3 build 30
+同一 JAR 双端 smoke 均 `passed`** → 干净 agent（`claude -p`，无上下文）独立跑通 119 个 Python 测试并自行判断下一步。
+过程中发现并修复 D10（生成项目 smoke 写死 `template` 命令）、D11–D14（README/脚本/AGENTS/测试独立性）。
 
 **长文本改为发版同步**（`scripts/sync_platform_pages.py`）：以 `docs/platform-listings.md` 为准，tag 发布后自动
 `PATCH` Hangar 主页与 Modrinth `description`/`body`（`continue-on-error`），也可手动 `gh workflow run marketplace-pages.yml -f apply=true`。
