@@ -556,6 +556,27 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
 
 ## 5. 会话日志（Session Log，只追加，最新在最上）
 
+### 2026-11-30（续）— AI（PluginTemplate v1.0.2 发布 + 安全设置定稿：只用免费能力）
+
+- **v1.0.2 已三平台发布**：tag `v1.0.2` on `f849102`，run `46431663399` 全绿；先跑构建预演 run `46431417584`（无副作用）。
+  GitHub Release：`OrzMCPluginTemplate-1.0.2.jar` 35,998 B，`sha256:82ad8d16…`；Hangar `OrzMC/PluginTemplate/versions/1.0.2`；
+  Modrinth 版本 ID `k5OzD03m`（项目 `khS9imv8`）；概览页同步后复读均为 `unchanged`。
+- **内容**：7 个 Dependabot 告警的依赖钉版（paper-api 传递 4 个 + Hangar 插件构建类路径 3 个）、
+  `ci.yml` 补 `permissions: contents: read`（修 CodeQL `missing-workflow-permissions`）、
+  文档更正 secret protection 口径。**无行为变更**：这些包均不随 JAR 分发。
+- **安全设置定稿：只用免费能力**。`validity checks` / `generic patterns` 属付费产品 GitHub Secret Protection，
+  org 为 free 计划、GHAS 席位 0 → **无法也不应开启**（`repos/update` 已不接受 `secret_scanning_validity_checks`；
+  repo 级写 `non_provider_patterns` 返回 200 但被忽略）。仓库级免费项（secret scanning / push protection /
+  Dependabot 告警与安全更新 / 私密漏洞报告）均已开启。
+- **安全配置（security configurations）路线已证不可行**：配置机制以 GHAS 为前提（`advanced_security=disabled`
+  与 `secret_scanning=enabled` 校验互斥），且 `unenforced` 不写入仓库、`enforced` 才生效。临时配置 `305321`
+  已删除，三仓均脱离挂载，GHAS 席位仍为 0。
+- **一个副作用待确认**：对照实验期间 `OrzMC/RealTime` 的 secret scanning + push protection 从 disabled 变 enabled
+  （两者对公开仓免费），目前作为仓库级设置保留；如需回退请告知。
+- **指针**：`tools/PluginTemplate` `67f3ce6` → `4d5da6d`（v1.0.2 发布后）。
+- **待办**：本地 `gh` token 现含 `admin:org`（为建组织配置而临时加），可回收：
+  `gh auth refresh -h github.com -s gist,read:packages,repo,user,workflow`。
+
 ### 2026-11-30（续）— AI（GitHub 高级安全核验 + 告警清零，PluginTemplate/OrzMC 两仓）
 
 - **核验（只读）**：两仓 Secret Scanning / Push Protection / Dependabot alerts / 安全更新均 **Enabled**；
