@@ -178,6 +178,7 @@ python3 scripts/verify/check.py        # 父仓库组合校验（登记表一致
 | **deploy 生产包升级到 0.7.3 并重新部署（2026-11-24）** | 用 `install.sh -d /mnt/e/deploy/orzmc -v 0.7.3` 覆盖升级（备份 `E:/orzmc/backups/deploy-pkg-0.7.2-20261124-2159.tar.gz`），包内 compose 默认镜像已 0.1.3、webmc 绑定改 loopback；随后 `./orzmc.sh -d E:/orzmc up` **只重建了 `orzmc-webmc`**（caddy/web/daemon/easybot/velocity 均 Running 未动）。副作用：`up` 重写了 velocity 实例的 `Geyser-Velocity/config.yml`（端口 19132 / webrtc 0 / nethernet / 离线认证，与环境一致），脚本提示需在面板重启 velocity 实例才生效——未自动重启（会踢在线玩家）。命令行入口：Windows 侧 Git Bash（`C:\Users\WangA\AppData\Local\hermes\git\bin\bash.exe`）跑 `./orzmc.sh -d E:/orzmc ...`。 |
 | **直播推流（2026-12-09，0.2.0 已发布）** | `/play` 工具栏「直播」→ 浏览器 WebCodecs 硬编 H.264/AAC + 自封 FLV → WS → webmc 纯 Kotlin RTMP 字节泵（服务端零转码、不装 ffmpeg；CPU 2×1080p30 ≈ 11.6% 单核）。平台：B 站（`rtmp://live-push.bilivideo.com`）+ YouTube（`rtmps://a.rtmps.youtube.com`），多平台同播走服务端扇出（`maxTargetsPerSession=2`）。配置走 `WEBMC_STREAM_TOKEN` / `_ALLOWED_HOSTS` / `_MAX_SESSIONS` / `_MAX_SESSIONS_PER_IP` / `_MAX_TARGETS` / `_QUEUE_MB`。 |
 | **直播的硬约束（踩坑沉淀）** | 固定 1080p 且**编码尺寸固定 16:9**（源非 16:9 补黑边）；**整场不改分辨率**（中途改会让平台解码器失步 → 花屏）；`VideoFrame` 只有 `displayWidth/codedWidth`（用错 → 全黑帧、码率掉到 100kbps）；关键帧间隔是微秒；`bitrate` 是**上限**（`bitrateMode:'constant'` 不被真正执行，静止画面 1Mbps 属编码器行为）；Esc 交给游戏靠 Keyboard Lock；工具栏自动隐藏用顶部 64px 热区。详见 `webmc/docs/live-streaming.md`。 |
+| **X（Twitter）直播 + 卡顿修复（2026-12-09）** | 按 X Live Studio 现行规则实现（`rtmps://b.live.x.com/x/<串流码>`，1080p30 / 9 Mbps）。真机卡顿逐层挖出 6 个根因并修复：音视频共用 RTMP csid、时间戳膨胀（同格重帧）、音频 PTS 抖动、关键帧占 1/3 码率（GOP 2s→4s）、发送端突发（token bucket 匀速）、RTMP 扩展时间戳回绕（4.66 小时）。**细节见 `webmc/docs/live-streaming.md` §16.5.4–§16.5.7**；`webmc` main = `92ecb9a`，尚未打 tag（0.2.1 待验收）。 |
 | **直播的 7×24 现状（Phase 1 完成 / Phase 2 暂缓）** | 已完成：队列满 → 丢到关键帧重新对齐（**不再断流**）、前端断线指数退避自动重连（复用采集轨道，不重弹共享框）、`wakeLock` 防息屏、资源不泄漏（重连失败关 socket/线程、重连退避 15→120s、日志 10MB/天+14天+100MB 硬顶、docker json-file 10m×3）、`GET /live/api/metrics` + 诊断面板 15 行 + 浏览器事件上报。**暂缓（维护者决定）**：YouTube API 断流重开播、B 站自动开播、后台标签页保活、7 天 soak —— 清单在 `webmc/docs/live-streaming.md` §16.5.2。**真机挂一晚长跑验收尚未做**。 |
 | **生产/测试服部署状态（2026-12-09）** | `E:\orzmc`（= **开发测试服** `dev.jokerhub.cn` 的宿主）现跑 **deploy 0.8.1 包**（`/e/deploy/orzmc`）+ webmc `0.2.0`（`sha256:61ca18da…`）。两轮升级均**只重建 `orzmc-webmc`**，caddy/easybot/面板/velocity/两个实例容器未动。验收：`doctor` **WARN 0 / OK 20**、`api/health` 200（4 版本）、`/play` 200、`/live/api/metrics` 404（直播未配 = 未注册）、compose 网内 `orzmc-mcsmanager-web:23333` 与 `orzmc-easybot:8080` 均 200。**启用直播**：`.env` 加 `WEBMC_STREAM_TOKEN=<自定>` → `up`。 |
 | **生产升级已完成（2026-12-09）** | `E:\orzmc` 已升：① `WEBMC_IMAGE` → `sha256:61ca18da…`（`.env` 与 `.env.wsl`，备份 `.env.bak-20261209-1914` / `.env.wsl.bak-20261209-1914`）；② 生产包 `install.sh -d /e/deploy/orzmc -v 0.8.0`（旧包备份 `E:/orzmc/backups/deploy-pkg-0.7.9-20261209-1916.tar.gz`）。`up` 只重建 `orzmc-webmc`；验证：容器 healthy、`logs: dir=/data/logs`、`$DATA_ROOT/webmc/logs/webmc.log` 已生成、docker 日志上限 `json-file 10m×3`、`https://webmc.jokerhub.cn/api/health` 200 / `/play?version=26.3` 200 / `/live/api/metrics` 404（**直播默认关闭**）。**启用直播**：在 `.env` 加 `WEBMC_STREAM_TOKEN=<自定>` → `up`（只重建 webmc）；入口仍只经反代。`up` 仍会重写 velocity 实例 `Geyser-Velocity/config.yml`（内容与现环境一致：19132 / webrtc 0 / nethernet / 离线），**无需**为它重启实例（重启会踢在线玩家）。 |
@@ -569,6 +570,38 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
 - 本轮只修改父仓库子模块登记与文档；未改 `tools/RealTime`、`plugin`（OrzMCPlugin）或模板业务代码。父仓库 PR 保持 Draft，不自动合并。
 
 ## 5. 会话日志（Session Log，只追加，最新在最上）
+### 2026-12-09（X 直播专项）— AI（`webmc` **X（Twitter）直播可用 + 一串真机卡顿根因修复**；父仓库 bump 指针到 `92ecb9a`）
+
+- **需求**：按维护者给的 X Live Studio 实际面板（`串流码` + `RTMPS = rtmps://b.live.x.com/x`，
+  推荐 1920×1080 / 30fps / 9.0 Mbps / 128 kbps）实现 X 平台，并解决「X 播放卡顿、YouTube 不卡」。
+- **X 平台**：`XProvider` 同一个输入框接受三种写法（只填串流码 → 拼 `rtmps://b.live.x.com/x/<key>`；
+  整段粘完整地址；省略 scheme 的 `host/path`）。白名单放开 `*.live.x.com`（含 a/b 地区入口）+
+  老入口 `*.twimg.com` / `live-api-s.twimg.com` / `*.pscp.tv`；1080p30 目标码率 9000（X 面板建议值），
+  全局 `WEBMC_STREAM_MAX_BITRATE` 默认 8000 → 9000。
+- **卡顿根因（真机逐层挖出来的，全部已修）**：
+  1. **音视频共用同一个 RTMP chunk stream** → 时间戳非单调（视频 0/33/66… 音频 0/21/43…），
+     严格的接收端判失序后重新对齐 → 卡顿；YouTube 宽容所以看不出来。改为音频 csid=4 / 视频 csid=6。
+  2. **视频时间戳「同格子 +1 格」造成时间轴膨胀**：采集 PTS 抖动 ±38ms > 一帧，两帧落同一格时把后一帧
+     推到下一格，每撞一次视频时间轴多走 33ms → 视频逐渐落后音频 → 平台为对齐音画丢视频帧
+     （外部表现：我们发 1.7 Mbps，X 面板只显示 0.89 Mbps）。改为**同格子丢弃后一帧**。
+  3. **音频时间戳改由「已编码采样数 ÷ 采样率」推导**（天生等距单调）。
+  4. **关键帧开销**：实测关键帧是平均帧的 20 倍（1080p 341 KB vs 14.7 KB），2 秒一个 = 约 1/3 码率；
+     GOP 改为 **4 秒**（可被 `cfg.keyframeIntervalMs` 覆盖），实测码率 +21%（2338 → 2822 kbps）。
+  5. **发送端匀速**：浏览器「攒一批再发」→ 平台每 4 秒被灌 341 KB 突发；服务端加 token bucket
+     （按**输入速率** ×1.25 匀速吐出，桶容量 0.2s，单次最多睡 300ms），`WEBMC_STREAM_PACE=0` 可关。
+     注意：第一版用「发送速率」做反馈会自我限速（正反馈死锁），已改为输入侧。
+  6. **RTMP 扩展时间戳判定写错**：`(ts and 0xFFFFFF) == 0xFFFFFF` 几乎永不成立 → 推流超 **4.66 小时**
+     后 24 位时间戳回绕到 0，平台看到时间倒退 → 花屏/断流；同时补上 fmt=3 续块的扩展时间戳。7×24 前提。
+  7. 顺手：`同一来源的推流数已达上限`（建了会话没连上推流却占着同 IP 名额）——服务端回收残留 + 前端
+     失败时立即 DELETE 还名额；诊断面板去掉误报、补关键帧/重帧/抖动统计。
+- **不再需要人肉强刷**：`/live/assets/*` 缓存头 `max-age=300` → `no-cache`；服务端把前端资源**构建号**
+  注入配置并在推流连接建立时下发，页面发现不一致会提示「直播组件已更新，建议停播后刷新」（不自动刷新）。
+- **测试**：`:live` 62 例（新增 `XProviderTest` 7 / `RtmpChunkWriterTest` 4 / `SendPacingTest` 2 /
+  `SessionManagerChurnTest` +2），webmc 16 例；无头 e2e 与断线自愈冒烟全绿。
+- **状态**：`main` = `92ecb9a`；**尚未打 tag / 发镜像**（等维护者确认 X 播放是否已流畅）。
+  若验收通过 → `0.2.1` 发版（tag + image + 父仓库再次 bump）。
+- **生产仍跑 0.2.0**（deploy v0.8.0 已上线），本轮的卡顿修复**不在生产镜像里**。
+
 ### 2026-12-09（再续）— AI（`deploy` **v0.8.1** 发布；测试服（本机）已用最新版部署）
 
 - **需求澄清**：`site` 配置里「开发测试服 = `dev.jokerhub.cn`」→ 就是 **这台机器**（`E:\orzmc`，
