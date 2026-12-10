@@ -180,7 +180,7 @@ python3 scripts/verify/check.py        # 父仓库组合校验（登记表一致
 | **直播的硬约束（踩坑沉淀）** | 固定 1080p 且**编码尺寸固定 16:9**（源非 16:9 补黑边）；**整场不改分辨率**（中途改会让平台解码器失步 → 花屏）；`VideoFrame` 只有 `displayWidth/codedWidth`（用错 → 全黑帧、码率掉到 100kbps）；关键帧间隔是微秒；`bitrate` 是**上限**（`bitrateMode:'constant'` 不被真正执行，静止画面 1Mbps 属编码器行为）；Esc 交给游戏靠 Keyboard Lock；工具栏自动隐藏用顶部 64px 热区。详见 `webmc/docs/live-streaming.md`。 |
 | **X（Twitter）直播 + 卡顿修复（2026-12-09 → 0.2.1 已发布 2026-12-10）** | 按 X Live Studio 现行规则实现（`rtmps://b.live.x.com/x/<串流码>`，1080p30 / 9 Mbps）。真机卡顿挖出并修复 6 个根因：音视频共用 RTMP csid、时间戳膨胀、音频 PTS 抖动、关键帧占 1/3 码率（GOP 2s→4s）、发送端突发（token bucket 匀速）、RTMP 扩展时间戳 4.66h 回绕。**10h19m 双平台长跑验收通过**（丢帧 0.000%、双目标差 0.03%、X 断 4 次均 3s 自愈、YouTube 0 断、资源全平）。镜像 `0.2.1` digest `sha256:46d23e8a…`；细节见 `webmc/docs/live-streaming.md` §16.5.4–§16.5.8。**生产仍跑 0.2.0**。 |
 | **直播的 7×24 现状（Phase 1 完成 / Phase 2 暂缓）** | 已完成：队列满 → 丢到关键帧重新对齐（**不再断流**）、前端断线指数退避自动重连（复用采集轨道，不重弹共享框）、`wakeLock` 防息屏、资源不泄漏（重连失败关 socket/线程、重连退避 15→120s、日志 10MB/天+14天+100MB 硬顶、docker json-file 10m×3）、`GET /live/api/metrics` + 诊断面板 15 行 + 浏览器事件上报。**暂缓（维护者决定）**：YouTube API 断流重开播、B 站自动开播、后台标签页保活、7 天 soak —— 清单在 `webmc/docs/live-streaming.md` §16.5.2。**真机挂一晚长跑验收尚未做**。 |
-| **部署状态（2026-12-10）** | `E:\orzmc`（= 开发测试服 `dev.jokerhub.cn` 宿主）现跑 **deploy 0.8.2 包**（`/e/deploy/orzmc`）+ **webmc `0.2.1`**（`sha256:46d23e8a…`）。本轮升级**只重建 `orzmc-webmc`**，caddy/easybot/面板/velocity/两个实例容器未动。验收：`doctor` **WARN 0 / OK 20**、`/api/health` 200（4 版本）、`/play` 200、`/live/api/metrics` 与 `/live/assets/*` 均 **404**（未配令牌 = 路由未注册）。**启用直播**：`.env` 加 `WEBMC_STREAM_TOKEN=<自定>` → `up`；推 X 时 `WEBMC_STREAM_ALLOWED_HOSTS` 是**覆盖**（需自带 `*.live.x.com`）。回滚：`WEBMC_IMAGE` 改回 `0.2.0`（`sha256:61ca18da…`）。 |
+| **部署状态（2026-12-10）** | `E:\orzmc`（= 开发测试服 `dev.jokerhub.cn` 宿主）现跑 **deploy 0.8.2 包**（`/e/deploy/orzmc`）+ **webmc `0.2.1`**（`sha256:46d23e8a…`）。本轮升级**只重建 `orzmc-webmc`**，caddy/easybot/面板/velocity/两个实例容器未动。验收：`doctor` **WARN 0 / OK 20**、`/api/health` 200（4 版本）、`/play` 200、`/live/api/metrics` 与 `/live/assets/*` 均 **404**（未配令牌 = 路由未注册）。**直播已开启（2026-12-10）**：`.env` 有 `WEBMC_STREAM_TOKEN`（48 位 hex，不回显；备份 `.env.bak-*-live`），无令牌 `/live/api/metrics` → 401、带 `X-Live-Token` → 200，`/live/api/providers` 返回 bilibili+youtube+x+custom；开播用 `/play?version=<id>&token=<令牌>`（服务端不注入令牌）。关闭 = 清空该值后 `up`。推 X 时 `WEBMC_STREAM_ALLOWED_HOSTS` 是**覆盖**（需自带 `*.live.x.com`）。回滚：`WEBMC_IMAGE` 改回 `0.2.0`（`sha256:61ca18da…`）。 |
 | **生产升级已完成（2026-12-09）** | `E:\orzmc` 已升：① `WEBMC_IMAGE` → `sha256:61ca18da…`（`.env` 与 `.env.wsl`，备份 `.env.bak-20261209-1914` / `.env.wsl.bak-20261209-1914`）；② 生产包 `install.sh -d /e/deploy/orzmc -v 0.8.0`（旧包备份 `E:/orzmc/backups/deploy-pkg-0.7.9-20261209-1916.tar.gz`）。`up` 只重建 `orzmc-webmc`；验证：容器 healthy、`logs: dir=/data/logs`、`$DATA_ROOT/webmc/logs/webmc.log` 已生成、docker 日志上限 `json-file 10m×3`、`https://webmc.jokerhub.cn/api/health` 200 / `/play?version=26.3` 200 / `/live/api/metrics` 404（**直播默认关闭**）。**启用直播**：在 `.env` 加 `WEBMC_STREAM_TOKEN=<自定>` → `up`（只重建 webmc）；入口仍只经反代。`up` 仍会重写 velocity 实例 `Geyser-Velocity/config.yml`（内容与现环境一致：19132 / webrtc 0 / nethernet / 离线），**无需**为它重启实例（重启会踢在线玩家）。 |
 | **下一步（下次从这里开始）** | ⓪ **已结案**：EasyBot 0.0.46「显式禁用适配器被自动拉起」→ 上游 v0.0.47 修复（#226，我们的报障）+ `deploy` v0.7.6（`31d301a`，tag + Release 已发，父仓库 #184 bump）；生产 easybot 已升 `1369a5f0`(0.0.47) 并实测「`enabled: false` → `explicitly disabled in config`、80s 零 Reconnecting」。0.7.5 的临时规避（删 `gateway.local.yaml`）已可在 0.0.47 上保留或恢复为显式 `enabled: false`（生产现为显式关闭）。① `site` 的 `web_client_fallback_url` 可选按服调整默认版本（webmc 侧已就绪）。② velocity 实例已于 2026-11-24 22:34 在面板重启（见 §5），`Geyser-Velocity/config.yml` 生效：Geyser 起在 `19132`（nethernet / webrtc-port 0），eagler 探针 `SERVER_VERSION` OK。③ 1.8.8/1.12.2 首次确认仍需真人点一次（内容警告/用户名）；要全自动再评估预置档案。④ 0.1.3 的 `loading` 仍只在 iframe load 时隐藏；要真实字节进度再评估 fetch/blob。⑤ 可选：`18092` 现在只绑 `127.0.0.1`，若还想留一条本机排障通道，注意 WSL mirrored 模式下宿主连 `127.0.0.1:<publish>` 本来就不通（对所有容器都如此），排障请用 `docker exec`。 |
 
@@ -570,6 +570,23 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
 - 本轮只修改父仓库子模块登记与文档；未改 `tools/RealTime`、`plugin`（OrzMCPlugin）或模板业务代码。父仓库 PR 保持 Draft，不自动合并。
 
 ## 5. 会话日志（Session Log，只追加，最新在最上）
+### 2026-12-10（续）— AI（测试服**开启直播接口**：webmc `/live` 已可用，默认仍只认令牌）
+
+- **配置**：`$DATA_ROOT/.env` 加 `WEBMC_STREAM_TOKEN`（`openssl rand -hex 24`，48 位；**不入库、不回显**，
+  `.env` 备份 `.env.bak-20261210-0829-live`）→ `./orzmc.sh -d E:/orzmc up` **只重建 `orzmc-webmc`**。
+  其余直播变量全部留空 = 用内置默认（平台 bilibili/youtube/x/custom、白名单含 `*.live.x.com`、且支持 2 路会话 / 同 IP 1 路）。
+- **关键事实（读 0.2.1 源码 + 实测确认）**：服务端**不会**把推流令牌注入页面
+  （`LiveRelay.clientConfigJson()` 只有 `requireToken=true`）→ 浏览器必须用
+  `/play?version=<id>&token=<令牌>` 打开（也接受 `X-Live-Token` 头），否则 `/live/api/*` 全 401。
+- **验收**：无令牌 `/live/api/metrics` → **401**；带 `X-Live-Token` → **200**；
+  `/live/api/providers` 返回 4 个平台（x 的 `maxBitrateKbps=9000`，bilibili/youtube 各 8000）；
+  `docker logs` 有 `live enabled: providers=bilibili,youtube,x,custom allowedHosts=… maxSessions=2`；
+  `/play?…&token=…` 页面含 `window.__webmcLive`（入口按钮在）。
+- **文档**：`deploy` `docs/webmc.md` §6.1 补「开播步骤」（带 `?token=` 打开、选平台粘串流密钥、curl 验收、
+  令牌=可开播凭证会进浏览器历史与反代日志、关闭方式），PR #52 → `bbe3407`（纯文档，未发新版本）。
+- **成本/安全口径**：单平台最高 9 Mbps、默认 2 路并发 → 占家宽上行；令牌泄露就改 `.env` 重 `up` 轮换。
+- **下一步**：真机开一场（建议先 B 站或 YouTube 短测，再验证 X 与 >4.66h 长时间戳回绕）。
+
 ### 2026-12-10 — AI（`deploy` **v0.8.2** 发布；测试服 webmc 升 **0.2.1**）
 
 - **背景**：维护者说「升级 webmc」。webmc 仓的 `v0.2.1` 已由另一条线发布（X 直播 + 推流卡顿根因），
