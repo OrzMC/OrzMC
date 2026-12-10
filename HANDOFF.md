@@ -585,6 +585,11 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
 - **文档**：`deploy` `docs/webmc.md` §6.1 补「开播步骤」（带 `?token=` 打开、选平台粘串流密钥、curl 验收、
   令牌=可开播凭证会进浏览器历史与反代日志、关闭方式），PR #52 → `bbe3407`（纯文档，未发新版本）。
 - **成本/安全口径**：单平台最高 9 Mbps、默认 2 路并发 → 占家宽上行；令牌泄露就改 `.env` 重 `up` 轮换。
+- **维护者决定（2026-12-10）：保持现状** —— 只设 `WEBMC_STREAM_TOKEN`，**不**加 `WEBMC_ACCESS_TOKEN`。
+  已知后果：任何能打开 `https://webmc.jokerhub.cn/play` 的人都看得见「直播」按钮（按钮只由服务端 enabled 决定，
+  与访问者有无令牌无关），但他们点「开始直播」会拿到 401 —— 不会真推流。需要收紧时的两条备选：
+  ① 设 `WEBMC_ACCESS_TOKEN`（`/play`/`/embed`/`/client` 都要 `?token=`，同时 `site` 的 `web_client_fallback_url`
+  要拼上令牌）；② 反代层加 basic auth / IP 白名单。
 - **下一步**：真机开一场（建议先 B 站或 YouTube 短测，再验证 X 与 >4.66h 长时间戳回绕）。
 
 ### 2026-12-10 — AI（`deploy` **v0.8.2** 发布；测试服 webmc 升 **0.2.1**）
