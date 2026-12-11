@@ -109,6 +109,23 @@ python3 scripts/verify/check.py        # 父仓库组合校验（登记表一致
 
 ## 1. 当前焦点（Current Focus）
 
+### 1.-1 ★ 下一次开工的第一件事（2026-12-11 收尾写入）
+
+> 下面 §1.0 ～ §1.6 都是**已完成/转维护**的线，别再当成在主推的事。当前真正挂着的是这四件：
+
+| # | 事项 | 状态 / 下一步 | 到期 |
+|:-:|---|---|---|
+| 1 | **Mojang Game Service API 第 3 次申请** | 2026-12-11 已提交（无提交编号），等邮件（发到表单填的联系邮箱） | **2026-12-25 无邮件 = 未通过** → 转 authlib-injector / Yggdrasil（范围待拍板） |
+| 2 | **GSC sitemap 重新提交** | 站点 `sitemap.xml` 实测 200 / 3727 B，GSC 显示「无法读取」是 12-01 旧状态 | 维护者操作（必做项） |
+| 3 | **`OrzMCLive` 定位** | 该仓**未**登记为父仓库子模块，但有 2 个草稿 PR（camera validation / recovery adapter） | 维护者拍板 |
+| 4 | 其余 dependabot（6 个）/ PluginTemplate 视频 issue（2 个） | 按维护者明确要求**本轮不处理** | — |
+
+**刚发布、无需再动的东西**（避免重复劳动）：
+
+- `python` **v2.18.2**（`1d5aacd`，PyPI + 6 平台资产）、`OrzMCKit` **v0.21.1**（`b68f98a`，pre-release，7 资产）
+- 父仓库 `main` = 本轮全部已推送；`git submodule status` 除 `M plugin`（本机检出 `develop`，**预期**）外无标志
+- `scripts/verify/check.py` 本机 exit 0（含新增的「申请材料 client_id/tenant_id ↔ 两套实现内置值」检查）
+
 ### 1.0 世界优化单仓改造（2026-11-14，pi）——**进行中，下次从这里继续**
 
 | 项 | 内容 |
