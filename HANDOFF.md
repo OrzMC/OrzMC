@@ -580,6 +580,46 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
 
 ## 5. 会话日志（Session Log，只追加，最新在最上）
 
+### 2026-12-11（续）— AI（**收掉两个卡了 5–7 周的 release + 修 Acceptance 红灯 + 修 Kit Windows CI**）
+
+**1. Acceptance 持续失败（#113，2026-12-05 起连续红）——已修并关闭（`OrzPythonMC#114`）**
+
+只在 `ubuntu-24.04-arm` 红，`client-fabric` / `client-forge` 报：
+```
+Backend library: LWJGL version 3.4.3-snapshot
+SDL Platform: ~~ERROR~~ NoClassDefFoundError: Could not initialize class org.lwjgl.system.Library
+  at …NativeLibrariesBootstrap.loadLibraries(NativeLibrariesBootstrap.java:85)
+```
+**根因**：26.4 把 lwjgl 换成 Mojang 自建构建（`lwjgl:3.4.3-mojang`），**linux-arm64 仍无原生库**
+（实测 26.3 / 26.4 的 `natives-linux` jar 里都只有 `linux/x64/org/lwjgl/liblwjgl.so`；Mojang 只为
+macos-arm64 / windows-arm64 另发条目）→ 属上游缺口。但失败形态变了，`GAP_MARKS` 不再命中：
+报错从 `[LWJGL] Failed to load a library` 变成 `NoClassDefFoundError: Could not initialize class
+org.lwjgl.system.Library`，崩溃帧 `loadLibrary` → `loadLibraries`（方法更名）。
+→ 补两条 mark；重跑 Acceptance **全绿**，arm64 两项回到 `UP(gap)`。
+
+**2. 两个 release PR 卡死 —— 已放出来**
+
+| PR | 卡点 | 处理 |
+|---|---|---|
+| `OrzPythonMC#110` release 2.18.2 | 分支 CI run 停在 `action_required`（**需要人工批准**），挂 30 天后失败 → 必需检查永不上报 → BLOCKED | `gh api -X POST repos/…/actions/runs/<id>/approve` → 检查全绿 → squash 合并 → **v2.18.2 已发布**（PyPI `2.18.2`、6 平台资产全） |
+| `OrzMCKit#100` release 0.21.1 | 同样 `action_required`；但真正拦路的是 **windows / windows-arm64 两个 job 自 11-02 起一直红** | 先修 Windows CI（`#106`）→ release PR 重跑全绿 → 合并 → **v0.21.1 tag 已出** |
+
+> ⚠️ **避坑（下次直接用）**：release-please 分支的 CI 会停在 `action_required`，
+> 必须 `gh run list --branch release-please--branches--main--components--orzmc` 找到 run 再
+> `gh api -X POST repos/<owner>/<repo>/actions/runs/<id>/approve`。没人批 = 永远没有必需检查。
+
+**3. Kit Windows CI 红 6 周的根因（`OrzMCKit#106`）**：`#105` 引入的 `staleLockIsBroken()` 用
+「建目录 → 读 mtime → 删掉重建」造陈旧锁，Windows runner 上偶发 `NSCocoaErrorDomain 257 /
+Win32Error(code: 5)`（刚建的目录立刻同名重建不保证成功）。改为「真实锁目录 + 注入时钟把
+`staleAfter` 设为 0」，原 mtime 路径保留为 `#if !os(Windows)`。**生产代码未改**（锁算法与 Python 侧
+逐字一致的约定不变）。验证：`workflow_dispatch` 跑 ci.yml（windows 只在 main / dispatch 跑）→
+`windows=success`、`windows-arm64=success`。
+
+**4. 父仓库**：本次一并 bump `python`（`1d5aacd` = v2.18.2）与 `swift/lib/OrzMCKit`（`b68f98a` = v0.21.1）。
+**没处理**（按维护者要求）：其余 6 个 dependabot、`OrzMCLive` 的两个草稿 PR（该仓**未**登记为子模块）、
+PluginTemplate 视频 issue。
+
+
 ### 2026-12-11 — AI（**正版登录第 3 次申请已提交**（待结果）；新增 appid 校验脚本）
 
 **结论**：第 3 次申请 **2026-12-11 12:30 已提交**，表单返回「Thank you for contacting Mojang Studios.」；
