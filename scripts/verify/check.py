@@ -5,8 +5,9 @@
 1. `AGENTS.md` 子模块登记表 与 `.gitmodules` 的路径集合一致；
 2. 一致性套件用**规范参考适配器**自检全绿（离线）；
 3. CLI 命令面 manifest（`docs/spec/cli-surface.json`）结构自检（离线）；
-4. App 的 Xcode 锁文件与父仓库所记录的自有 Swift 依赖版本一致；
-5. `--remote`：各子模块记录指针确实存在于远端（需网络）。
+4. 申请材料里的 client_id / tenant_id 与两套实现内置默认值一致（离线）；
+5. App 的 Xcode 锁文件与父仓库所记录的自有 Swift 依赖版本一致；
+6. `--remote`：各子模块记录指针确实存在于远端（需网络）。
 
 用法：
   python3 scripts/verify/check.py            # 离线检查
@@ -16,7 +17,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -39,6 +42,19 @@ APP_DEPENDENCIES = {
 
 def fail(msg: str) -> None:
     print(f"::error::{msg}")
+
+
+def run_text(cmd: list[str], **kwargs) -> subprocess.CompletedProcess:
+    """以 UTF-8 解码子进程输出。
+
+    不能裸用 `text=True`：它按 locale 解码（Windows 中文环境是 GBK），而子脚本输出 UTF-8，
+    会 UnicodeDecodeError 且 `stdout` 变 `None` → 误报「(no output)」的假失败。
+    同时给子进程显式指定 PYTHONIOENCODING，否则子 python 会按 GBK 写 stdout（解码回来就是乱码）。
+    CI（Linux, UTF-8）无此问题，但本机门禁（Windows）必须能跑。
+    """
+    env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
+    return subprocess.run(cmd, capture_output=True, text=True,
+                          encoding="utf-8", errors="replace", env=env, **kwargs)
 
 
 def gitmodules_paths() -> set[str]:
@@ -75,10 +91,11 @@ def check_registry() -> bool:
 def check_reference() -> bool:
     runner = REPO / "scripts" / "conformance" / "run.py"
     reference = REPO / "scripts" / "conformance" / "reference.py"
-    proc = subprocess.run(
-        [sys.executable, str(runner), "--adapter", f"{sys.executable} {reference}", "--strict"],
-        capture_output=True,
-        text=True,
+    # 适配器命令行会被 `run.py` 用 `shlex.split` 拆开；Windows 路径含反斜杠会被当成转义字符
+    # （`C:\Users` → `C:Users`）→ 一律传 POSIX 风格路径。
+    adapter = f"{Path(sys.executable).as_posix()} {reference.as_posix()}"
+    proc = run_text(
+        [sys.executable, str(runner), "--adapter", adapter, "--strict"],
     )
     tail = proc.stdout.strip().splitlines()[-1] if proc.stdout.strip() else "(no output)"
     if proc.returncode != 0:
@@ -92,7 +109,7 @@ def check_reference() -> bool:
 def check_parity_ledger() -> bool:
     """两套 CLI 的能力台账（`docs/spec/parity.json`，策略见 `docs/two-cli-strategy.md`）。"""
     script = REPO / "scripts" / "verify" / "parity.py"
-    proc = subprocess.run([sys.executable, str(script)], capture_output=True, text=True)
+    proc = run_text([sys.executable, str(script)])
     out = (proc.stdout + proc.stderr).strip()
     if proc.returncode != 0:
         fail("两套 CLI 的能力台账不一致")
@@ -104,9 +121,8 @@ def check_parity_ledger() -> bool:
 
 def check_surface_manifest() -> bool:
     script = REPO / "scripts" / "verify" / "surface.py"
-    proc = subprocess.run(
+    proc = run_text(
         [sys.executable, str(script), "--self-check"],
-        capture_output=True, text=True,
     )
     out = (proc.stdout + proc.stderr).strip()
     if proc.returncode != 0:
@@ -120,7 +136,7 @@ def check_surface_manifest() -> bool:
 
 def check_compliance() -> bool:
     script = REPO / "scripts" / "sync_compliance.py"
-    proc = subprocess.run([sys.executable, str(script), "--check"], capture_output=True, text=True)
+    proc = run_text([sys.executable, str(script), "--check"])
     out = (proc.stdout + proc.stderr).strip()
     if proc.returncode != 0:
         fail("合规文案漂移（运行 python3 scripts/sync_compliance.py 同步）")
@@ -131,6 +147,20 @@ def check_compliance() -> bool:
     return True
 
 
+def python3_usable() -> bool:
+    """PATH 里的 `python3` 是否真能跑。
+
+    Windows 上 `python3` 常是 Microsoft Store 占位符：能启动、退出码 0、但**什么都不输出**。
+    `scripts/dev/check-platforms.sh` 用它解析 `Package.swift` 的 `.macOS(.vNN)`，遇到占位符
+    会把「有声明」误判成「找不到声明」。这里先探一下，不可用就如实跳过。
+    """
+    try:
+        proc = run_text(["python3", "-c", "print(1)"])
+    except OSError:
+        return False
+    return proc.returncode == 0 and proc.stdout.strip() == "1"
+
+
 def check_platforms() -> bool:
     """平台分层一致性：GUI = macOS 14，逻辑层（CLI/库）= macOS 13，发布包 Universal。
 
@@ -139,9 +169,16 @@ def check_platforms() -> bool:
     `swift/lib/OrzMCKit` 的 CI。规则与理由见 `docs/platform-support.md`。
     """
     script = REPO / "scripts" / "dev" / "check-platforms.sh"
-    proc = subprocess.run(
-        ["bash", str(script), "--declarations-only"],
-        capture_output=True, text=True,
+    if not python3_usable():
+        print("[skip] 平台分层审计（PATH 里的 python3 不可用，如 Windows Store 占位符；CI 上照常执行）")
+        return True
+    bash = shutil.which("bash")
+    if bash and "system32" in bash.lower():
+        # 本机只装了 WSL 的 bash：它看不到 `E:/...` 这类 Windows 路径，跑出来只会是假红。
+        print("[skip] 平台分层审计（本机只有 WSL bash，需 Git-Bash；CI 上照常执行）")
+        return True
+    proc = run_text(
+        ["bash", str(script.as_posix()), "--declarations-only"],
     )
     out = (proc.stdout + proc.stderr).strip()
     if proc.returncode != 0:
@@ -184,6 +221,30 @@ def check_app_dependency_pins() -> bool:
     if ok:
         print(f"[ok] App 锁文件与 {len(APP_DEPENDENCIES)} 个自有依赖指针一致")
     return ok
+
+
+def check_auth_appid() -> bool:
+    """申请材料里的 client_id / tenant_id 与两套实现内置默认值一致（离线）。
+
+    Mojang 申请表单里唯一能核对的字段就是这两个值，而它们同时存在于三处：
+    `docs/auth-application.md`、Python `core/auth.py`、`OrzMCKit` `AuthConfig.swift`。
+    任一处漂移都会让评审对不上号（历史上靠人肉在 Azure Portal 里目测）。
+    具体逻辑在 `scripts/verify/auth-appid.py --offline`，这里只做接线，不重复实现。
+    """
+    script = REPO / "scripts" / "verify" / "auth-appid.py"
+    result = run_text([sys.executable, str(script), "--offline", "--json"])
+    try:
+        payload = json.loads(result.stdout)
+    except ValueError:
+        fail(f"auth-appid 校验未输出 JSON：{result.stdout.strip()[:160]}{result.stderr.strip()[:160]}")
+        return False
+    if payload.get("ok"):
+        print("[ok] 申请材料 client_id/tenant_id 与两套实现内置值一致")
+        return True
+    for row in payload.get("checks", []):
+        if row.get("status") == "fail":
+            fail(f"auth-appid：{row.get('item')} — {row.get('detail')}")
+    return False
 
 
 def check_remote() -> bool:
@@ -243,6 +304,7 @@ def main() -> int:
         check_surface_manifest(),
         check_parity_ledger(),
         check_compliance(),
+        check_auth_appid(),
         check_platforms(),
         check_app_dependency_pins(),
     ]
@@ -252,4 +314,11 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    # Windows 控制台默认按 cp936/cp1252 编码输出，含中文/替换字符时会 UnicodeEncodeError
+    # （CI 是 UTF-8 无此问题）。显式切 UTF-8，避免本机门禁因“打印失败”而假红。
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[union-attr]
+        except (AttributeError, ValueError):
+            pass
     sys.exit(main())

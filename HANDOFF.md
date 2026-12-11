@@ -449,7 +449,8 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
 - 新功能按 `lead` 分工：引擎语义/CLI 契约 Swift 侧先行、Python 跟随；`plugin` 与分发以 Python 为准。
 
 **B. 正版登录改道（需要先定范围，唯一需要拍板的）**
-- Mojang 两次拒绝（2026-10-17 / 2026-10-20）→ 按规则不再投第 3 次。
+- Mojang 两次拒绝（2026-10-17 / 2026-10-20）→ 原定不再投第 3 次；**2026-12-11 已撤回该规则**：
+  因 2026-11-21 另有启动器获批，**第 3 次已于 2026-12-11 提交、等待结果**（不改产品 / 不改 appID，见上述 A3e）。
 - 待定：只支持"用户自填 authlib-injector / Yggdrasil 服务器地址"（轻），还是内置常见第三方认证（重）？
   以及它与现有 `--auth`（微软设备码）并存还是替代。
 - 定了范围就写 `docs/spec/auth.md` 新一节（服务器地址 + 复用 `auth.json` + `E_AUTH*`），Swift lead、Python 跟随。
@@ -500,7 +501,15 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
 > - [~] A3d. **第 2 次提交（launcher-only，仅改材料）**：把申请表述收敛为 **launcher-only**（第 1 次把 server-management 与启动器并列，对方回信却在讲 “3rd party server” → 疑被归类分流）。**不改产品、不改 appID、不改实现**。
 >   - **2026-10-17 已提交**；结果等邮件（发到表单里的联系邮箱）。提交后的返回页就是**表单页面本身**（`forms.cloud.microsoft/...ResponsePage.aspx?id=v4j5cvGG…`）——**没有可引用的提交编号**。
 >   - 参照第 1 次（2026-10-16 提 → 2026-10-17 出结果）：约 1 天一批；若两周无邮件，按未通过处理。
->   - **无论结果如何不再投第 3 次**；未通过即转 authlib-injector / Yggdrasil。
+>   - **无论结果如何不再投第 3 次**；未通过即转 authlib-injector / Yggdrasil。（**已于 2026-12-11 撤回**，见 A3e）
+> - [~] A3e. **第 3 次提交：✅ 2026-12-11 已提交**（表单返回「Thank you for contacting Mojang Studios.」，**无提交编号**）
+>   —— 维护者观察到 2026-11-21 另有启动器提交获批，故撤回原定「不再投第 3 次」规则，
+>   按**与第 2 次完全相同的材料重投**（`client_id` / tenant / 域名 / Justification 均不改，仅 §6.2 补一句「若不合要求请给出具体指导」）。
+>   提交前把 Azure 显示名 `orzmc` → `OrzMC`，并补了服务条款 URL `…/licenses/` 与内部备注。
+>   见 [`docs/auth-application.md`](docs/auth-application.md) 头部 + §7 第 3 行 + §9。
+>   ⚠️ **表单实际只有 9 项、无任何服务端字段** → 拒因不可能来自「服务端 online-mode」之类，不要拿它推演（§8 已加纠正注）。
+>   **下一步**：等邮件（约 1～3 天一批）；**至 2026-12-25 无邮件即按未通过处理**并转 authlib。
+>   获批后直接跑 `python3 scripts/verify/auth-appid.py --full` 确认 `login_with_xbox` 200 + profile（**代码无需改**，同一个 client_id）。
 > - [ ] A4. **真实账号 E2E：被 A3c/A3d 阻塞**（需账号有 Minecraft Java 版）。仅在路线 A（authlib-injector / Yggdrasil）落地后才好验证。
 > - [x] A5. 推送已完成（python/OrzMCKit 先，父仓库 auth fixtures 随后；见 §5）。
 >
@@ -570,6 +579,53 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
 - 本轮只修改父仓库子模块登记与文档；未改 `tools/RealTime`、`plugin`（OrzMCPlugin）或模板业务代码。父仓库 PR 保持 Draft，不自动合并。
 
 ## 5. 会话日志（Session Log，只追加，最新在最上）
+
+### 2026-12-11 — AI（**正版登录第 3 次申请已提交**（待结果）；新增 appid 校验脚本）
+
+**结论**：第 3 次申请 **2026-12-11 12:30 已提交**，表单返回「Thank you for contacting Mojang Studios.」；
+无提交编号。**至 2026-12-25 无邮件即按未通过处理**并转 authlib-injector / Yggdrasil。
+获批后直接跑 `python3 scripts/verify/auth-appid.py --full` 验收（**代码无需改**——用的还是同一个内置 `client_id`）。
+
+**背景**：维护者发现另一款启动器于 **2026-11-21** 提交并获批（比我方第 2 次提交晚 35 天），故决定**再申请一次**。
+
+**我方历史**（`docs/auth-application.md` §7）：① 2026-10-16 提交 → 2026-10-17 被拒（材料把 server-management 与启动器并列）；
+② 2026-10-17 提交（launcher-only）→ 2026-10-20 同样被拒，两次都**无原因、无申诉通道、无提交编号**。
+
+**本轮做的事（仅文档，零代码、零产品行为变更）**：
+
+1. 撤回原定「不再投第 3 次」规则；**按与第 2 次完全相同的材料重投**（`client_id` `1a3e628b…` / tenant / 域名 /
+   Justification 全不改），只在 `§6.2` 末尾加一句「若不合要求请给具体指导」。提交前把 Azure 显示名
+   `orzmc` → **`OrzMC`**（与历史材料/文档对齐；不影响 client_id），并补了服务条款 URL `…/licenses/` 与内部备注。
+2. **纠正一处误判**：表单实际只有 **9 项**（联系方式 / request type / 应用名 / client_id / tenant_id / 域名 /
+   Justification / Any other information），**没有任何服务端字段** → 「服务端 `online-mode=false`」之类**不可能是拒因**，
+   已在 `auth-application.md` §8 顶部加纠正注，避免下个会话再跟着错。
+3. 同步更新：`HANDOFF.md` §4 待办 A3e / B、`docs/spec/auth.md` §10。
+4. **新增自动化校验脚本**：`scripts/verify/auth-appid.py`（并接入 `scripts/verify/check.py` 离线门禁）——
+   `[ok] 申请材料 client_id/tenant_id 与两套实现内置值一致`。之前核对这两个值靠人肉在 Azure Portal 里目测。
+
+**脚本能查什么**（`python3 scripts/verify/auth-appid.py`，几秒、无需登录）：
+
+| 项 | 内容 | 联网 |
+|---|---|---|
+| 1 | `docs/auth-application.md` 记录值 ↔ Python `DEFAULT_CLIENT_ID` ↔ `OrzMCKit defaultClientId` 三处一致 | — |
+| 2 | 租户存在（`<tenant>/.well-known/openid-configuration` 200） | 匿名 |
+| 3 | 设备码端点（`consumers` 与 `<tenant>` 两个 authority 都 200 + user_code）→ client_id 对、允许公有客户端流、支持个人账号 | 匿名 |
+| 4 | `--full`：设备码 → MSA → XBL → XSTS → `login_with_xbox` → profile，判定**白名单状态** | 需人工输码 |
+
+**首次实跑结果（2026-12-11，本机）**：1/2/3 全 `[ok]`；两个 authority 都下发 user_code →
+**client_id 与 tenant_id 正确、公有客户端流已开、个人账号可用**。所以表单这两个值可以放心填；
+剩下的 `403 Invalid app registration` 只能靠批准解决（`--full` 可在批准后一条命令确认）。
+
+**顺带修掉的 Windows 本机门禁假红**（都是“只在 Windows 上红、CI 绿”的编码/路径问题，已改到两边都对）：
+`check.py` 子进程输出统一 UTF-8 解码 + `PYTHONIOENCODING`（否则中文输出被按 GBK 解码 → `stdout=None` → 假 `(no output)`）；
+conformance `run.py` 的 `read_text()` 补 `encoding="utf-8"` 与 `shlex.split(posix=os.name!="nt")`（Windows 路径反斜杠被吃）；
+`check-platforms.sh` 依赖的 `python3` 在 Windows 是 Store 占位符（能启动但零输出）→ 探不到就如实 `[skip]`。
+现在本机 `scripts/verify/check.py` = **exit 0**（唯一 skip 是平台分层审计，本机无可用 python3，CI 照跑）。
+
+**待维护者**：等结果邮件（发到表单填的联系邮箱）。收到后：若拒 → 回填 §7 第 3 行并转 authlib；
+若批 → 跑 `--full` 确认并回填 §7。
+预计 1–3 天出结果（邮件到联系邮箱）；**若两周无邮件则按未通过处理**，正版登录转 authlib-injector / Yggdrasil。
+
 ### 2026-12-10（续）— AI（测试服**开启直播接口**：webmc `/live` 已可用，默认仍只认令牌）
 
 - **配置**：`$DATA_ROOT/.env` 加 `WEBMC_STREAM_TOKEN`（`openssl rand -hex 24`，48 位；**不入库、不回显**，

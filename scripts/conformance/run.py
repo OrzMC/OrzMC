@@ -145,16 +145,18 @@ def validate(p, fx):
 # ---------------------------------------------------------------- 执行
 def invoke(adapter_cmd, request, timeout=60):
     # 子模块适配器靠该 env 定位快照（见 conformance.md §6 / scripts/conformance/README.md）
-    env = {**os.environ, "ORZMC_CONFORMANCE_FIXTURES": str(FIXTURES)}
+    # PYTHONIOENCODING：适配器是 python 脚本，Windows 默认按 GBK 写 stdout，而这里按 UTF-8 解码。
+    env = {**os.environ, "ORZMC_CONFORMANCE_FIXTURES": str(FIXTURES), "PYTHONIOENCODING": "utf-8"}
     proc = subprocess.run(adapter_cmd, input=json.dumps(request),
-                          capture_output=True, text=True, timeout=timeout, env=env)
+                          capture_output=True, text=True, timeout=timeout, env=env,
+                          encoding="utf-8", errors="replace")
     if not proc.stdout.strip():
         raise RuntimeError(f"适配器无输出（exit={proc.returncode}）stderr={proc.stderr.strip()[:400]}")
     return json.loads(proc.stdout), proc.stderr.strip()
 
 
 def run_one(adapter_cmd, p):
-    fx = json.loads(p.read_text())
+    fx = json.loads(p.read_text(encoding="utf-8"))
     verrs = validate(p, fx)
     if verrs:
         return "FAIL", f"fixture 结构错误: {'; '.join(verrs)}"
@@ -202,20 +204,21 @@ def main():
         files = [p for p in files if args.filter in str(p.relative_to(FIXTURES))]
     if args.list:
         for p in files:
-            fx = json.loads(p.read_text())
+            fx = json.loads(p.read_text(encoding="utf-8"))
             print(f"{fx.get('id') or str(p.relative_to(FIXTURES)):<48} {fx.get('given', {}).get('operation')}")
         print(f"\n共 {len(files)} 个样例")
         return 0
     if not args.adapter:
         ap.error("需要 --adapter（或用 --list 查看样例）")
-    cmd = shlex.split(args.adapter)
+    # Windows 路径含反斜杠：posix=True 的 shlex 会把 `C:\` 当转义吃掉，导致「找不到文件」。
+    cmd = shlex.split(args.adapter, posix=os.name != "nt")
 
     counts = {"PASS": 0, "FAIL": 0, "SKIP": 0}
     failures = []
     for p in files:
         status, msg = run_one(cmd, p)
         counts[status] += 1
-        fx = json.loads(p.read_text())
+        fx = json.loads(p.read_text(encoding="utf-8"))
         fid = fx.get("id") or str(p.relative_to(FIXTURES))
         mark = {"PASS": "✓", "FAIL": "✗", "SKIP": "·"}[status]
         print(f"{mark} {status:<4} {fid:<48} {msg}")

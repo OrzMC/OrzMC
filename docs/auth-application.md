@@ -1,6 +1,6 @@
 # Minecraft Java Edition Game Service API —— 申请材料（OrzMC / orzmc）
 
-> **状态**：**第 2 次申请同样被拒（2026-10-20）→ 停止申请，转 authlib-injector / Yggdrasil 路线**｜ **最后更新**：2026-10-20
+> **状态**：**第 3 次申请已于 2026-12-11 提交，等待结果**（表单返回「Thank you for contacting Mojang Studios.」，**无提交编号**）｜ **最后更新**：2026-12-11
 > **背景**：Mojang 要求第三方应用通过 *Java Edition Game Service API Review or Application Process* 才能使用
 > `login_with_xbox`（`aka.ms/AppRegInfo` → <https://help.minecraft.net/hc/en-us/articles/16254801392141-Java-Edition-Game-Service-API-Review-or-Application-Process>；
 > 实际提交入口 `aka.ms/mce-reviewappid` → <https://forms.cloud.microsoft/...>）。
@@ -8,14 +8,22 @@
 >
 > **历史**：第 1 次 2026-10-16 提交 → **2026-10-17 被拒**（未进白名单；邮件未给原因，声明无申诉/咨询通道）；
 > 第 2 次（launcher-only 表述）2026-10-17 提交 → **2026-10-20 同样被拒**。
-> ⇒ **不再投第 3 次**（原定规则）。正版登录后续走 **authlib-injector / Yggdrasil**（路线 A），
+> **第 3 次（2026-12-11 已提交）**：维护者观察到 2026-11-21 另有启动器提交获批 → **撤回原定「不再投第 3 次」规则**，
+> 按**与第 2 次相同的材料重投**（不改产品行为、不改 Azure appID、不改技术实现；仅在 §6.2 补一句「若不合要求请给具体指导」）。
+> 提交前先把 Azure 显示名由 `orzmc` 改为 `OrzMC`（与历史材料/本文档对齐，不影响 client_id），
+> 并补齐品牌页可选字段（服务条款 URL `…/licenses/`、内部备注）。
+> 若第 3 次仍被拒 → 正版登录转 **authlib-injector / Yggdrasil**（路线 A），
 > 详见 [`spec/auth.md`](spec/auth.md) §10 与 [`HANDOFF.md`](../HANDOFF.md) §4。
-> **本次策略**：**只改材料表述与组织，不改产品行为、不改 Azure appID、不改技术实现** —— 主叙事收敛为「启动器」。
+> **本次策略（第 3 次）**：**材料与第 2 次完全一致**（launcher-only 叙事、同步 `client_id`、不改产品/不改实现），
+> 仅在 §6.2 末尾补一句「若不合要求请给具体指导」。**不要**再为了「避开嫌犯点」改文案（据 2026-12-11 校正：
+> 表单里根本没有服务端相关字段）。
 > 🔒 **邮箱已脱敏**：原 Azure 账号 / 联系邮箱写在维护者私有记录中；公开仓库不保留真实地址。
 
 ---
 
-## 0. 本次为什么这样改（内部记录，**不提交**）
+## 0. 第 2 次为什么那样改（历史记录，**不提交**）
+
+> 下表是 2026-10-17 第 2 次的改写依据，保留供回溯；**第 3 次未再改动这些内容**。
 
 | 观察 | 推断 | 本次动作 |
 |---|---|---|
@@ -103,6 +111,12 @@
 | 8 | Justification | 见 §6.1 |
 | 9 | Any other information | 见 §6.2 |
 
+> ⚠️ **第 4 项必须与 Azure 里的「显示名称」一字不差**。2026-12-11 实测该应用的显示名是 `orzmc`（小写），
+> 与历史材料写的 `OrzMC` 不一致。两种处理（任选一，**不要混着来**）：
+> ① **推荐**：应用注册 → 「品牌打造和属性」→ 名称改为 `OrzMC` → 保存（顺带把「企业应用程序」→ 属性 → 名称也改成 `OrzMC`，
+>    两边不同步时改两处；改显示名**不影响** client_id / tenant_id / 白名单关系）；表单就填 `OrzMC`。
+> ② 不改：表单第 4 项填 `orzmc`，并把本文档 §6 与 §6.1 首句同步成小写。
+
 ### 6.1 Justification（英文，直接粘贴）
 
 > OrzMC is an **open-source (Apache-2.0), non-commercial launcher for Minecraft: Java Edition**, distributed free of
@@ -134,7 +148,8 @@
 > We have already exercised the full chain end-to-end: Microsoft device code → MSA token → Xbox Live (RPS) → XSTS all
 > succeed; `login_with_xbox` returns `403 Invalid app registration`, which is why we are submitting this request.
 > We are happy to provide any additional information, and we can add a DNS TXT record for domain verification on
-> request.
+> request. If any part of this request does not meet your requirements, we would be grateful for specific guidance on
+> what we should change — we are willing to adjust the application.
 
 ## 7. 提交与跟踪
 
@@ -145,6 +160,7 @@
 | Azure 账号（应用所有者） | `<redacted>` |
 | 联系邮箱 | `<redacted>` |
 | 提交入口 | `aka.ms/mce-reviewappid`（Microsoft Forms） |
+| **自动校验脚本** | `python3 scripts/verify/auth-appid.py`（含在 `scripts/verify/check.py` 离线门禁内；`--full` 才能判白名单） |
 | **Forms ID（不是提交回执）** | `v4j5cvGGr0GRqy180BHbR-ajEQ1td1ROpz00KtS8Gd5UNVpPTkVLNFVROVQxNkdRMEtXVjNQQjdXVC4u` |
 | 提交返回页 | <https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=v4j5cvGGr0GRqy180BHbR-ajEQ1td1ROpz00KtS8Gd5UNVpPTkVLNFVROVQxNkdRMEtXVjNQQjdXVC4u> |
 
@@ -155,9 +171,15 @@
 | # | 日期 | 表述 | 结果 |
 |---|---|---|---|
 | 1 | 2026-10-16 | launcher + server-management（并列） | **被拒**（2026-10-17，未进白名单，无原因、无申诉） |
-| 2 | 2026-10-17 | **launcher-only**；服务端能力降为“不调用该 API 的独立工具” | **已提交，待结果**（结果邮件到联系邮箱；无提交编号可查） |
+| 2 | 2026-10-17 | **launcher-only**；服务端能力降为“不调用该 API 的独立工具” | **被拒**（2026-10-20，同样未给原因） |
+| 3 | **2026-12-11** | 与第 2 次相同 + §6.2 请求具体指导；Azure 显示名已改为 `OrzMC` | **已提交，待结果**（返回页「Thank you for contacting Mojang Studios.」，无提交编号） |
 
 ## 8. 合规核对（内部核对，**不提交**）
+
+> ⚠️ **本节不是申请内容**：实际表单只有 §6 那 9 项（联系方式 / request type / 应用名 / client_id / tenant_id /
+> 域名 / Justification / Any other information），**没有任何服务端字段**。下面的条目是我们自己的内部合规纪律，
+> **不影响、也不构成本次申请的一部分**——不要拿它推演拒因（2026-12-11 纠正：上一版曾把「服务端 online-mode
+> 默认 false」当成嫌疑点，属误判）。
 
 **已符合**
 - **命名**：产品/应用名 `OrzMC` / `orzmc` 不含 “Minecraft”，也未把 “Minecraft” 作为主导名；描述中仅作**描述性**引用。
@@ -175,10 +197,19 @@
 
 ## 9. 提交步骤（维护者操作）
 
-1. 打开 `aka.ms/mce-reviewappid`，按 §6 逐字段粘贴（§6.1 / §6.2 是英文段落，其余是短字段）。
-2. `What type of request is this?` 选 **New AppID for Approval**（沿用同一 appID，不新建 Azure 应用）。
-3. 提交后把结果回填到 §7 表格第 2 行（日期 + 结果），并同步 `spec/auth.md` §10 与 `HANDOFF.md`。
-4. 若再次被拒：**停止重投**，转 authlib-injector / Yggdrasil 路线（见 `HANDOFF.md` §4）。
+1. **先跑一遍自动校验**（几秒，不需要登录、不消耗账号）：
+   ```bash
+   python3 scripts/verify/auth-appid.py          # 核对文档 ↔ 两套实现 ↔ 微软设备码端点
+   python3 scripts/verify/auth-appid.py --full   # 可选：顺带判定白名单状态（要人工在浏览器输一次码）
+   ```
+   三项全 `[ok]` 再提交；任何一项 `[FAIL]` 先修再投（失败信息已把 AADSTS 错误码翻成人话）。
+2. 打开 `aka.ms/mce-reviewappid`，按 §6 逐字段粘贴（§6.1 / §6.2 是英文段落，其余是短字段）。
+3. `What type of request is this?` 选 **New AppID for Approval**（沿用同一 appID，不新建 Azure 应用）。
+4. 提交后把结果回填到 §7 表格第 3 行（日期 + 结果），并同步 `spec/auth.md` §10 与 `HANDOFF.md`。
+5. 若第 3 次被拒：转 authlib-injector / Yggdrasil 路线（见 `HANDOFF.md` §4）。
 
-> ✅ **2026-10-17 已按本节提交**（launcher-only 表述）。等待邮件结果；**无论结果如何不再投第 3 次**。
-> 参照：第 1 次 2026-10-16 提交 → 2026-10-17 出结果（约 1 天一个批次）；若两周内无任何邮件，按“未通过”处理并转 authlib。
+> ✅ **第 3 次：2026-12-11 已提交**（返回页「Thank you for contacting Mojang Studios.」）。字段值沿用 §6（`client_id` 不变）。
+> 参照：第 1 次 2026-10-16 提交 → 2026-10-17 出结果；第 2 次 2026-10-17 → 2026-10-20。约 1–3 天一个批次；
+> **若两周（至 2026-12-25）无任何邮件，按“未通过”处理并转 authlib**。
+> 结果回来后的动作：① 回填 §7 表格第 3 行；② 若获批，直接跑 `python3 scripts/verify/auth-appid.py --full`
+> 确认 `login_with_xbox` 200 + profile（**代码无需改**：用的是同一个内置 `client_id`）。
