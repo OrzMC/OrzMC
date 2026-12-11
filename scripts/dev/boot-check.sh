@@ -125,7 +125,20 @@ fi
 
 # ── 3. 组合校验 ──────────────────────────────────────────────
 step "组合校验（scripts/verify/check.py）"
-if python3 scripts/verify/check.py >/tmp/orzmc-boot-check.log 2>&1; then
+# python3 在 Windows 上常是 Microsoft Store 占位符：能启动、退出码 0、但**零输出**，
+# 直接用它跑 check.py 会得到“失败但没有任何信息”（2026-12-11 实测）。
+# 所以先探一下真正能跑的解释器；ORZMC_PYTHON 可显式指定（如 uv 托管的 python.exe）。
+PY_BIN=""
+for cand in "${ORZMC_PYTHON:-}" python3 python; do
+  [[ -n "$cand" ]] || continue
+  command -v "$cand" >/dev/null 2>&1 || continue
+  if [[ "$("$cand" -c 'print(1)' 2>/dev/null)" == "1" ]]; then PY_BIN="$cand"; break; fi
+done
+
+if [[ -z "$PY_BIN" ]]; then
+  warn "找不到可用的 python（PATH 里的 python3 可能是 Windows Store 占位符）——跳过组合校验"
+  warn "可指定解释器后重跑：ORZMC_PYTHON=/path/to/python3 ./scripts/dev/boot-check.sh"
+elif "$PY_BIN" scripts/verify/check.py >/tmp/orzmc-boot-check.log 2>&1; then
   tail -3 /tmp/orzmc-boot-check.log | sed 's/^/  /'
   ok "登记表/一致性/命令面均通过"
 else
@@ -134,9 +147,9 @@ else
   NEED_SYNC=1
 fi
 
-if [[ "$FETCH" == "1" ]]; then
+if [[ "$FETCH" == "1" && -n "$PY_BIN" ]]; then
   step "远端指针校验（--remote，需网络）"
-  if python3 scripts/verify/check.py --remote >/tmp/orzmc-boot-remote.log 2>&1; then
+  if "$PY_BIN" scripts/verify/check.py --remote >/tmp/orzmc-boot-remote.log 2>&1; then
     ok "所有子模块指针均存在于远端"
   else
     bad "有子模块指针不在远端（先在该子模块 push，或重新 bump 指针）："
