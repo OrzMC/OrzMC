@@ -296,8 +296,9 @@
 > 所以 PrismLauncher / HMCL 能用**不是“不需要白名单”**，而是它们的 client ID **已经在名单里**
 > （旁证：`mlcmLauncher` PR #7 用自家 app 前先用的是 **Prism 的 client ID**，且自家 app 过审后才生效）。
 >
-> **不**做冒用官方 client id 等规避（违反 EULA）。**已做一次材料层面的重投**（只改表述为 launcher-only，
-> 不改产品/appID），材料见 [`../auth-application.md`](../auth-application.md)；**若再被拒即停止重投**，转 authlib-injector / Yggdrasil。
+> **不**做冒用官方 client id 等规避（违反 EULA）。**已做两次材料层面的重投**（第 2 次只改表述为 launcher-only，不改产品/appID；
+> **第 3 次 `2026-12-11` 已提交、待结果**，材料见 [`../auth-application.md`](../auth-application.md)；
+> **若第 3 次仍被拒**，转 authlib-injector / Yggdrasil。（校验：`python3 scripts/verify/auth-appid.py`）
 
 **进度（2026-10-15）**：
 
