@@ -138,14 +138,16 @@ python3 scripts/conformance/run.py --adapter "python3 scripts/conformance/refere
 
 | 语言 | 位置 | 状态 |
 |:--|:--|:--:|
-| Python | `python/orzmc/tests/conformance/adapter.py` | ☑ 已接入（79/79） |
-| Swift | `swift/lib/OrzMCKit/Sources/ConformanceAdapter` | ☑ 已接入（79/79，OrzMCKit CI 内运行） |
+| Python | `python/orzmc/tests/conformance/adapter.py` | ☑ 已接入（86/86） |
+| Swift | `swift/lib/OrzMCKit/Sources/ConformanceAdapter` | ☑ 已接入（86/86，OrzMCKit CI 内运行） |
 
-> **当前 79 例**：参考适配器 79/79；Python 适配器 79/79；Swift 适配器 79/79。
+> **当前 86 例**：参考适配器 86/86；Python 适配器 86/86；Swift 适配器 86/86。
 > `auth/*`（20 例）为**离线优先**新增，三者均已实现；另含 `layout/no-type-*`（无 type 省略 server 字段）
 > 与 `client-plan|client-download/mismatched-version-id`（`given.version` 与 `snapshot.id` 不一致时以 `given.version` 为准）3 例。
-> ⚠️ **合入顺序**：Swift CI 会检出**父仓库 main** 并 `--strict`。Python/Swift 的 `auth/*` 适配器改动目前
-> **仅在本地**；在把它们合入子模块之前，**勿将 `auth/*` fixtures 合入父仓库 main**（否则子模块 CI 红灯）。
+> ⚠️ **合入顺序（2026-12-12 已按此执行）**：两个子模块的 CI 都会检出**父仓库 main** 并 `--strict`，所以
+> 新增 fixtures / 改输出形状时**必须先把两侧适配器合入子模块**，再合父仓库；只有「新选项」可以先行
+> （用 `cli-surface.json` 的 `deviations` 登记为 `missing`，实现跟进后再删条目）。
+> `client-plan/connect-*`（7 例，B12 客户端直连）即按此顺序落地：父仓库规范 → Python#115 + OrzMCKit#107 → 本 fixtures PR。
 
 ```bash
 # Python 适配器（在父仓库根执行）

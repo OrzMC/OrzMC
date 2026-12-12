@@ -1,0 +1,25 @@
+{
+  "specVersion": "0.3",
+  "id": "client-plan/connect-quick-play-26.3",
+  "area": "client-plan",
+  "description": "26.x 新版本编号同样走 quick-play（1.20 起的分界点按语义版本判定，不按字符串前缀）",
+  "given": {
+    "operation": "planClientLaunch",
+    "version": "26.3",
+    "type": "vanilla",
+    "platform": { "os": "osx", "arch": "arm64" },
+    "root": "/tmp/orzmc-fixture",
+    "snapshot": "snapshots/versions/1.20.4.json",
+    "connect": { "requested": "mc.example.com", "mode": "auto" }
+  },
+  "expect": {
+    "connect": {
+      "mode": "quick-play",
+      "reason": "version>=1.20",
+      "host": "mc.example.com",
+      "port": 25565,
+      "address": "mc.example.com:25565"
+    },
+    "gameArgsContains": ["--quickPlayMultiplayer", "mc.example.com:25565"]
+  }
+}

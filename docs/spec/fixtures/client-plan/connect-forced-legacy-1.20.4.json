@@ -1,0 +1,24 @@
+{
+  "specVersion": "0.3",
+  "id": "client-plan/connect-forced-legacy-1.20.4",
+  "area": "client-plan",
+  "description": "--connect-mode legacy 覆盖版本判定：1.20.4 也用 --server/--port（用户显式要求，实现须在 stderr 提示该族会被静默忽略）",
+  "given": {
+    "operation": "planClientLaunch",
+    "version": "1.20.4",
+    "type": "vanilla",
+    "platform": { "os": "windows", "arch": "x86_64" },
+    "root": "/tmp/orzmc-fixture",
+    "snapshot": "snapshots/versions/1.20.4.json",
+    "connect": { "requested": "example.com", "mode": "legacy" }
+  },
+  "expect": {
+    "connect": {
+      "mode": "legacy",
+      "reason": "forced",
+      "address": "example.com:25565"
+    },
+    "gameArgsContains": ["--server", "example.com", "--port", "25565"],
+    "gameArgsNotContains": ["--quickPlayMultiplayer"]
+  }
+}

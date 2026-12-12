@@ -1,0 +1,16 @@
+{
+  "specVersion": "0.3",
+  "id": "client-plan/connect-legacy-ipv6-unsupported",
+  "area": "client-plan",
+  "description": "legacy 模式 + IPv6 目标 -> E_UNSUPPORTED（旧版把 host 直接交给 ServerAddress，未验证；明确不支持而非静默失败）",
+  "given": {
+    "operation": "planClientLaunch",
+    "version": "1.16.5",
+    "type": "vanilla",
+    "platform": { "os": "linux", "arch": "x86_64" },
+    "root": "/tmp/orzmc-fixture",
+    "snapshot": "snapshots/versions/1.16.5.json",
+    "connect": { "requested": "[::1]:25566", "mode": "legacy" }
+  },
+  "expectError": { "code": "E_UNSUPPORTED" }
+}

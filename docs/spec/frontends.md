@@ -163,7 +163,7 @@
 **待补（按优先级）**
 
 1. ~~**`state.paths` conformance 用例**~~ ✅ **已落地（2026-10-20）**：新增 `statePaths` 操作 +
-   `fixtures/state-paths/{unix-xdg,unix-defaults,windows}`，三个适配器 **79/79**。
+   `fixtures/state-paths/{unix-xdg,unix-defaults,windows}`，三个适配器 **86/86**。
    两侧上报状态目录 / `install.conf` / `auth.json` / 默认游戏根 / 补全落点，参考适配器**直接读**
    `state-paths.json` 做模板替换（比对对象是规范文件本身）。
    Swift 侧顺带把 `InstallManifest.defaultPath` / `AuthStore.path` / `CompletionCommand` 三处手写落点

@@ -1,0 +1,26 @@
+{
+  "specVersion": "0.3",
+  "id": "client-plan/connect-legacy-1.16.5",
+  "area": "client-plan",
+  "description": "1.16.5 直连：<=1.19 走 --server + --port（端口显式给出，不依赖客户端默认值）",
+  "given": {
+    "operation": "planClientLaunch",
+    "version": "1.16.5",
+    "type": "vanilla",
+    "platform": { "os": "linux", "arch": "x86_64" },
+    "root": "/tmp/orzmc-fixture",
+    "snapshot": "snapshots/versions/1.16.5.json",
+    "connect": { "requested": "example.com:25566", "mode": "auto" }
+  },
+  "expect": {
+    "connect": {
+      "mode": "legacy",
+      "reason": "version<=1.19",
+      "host": "example.com",
+      "port": 25566,
+      "address": "example.com:25566"
+    },
+    "gameArgsContains": ["--server", "example.com", "--port", "25566"],
+    "gameArgsNotContains": ["--quickPlayMultiplayer"]
+  }
+}
