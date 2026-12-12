@@ -1,0 +1,27 @@
+{
+  "specVersion": "0.3",
+  "id": "client-plan/connect-quick-play-1.20.4",
+  "area": "client-plan",
+  "description": "1.20.4 直连：版本 >=1.20 走 quick-play，地址总是显式带端口，且不传 --quickPlayPath（契约 B12）",
+  "given": {
+    "operation": "planClientLaunch",
+    "version": "1.20.4",
+    "type": "vanilla",
+    "platform": { "os": "windows", "arch": "x86_64" },
+    "root": "/tmp/orzmc-fixture",
+    "snapshot": "snapshots/versions/1.20.4.json",
+    "connect": { "requested": "example.com:25566", "mode": "auto" }
+  },
+  "expect": {
+    "connect": {
+      "requested": "example.com:25566",
+      "mode": "quick-play",
+      "reason": "version>=1.20",
+      "host": "example.com",
+      "port": 25566,
+      "address": "example.com:25566"
+    },
+    "gameArgsContains": ["--quickPlayMultiplayer", "example.com:25566"],
+    "gameArgsNotContains": ["--server", "--port", "--quickPlayPath"]
+  }
+}

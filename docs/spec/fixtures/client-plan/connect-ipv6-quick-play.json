@@ -1,0 +1,24 @@
+{
+  "specVersion": "0.3",
+  "id": "client-plan/connect-ipv6-quick-play",
+  "area": "client-plan",
+  "description": "IPv6 目标按 [host]:port 归一（quick-play 走 Guava HostAndPort 语法）",
+  "given": {
+    "operation": "planClientLaunch",
+    "version": "1.20.4",
+    "type": "vanilla",
+    "platform": { "os": "linux", "arch": "x86_64" },
+    "root": "/tmp/orzmc-fixture",
+    "snapshot": "snapshots/versions/1.20.4.json",
+    "connect": { "requested": "[2001:db8::1]:25566", "mode": "auto" }
+  },
+  "expect": {
+    "connect": {
+      "mode": "quick-play",
+      "host": "2001:db8::1",
+      "port": 25566,
+      "address": "[2001:db8::1]:25566"
+    },
+    "gameArgsContains": ["--quickPlayMultiplayer", "[2001:db8::1]:25566"]
+  }
+}

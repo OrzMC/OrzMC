@@ -1,0 +1,16 @@
+{
+  "specVersion": "0.3",
+  "id": "client-plan/connect-invalid-port",
+  "area": "client-plan",
+  "description": "非法端口 -> E_USAGE（不静默忽略、不启动）",
+  "given": {
+    "operation": "planClientLaunch",
+    "version": "1.20.4",
+    "type": "vanilla",
+    "platform": { "os": "linux", "arch": "x86_64" },
+    "root": "/tmp/orzmc-fixture",
+    "snapshot": "snapshots/versions/1.20.4.json",
+    "connect": { "requested": "example.com:abc", "mode": "auto" }
+  },
+  "expectError": { "code": "E_USAGE" }
+}

@@ -188,8 +188,9 @@
 5. **传错族是静默失败**：`Main` 调用了 `allowsUnrecognizedOptions()`，未知选项被忽略而不是报错
    → 选错参数族的表现是「客户端正常启动、停在主菜单」。这正是必须有自动判定 + 覆盖告警的原因。
 
-- 现状：`P` ☐ / `S` ☐（待实现，来源 issue [`OrzMC/OrzMC#337`](https://github.com/OrzMC/OrzMC/issues/337)）。
-- 样例：`client-plan/connect-*`（随两侧实现合入，见 [`conformance.md`](conformance.md) §5）。
+- 现状：`P` ✅（`OrzPythonMC#115`：`domain/connect.py` 纯函数 + `ClientService._extra_game_args` 拼装）
+  / `S` ✅（`OrzMCKit#107`：`Game/Plan/ClientConnect.swift` + `Client+Boot.parseBootArgs` 尾部追加）。
+- 样例：`client-plan/connect-*`（7 例，见 [`conformance.md`](conformance.md) §5）。
 - 非目标：自动 `/login`（AuthMe 等需发聊天命令，另议）、把服务器写进 profile/全局配置、接管重试与超时。
 
 ---
@@ -209,7 +210,7 @@
 | B9 非 TTY | ✅ | ✅ | `non-tty/*` |
 | B10 版本解析 | ✅ | ✅ | `version-resolve/*` |
 | B11 错误语义 | ✅ | ✅ | `error/*` |
-| B12 客户端直连 | ☐ | ☐ | `client-plan/connect-*` |
+| B12 客户端直连 | ✅ | ✅ | `client-plan/connect-*` |
 
 > 说明：`⚠️` 不等于错误，而是"行为需按契约固化并被样例覆盖"。
 > **2026-10-17 复核结论**：Swift 侧 B1–B11 **全部落地**（早前标 ❌/⚠️ 的条目源于 2026-10-13 快照，已全部过期）；

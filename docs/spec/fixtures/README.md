@@ -26,7 +26,7 @@ python3 scripts/conformance/run.py --adapter "<cmd>" --filter cache
 | `verify/` | `verifyArtifact` | B3 校验 |
 | `cache/` | `cacheDecision` | B1 缓存 |
 | `download/` | `planDownloadConcurrency` / `resolveConcurrency` | B2 并发 |
-| `client-plan/` | `planClientLaunch` | B6 客户端启动 |
+| `client-plan/` | `planClientLaunch`（含可选 `connect`） | B6 客户端启动 / B12 客户端直连 |
 | `client-download/` | `planClientDownload` | data-model §9 / B2 下载清单 |
 | `non-tty/` | `nonTtyDefaults` | B9 非 TTY |
 | `progress/` | `normalizeProgress` | B8 进度 |
@@ -71,9 +71,9 @@ python3 scripts/conformance/run.py --adapter "<cmd>" --filter cache
 
 | 适配器 | 状态 |
 |:--|:--:|
-| 规范参考 `scripts/conformance/reference.py` | ☑ 79/79 |
-| Python `python/orzmc/tests/conformance/adapter.py` | ☑ 79/79 |
-| Swift `OrzMCKit` | ☑ 79/79 |
+| 规范参考 `scripts/conformance/reference.py` | ☑ 86/86 |
+| Python `python/orzmc/tests/conformance/adapter.py` | ☑ 86/86 |
+| Swift `OrzMCKit` | ☑ 86/86 |
 
 ## 待补（Phase 2 后续）
 
