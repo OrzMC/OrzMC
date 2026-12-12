@@ -158,13 +158,14 @@ python3 scripts/verify/check.py        # 父仓库组合校验（登记表一致
 
 | 项 | 内容 |
 |---|---|
+| **慢网 hero 重叠修复（2026-12-12，site #36 / 父 #344）** | 背景大图**未加载完成**时，fit 模式的 hero 高度完全来自 `<img>`，而 `<img>` 缺 `width`/`height` → 宽高比未知 → 高度 0 → `absolute; inset:0` 的 `.site-hero-overlay`（导航 + 标题 + 副标题）直接压到下方正文（首页「我的世界」压导航、副标题压服务器卡片）。修：`func/hero-variants.html` 返回源图 `w`/`h` + `site-header.html` 两处 `<img>` 带上（浏览器按 `aspect-ratio` 提前预留盒子，尺寸仍由 CSS 决定）+ `.site-hero-overlay{overflow:hidden}` 兜底。**不变量：hero `<img>` 必须带 width/height**（注释已写进模板与 CSS）。验证：三态对照截图（旧=重叠 / 新=预留不重叠 / 图正常=布局不变），线上实测首页 `3840×1280`、client `1668×556`、plugin/sponsor/user `1672×300` |
 | **SEO/GEO 核验（2026-12-01）** | 对线上 sitemap 全量逐页审计：技术 SEO 齐全且实测通过 —— sitemap（`lastmod` 由 git 派生）、robots（生产放行 + 显式允许 9 个 AI 爬虫）、canonical/title/description（20–160 字）/单 H1、JSON-LD 六类（WebSite/Organization/WebPage/SoftwareApplication/Article/BreadcrumbList，`@id` 互链）、og/twitter、图片变体 + preload + 指纹、IndexNow 自动提交、每周一 `SEO / GEO Audit` workflow。GEO：`/llms.txt` 自动生成、语义化 HTML、实体 `sameAs`/`knowsAbout`。**结论：技术底座已完整，无缺口**（上一轮报告的「2 条 description 超 160 字」是按字节数的误报，脚本按字符数算为 80 字，合规）。 |
 | **站长验证口径（site #33 / 父 #311）** | 维护者用 **「网域 `jokerhub.cn` + DNS TXT」**（GSC 与 BWT 均是）。DNS 内有两条 `google-site-verification=` TXT（`QGqFyPKx…` / `g_YvtNwMQ…`），覆盖所有子域（含 `orzmc.jokerhub.cn`）；BWT 侧无 `msvalidate` TXT（推断为「网域 + 从 GSC 导入」）。→ `params.toml` 的 `google_site_verification`/`bing_site_verification` **留空是预期**，不要改成「网址前缀 + HTML 标记」（那会多一个不能删的 meta）。`scripts/seo_audit.py` 改为页面无 meta 时用 **DoH**（`dns.google` → `cloudflare-dns.com` 兜底）查「主机 + 父域」TXT，命中即输出 `[info]`，不再永久误报 warn。 |
 | **薄内容治理 + AdSense 骨架（site #32 / 父 #310）** | ① 标签/分类页（`kind = taxonomy`/`term`，**38 条**，标题描述均为模板文案）改 `noindex, follow`，并新增项目级 `layouts/sitemap.xml` 过滤这两类 → **sitemap 59 → 21 条**（消除「sitemap 收 noindex 页」矛盾信号）。② AdSense 骨架**默认关闭**：`params.toml` 的 `[ads]`（`enabled=false`、`adsense_client`、`slot_article`、`slot_list`、`label`、`min_height`），渲染入口收敛到 `layouts/partials/ads/{enabled,head,slot}.html`，`/ads.txt` 由 `adsense_client` 派生（`ADSTXT` output format，自动去 `ca-` 前缀，未启用时不生成 → 404）。落点：文章正文下方（仅 `posts`）、首页网格下方、归档页；**不进** server-status 卡片/Tab、产品页、赞助页、隐私与许可页。文档：`site/docs/ads.md`（开关/红线/开启步骤/合规联动/回滚/验收）。 |
 | **发布后自检（site #34 / 父 #312）** | 新增 `scripts/post_deploy_check.py` + `site_deploy.yml` 步骤（`./deploy` 之后、IndexNow 之前，**CI 阻断**）。**起因**：2026-12-01 GSC 把 `/sitemap.xml` 判为「无法读取」（已发现网页 0），但 GSC Live Test 同时是 200 可抓取 —— 实为抓取撞上我们换 sitemap 模板的那次部署，GSC 把失败状态挂了一整天。自检项：`/sitemap.xml` 200 + `Content-Type` 是 XML + 可解析 + 条目 ≥1 + 全属 `hugo.toml` 的 `baseURL` 站点 + 不含 tags/categories 薄页、`robots.txt` 声明 sitemap、`llms.txt` 结构、首页 title/description/canonical、`/tags/` noindex、**广告位开关一致性**（关闭 → 零 `adsbygoogle` 且 `/ads.txt` 404；启用 → 必须有加载器 + 合法 ads.txt）。实现要点：头名大小写无关、站点主机以 `baseURL` 为准（本地 `--base-url` 验产物不误报）、按 `--wait` 重试等 CDN（`max-age=600`）。**首次 CI 生效 run `46600845021` → 自检通过（1s）**；本地反例（启用态产物 vs params、sitemap 塞回 tags）都能拦下。 |
 | **卫生（site #35 / 父 #313）** | `scripts/__pycache__/check_content.cpython-314.pyc` 原被 git 跟踪（历史遗留，跑脚本/换解释器就产生假改动）→ `git rm --cached` + `.gitignore` 增加 `__pycache__/`、`*.py[cod]`。 |
 | **下一步（下次从这里开始）** | ① **GSC**：站点地图页 `⋮ → 移除站点地图` → 等几分钟 → 重新提交 `https://orzmc.jokerhub.cn/sitemap.xml` → 24–48h 后看「已发现的网页」是否变 21（Live Test 已 200，文件侧无问题）。② 在 GSC/BWT 的**网域资源**下各自提交该 sitemap（网域含所有子域，但每个子域 sitemap 要分别提交）；GSC「国家/地区」分布出来后，再决定 AdSense 值不值 / 是否改用国内联盟。③ **商业化口径（C）待维护者决定**：改父仓库 `docs/compliance/privacy.md`（删「不投放广告」+ 新增广告 Cookie 节）→ `scripts/sync_compliance.py` → 改 `site/layouts/index.llms.txt` 的「非商业」措辞 → 之后才允许 `[ads].enabled = true`。④ DNS 两条 `google-site-verification` TXT **建议保留**（删错会掉验证，收益为零）；真要收：留旧删新 + 存档两条值 + 删后 10 分钟回 GSC 复查所有权。 |
-| **注意** | `plugin` 指针在父仓库工作区里仍有未提交变更（历史遗留，本机 `develop`）——**勿 bump、勿提交**。`site` 现指针 `1994537`。 |
+| **注意** | `plugin` 指针在父仓库工作区里仍有未提交变更（历史遗留，本机 `develop`）——**勿 bump、勿提交**。`site` 现指针 `d12b1e8`（2026-12-12 hero 慢网重叠修复）。 |
 | **已完成（OrzMCSite #14，父仓库 #65）** | ① 服务器卡片支持**三端地址**：Java / 基岩 / **Web（Eaglercraft）**——新增 per-server `web_port`/`web_host`，渲染 `wss://<主机>:<端口>/`（缺省 443，不可用走 18443；`web_host` 缺省沿用 Java 主机，可指独立子域），只有配置了才展示，主机仍走替换表加密（产物无明文）。② **多服 Tab**：shortcode `tabs`（或 `[server_status] tabs`），服务器数 > 1 时同一区域 Tab 切换，Tab 带在线状态色点、键盘可切换、刷新后选中态不丢；首页 = 国内服 + 开发测试服。③ **卡片紧凑化**：桌面卡高 406.9→302.2px（双地址），卡内间距统一 8px / 次级组 7px，地址胶囊单行化（76.8→44px），MOTD 与地址胶囊统一 `--ss-row-h` 44px 等高背景块（去掉「服务器标语」标签与左侧强调条）。 |
 | **现状事实** | 首页 Tab：国内服 / 开发测试服；海外服只在别处出现。测试服 `show_address=false` 仍隐藏地址（含 `web_port=18443`）。国内服/海外服的 `web_host`、`web_port` 仍是注释示例，等真实 WSS 入口确定后填。 |
 | **Eaglercraft 26.3 内嵌调研结论（2026-11-15）** | ① 客户端是**单文件 HTML**（`eaglercraft-26.3-fe8f1237.html`，78,124,802 B），官方分发 `https://cdn.eaglercraft.net/objects/dl/26.3/eaglercraft-26.3-fe8f1237-815f7813.zip`（58.9 MB，`application/zip`）。② 官方站 `https://eaglercraft.com/play?version=26.3` 是 Next.js 壳，**返回 `X-Frame-Options: DENY`** → **不能 iframe 官方页**；`/play` 支持 `joinServer=<wss>&version=<ver>` 深链（2026-11-22 修正；首页服务器目录即此格式），可直接点开进服。③ 客户端 HTML 自带写死的 `eaglercraftXOpts`（`container:"game_frame"`、内联 `assetsURI`、`allowBootMenu:false`…），**未预置 servers**；能静态搜到的 URL 参数只有 `?singlethread` / `?nomesh` / `?perfdebug` / `?chunkunload`。④ 结论（2026-11-22 修正）：**「点开即进服」用官方深链即可，无需自托管客户端**（`/play?joinServer=<wss>&version=<ver>`；`site` #28 已实现）；自托管只在需要离线单文件/预置多服时再评估（75 MB 体积 + ARR/EULA 风险）。 |
@@ -597,6 +598,29 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
 - 本轮只修改父仓库子模块登记与文档；未改 `tools/RealTime`、`plugin`（OrzMCPlugin）或模板业务代码。父仓库 PR 保持 Draft，不自动合并。
 
 ## 5. 会话日志（Session Log，只追加，最新在最上）
+
+### 2026-12-12（续）— AI（**官网 hero 慢网重叠修复：定位到 CLS 根因，三态对照截图验证**）
+
+**现象**：慢网/弱设备下，带 `featured_image` 的页面错版——「我的世界」大标题压在导航上，副标题压在服务器卡片文字上。
+图一加载完布局又跳回正常（= 重叠 + CLS 同一个根因）。
+
+**根因**：fit 模式（默认）`.site-hero--fit .site-hero-stage { height: auto }` 的高度**完全来自 `<img>`**
+（`width:100%; height:auto`），而 `<img>` **没带 `width`/`height` 属性** → 浏览器在图到达前不知道该图宽高比
+→ 图高度 0 → stage 塌高 → `position:absolute; inset:0` 的 `.site-hero-overlay`（导航 + 标题 + 副标题）溢出到正文。
+
+**修复**（site #36 / 父 #344，线上已生效）：
+1. `func/hero-variants.html` 多返回源图原生 `w`/`h`，`site-header.html` 两处 `<img class=site-hero-img>` 带上
+   → 浏览器按 `aspect-ratio: attr(width)/attr(height)` **在图加载完成前就预留盒子**（尺寸仍由 CSS 决定，视觉零变化）；
+2. `.site-hero-overlay { overflow: hidden }` 兜底：万一盒子仍为 0（极老浏览器/属性丢失），宁可裁掉也不叠正文。
+
+**验证方法（可复用）**：把生产产物里 hero 的 `srcset`/`src` 全指向不可达地址（模拟「图还没到」），
+用 Chromium headless（`msedge --headless=new --screenshot`）同样窗口截图三种状态对比 ——
+旧模板+旧 CSS 精确复现用户截图的重叠；修复后盒子按 3:1 预留、标题在图区内居中、卡片在下方；
+图正常加载时布局与修复前完全一致。线上产物已核对 hero `width/height`（首页 3840×1280 等）。
+
+**顺带记的环境事实**：本机（Windows）没有 hugo，`./deploy` 依赖它 → 临时下载
+`hugo_extended_0.165.0_windows-amd64`（与 `site_deploy.yml` 的 `hugo-version` 一致）到 PATH 即可跑
+`./deploy -n`（它会先拒绝脏工作区，所以要先 commit）。
 
 ### 2026-12-12 — AI（**issue #337 客户端直连：规范先行 → 双端实现 → 一致性样例 → 真机冒烟，全链路闭环**）
 
