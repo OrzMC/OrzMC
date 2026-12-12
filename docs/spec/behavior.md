@@ -191,6 +191,10 @@
 - 现状：`P` ✅（`OrzPythonMC#115`：`domain/connect.py` 纯函数 + `ClientService._extra_game_args` 拼装）
   / `S` ✅（`OrzMCKit#107`：`Game/Plan/ClientConnect.swift` + `Client+Boot.parseBootArgs` 尾部追加）。
 - 样例：`client-plan/connect-*`（7 例，见 [`conformance.md`](conformance.md) §5）。
+- **真机冒烟（2026-12-12，26.3 现成安装）**：vanilla 与 `-t fabric` 各一次均出现
+  `Connecting to 127.0.0.1, <port>`（vanilla 那次被服务端白名单踢回，证明**真的连上了**）→
+  说明参数被游戏消费、loader 会透传给 vanilla `Main`、显式端口生效。legacy 族（≤1.19）尚无整机冒烟，
+  由 §B12 事实依据的字节码核对 + `connect-legacy-*` 样例覆盖。
 - 非目标：自动 `/login`（AuthMe 等需发聊天命令，另议）、把服务器写进 profile/全局配置、接管重试与超时。
 
 ---

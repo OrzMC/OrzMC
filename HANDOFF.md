@@ -119,7 +119,7 @@ python3 scripts/verify/check.py        # 父仓库组合校验（登记表一致
 | 2 | **GSC sitemap 重新提交** | 站点 `sitemap.xml` 实测 200 / 3727 B，GSC 显示「无法读取」是 12-01 旧状态 | 维护者操作（必做项） |
 | 3 | **`OrzMCLive` 定位** | 该仓**未**登记为父仓库子模块，但有 2 个草稿 PR（camera validation / recovery adapter） | 维护者拍板 |
 | 4 | 其余 dependabot（6 个）/ PluginTemplate 视频 issue（2 个） | 按维护者明确要求**本轮不处理** | — |
-| 5 | **客户端直连（issue `#337`）**：`orzmc client -s/--server` | **规范已落**（父仓库 `docs/spec` 0.3：B12 + `connect` 数据模型 + `cli-surface.json` 选项 + `deviations` 标两侧 `missing` + `reference.py` 已实现）。**下一步（按序）**：① `OrzPythonMC` 与 `OrzMCKit` 各自 PR 实现（纯函数 `connect` + 启动路径接线 + adapter 输出 `connect` + 单测）；② 父仓库加 `client-plan/connect-*` fixtures 并**删掉 `deviations` 的 `missing` 条目**；③ 真机 2 跑（`-s 127.0.0.1:25565` 看日志出现 `Connecting to`；`-t fabric` 一条）；④ bump 指针 + 两侧 CHANGELOG | — |
+| 5 | **客户端直连（issue `#337`）**：`orzmc client -s/--server` | **已完成**（规范 0.3 + 双端实现 + 7 例一致性样例 + 真机冒烟）。剩可选项：① 1.19.x（legacy 族）整机冒烟（字节码 + 样例已验证，未跑真实 1.19.4 客户端）；② 无需配服务器——`-s` 只负责「进服」，自动 `/login`（AuthMe）另议 | — |
 
 **刚发布、无需再动的东西**（避免重复劳动）：
 
@@ -597,6 +597,45 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
 - 本轮只修改父仓库子模块登记与文档；未改 `tools/RealTime`、`plugin`（OrzMCPlugin）或模板业务代码。父仓库 PR 保持 Draft，不自动合并。
 
 ## 5. 会话日志（Session Log，只追加，最新在最上）
+
+### 2026-12-12 — AI（**issue #337 客户端直连：规范先行 → 双端实现 → 一致性样例 → 真机冒烟，全链路闭环**）
+
+**规范先行**（父仓库 `#338`，`docs/spec` 0.3）：新增 **B12 客户端直连**（`client -s/--server <host[:port]>` +
+`--connect-mode auto|quick-play|legacy`）+ `data-model §8` 的 `connect` 子结构 + `cli-surface.json` 选项。
+落规范前先反编译官方客户端 `net/minecraft/client/main/Main` 取证（1.19.4 / 1.20 / 1.20.4 / 26.3；本机 26.3.jar 的
+sha1 与官方 manifest 一致）：
+
+| 版本 | `--server`/`--port` | `--quickPlayMultiplayer` |
+|:--|:--:|:--:|
+| ≤1.19.x | ✅ | ❌ |
+| ≥1.20（含 26.x） | ❌ | ✅ |
+
+- **分界点就是 1.20**；26.3 的连接链路是 `quickPlayMultiplayer` → `ServerAddress.parseString`
+  → Guava `HostAndPort.fromString(..).withDefaultPort(25565)` → `ConnectScreen.startConnecting`。
+- **`--quickPlayPath` 非必需**（`QuickPlayLog.of(null)` → `INACTIVE`）→ 默认不传，也不往游戏目录写日志。
+- **传错族是静默失败**：`Main` 调了 `allowsUnrecognizedOptions()`，1.20+ 给 `--server` 不报错、只是停在主菜单
+  → 这是本 feature 唯一的真实危险，故有自动判定 + 覆盖时 stderr 告警。
+
+**双端实现**：`OrzPythonMC#115`（`orzmc/domain/connect.py` 纯函数 + `ClientService._extra_game_args` 顺序拼装 +
+CLI 错误码/告警/`data.connect`；532 tests、accept 25、surface 0 漂移）与 `OrzMCKit#107`
+（`Game/Plan/ClientConnect.swift` + `Client+Boot.parseBootArgs` 尾部追加 + CLI 选项/枚举/JSON；test / conformance /
+cli-acceptance / linux 全绿）。`OrzMCApp#184` 只改 Xcode 锁文件的 OrzMCKit revision（`dcb91a3`），app 真机构建绿。
+
+**一致性样例**（父仓库 `#339`）：`client-plan/connect-*` **7 例**（quick-play 1.20.4 / 26.3、legacy 1.16.5、
+forced、IPv6 归一、`E_USAGE`、`E_UNSUPPORTED`），三适配器 **86/86**。Swift 侧在合父仓库**之前**用探针 PR
+（OrzMCKit#109，临时把 conformance 的父仓库检出改到本分支）拿到 `PASS=86 FAIL=0`，随后关闭探针、按「先实现后 fixtures」顺序合并。
+
+**真机冒烟（本机 Windows，直接用 C:\Users\WangA\minecraft 的 26.3 现成安装，无下载）**：
+- `orzmc --verbose client -v 26.3 -u guest -s 127.0.0.1:25565` → 命令行尾部有 `--quickPlayMultiplayer 127.0.0.1:25565`，
+  游戏日志 `[17:57:15] Connecting to 127.0.0.1, 25565`，并被服务端白名单踢回（说明**真的连上了**，比「连接被拒」更强的证据）。
+- 同一条加 `-t fabric`、端口换成 25566 → Fabric loader 0.20.1 生效，`Connecting to 127.0.0.1, 25566` → Connection refused
+  （证明 loader 会把 quick-play 参数透传给 vanilla `Main`，且端口显式生效）。
+- 两个客户端进程均已 `taskkill`（本机还有一个 12:05 启动的维护者自己的客户端，未动）。
+
+**合入顺序（这次踩实了，已写进 `conformance.md` §6）**：两个子模块 CI 都检出父仓库 **main** 并 `--strict`，
+「实现多出选项」也算漂移 → 顺序只能是 ① 父仓库规范 + manifest（选项先登记 `deviations.missing`）→
+② 两侧实现（带 adapter 支持）→ ③ 父仓库 fixtures + 删 deviations → ④ bump 指针（OrzMCKit bump 还需同批改
+`swift/app` 的 `Package.resolved` revision，否则 `check.py` 报指针不一致）。
 
 ### 2026-12-11（续）— AI（**收掉两个卡了 5–7 周的 release + 修 Acceptance 红灯 + 修 Kit Windows CI**）
 
