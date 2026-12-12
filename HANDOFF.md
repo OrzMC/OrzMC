@@ -119,11 +119,11 @@ python3 scripts/verify/check.py        # 父仓库组合校验（登记表一致
 | 2 | **GSC sitemap 重新提交** | 站点 `sitemap.xml` 实测 200 / 3727 B，GSC 显示「无法读取」是 12-01 旧状态 | 维护者操作（必做项） |
 | 3 | **`OrzMCLive` 定位** | 该仓**未**登记为父仓库子模块，但有 2 个草稿 PR（camera validation / recovery adapter） | 维护者拍板 |
 | 4 | 其余 dependabot（6 个）/ PluginTemplate 视频 issue（2 个） | 按维护者明确要求**本轮不处理** | — |
-| 5 | **客户端直连（issue `#337`）**：`orzmc client -s/--server` | **已完成**（规范 0.3 + 双端实现 + 7 例一致性样例 + 真机冒烟）。剩可选项：① 1.19.x（legacy 族）整机冒烟（字节码 + 样例已验证，未跑真实 1.19.4 客户端）；② 无需配服务器——`-s` 只负责「进服」，自动 `/login`（AuthMe）另议 | — |
+| 5 | **客户端直连（issue `#337`）**：`orzmc client -s/--server` | **已完成并已发版**（规范 0.3 + 双端实现 + 7 例一致性样例 + 真机冒烟 + `python v2.19.0`）。剩可选项：① 1.19.x（legacy 族）整机冒烟（字节码 + 样例已验证，未跑真实 1.19.4 客户端）；② 无需配服务器——`-s` 只负责「进服」，自动 `/login`（AuthMe）另议 | — |
 
 **刚发布、无需再动的东西**（避免重复劳动）：
 
-- `python` **v2.18.2**（`1d5aacd`，PyPI + 6 平台资产）、`OrzMCKit` **v0.21.1**（`b68f98a`，pre-release，7 资产）
+- `python` **v2.19.0**（`68af82d`，PyPI + 6 平台资产；**含 `client -s/--server` 直连**）、`OrzMCKit` **v0.21.1**（`b68f98a`，pre-release，7 资产；main 已推进到 `dcb91a3`）
 - 父仓库 `main` = 本轮全部已推送；`git submodule status` 除 `M plugin`（本机检出 `develop`，**预期**）外无标志
 - `scripts/verify/check.py` 本机 exit 0（含新增的「申请材料 client_id/tenant_id ↔ 两套实现内置值」检查）
 
