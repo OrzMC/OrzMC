@@ -1,6 +1,7 @@
 # CLI 命令面契约（CLI Surface Contract）
 
-> **状态**：草案 `specVersion 0.2` ｜ **最后更新**：2026-10-18
+> **状态**：草案 `specVersion 0.3` ｜ **最后更新**：2026-12-12
+> `0.3`：`client` 新增 `--server/-s` 与 `--connect-mode`（客户端直连，契约见 [`behavior.md`](behavior.md) B12）；
 > `0.2`：补全契约定稿（`completion install` 的 shell 判定 / 落点 / 错误码 / `data.hint`）、
 > 解析错误退出码归一、错误一律 stderr、`-h` 与 `--help` 等价、明确禁止框架自带补全安装选项。
 > 目标：Swift CLI（`OrzMCKit` 的 `orzmc`）与 Python CLI（`orzmc-app`）收敛为**同一个工具**——
@@ -66,7 +67,8 @@
 ### 4.1 `client`
 
 ```
-orzmc client [-v VER] [-u USER] [-t TYPE] [-m MIN] [-x MAX]
+orzmc client [-v VER] [-u USER] [-t TYPE] [-m MIN] [-x MAX] [-s HOST[:PORT]]
+             [--connect-mode auto|quick-play|legacy]
              [--jvm-opts "..."] [--extract-music] [--refresh] [-j THREADS]
              [--root-dir DIR] [--auth] [--debug]
 ```
@@ -83,6 +85,10 @@ orzmc client [-v VER] [-u USER] [-t TYPE] [-m MIN] [-x MAX]
 | `--refresh` | | flag | false | 忽略元数据缓存 |
 | `--download-threads` | `-j` | int | 16（1–64） | 下载并发 |
 | `--auth` | | flag | false | 正版授权；**规范纳入（已决）**，契约见 [`auth.md`](auth.md)（Swift 已有 flag，Python 待补；两套实现链路均待实现） |
+| `--server` | `-s` | str | — | **启动后直接联机**，`host[:port]`（缺省端口 `25565`）；契约见 [`behavior.md`](behavior.md) B12 |
+| `--connect-mode` | | enum | `auto` | `auto\|quick-play\|legacy`：参数族覆盖开关（排查 / 旧快照逃生阀）；与 `-s` 同时使用 |
+
+> **`--server` 与 `--server-args` 不是一回事**：前者是**客户端**要连的目标服务器，后者是**服务端**进程自己的命令行参数（仅 `server` 子命令）。
 
 > **命名收敛**：Python 现为 `--minmem/--maxmem`，Swift 现为 `--ms/-s`、`--mx/-x`。
 > 规范统一为 `--min-mem/-m`、`--max-mem/-x`；旧名保留为**弃用别名**。

@@ -1,6 +1,6 @@
 # 数据模型（Core Data Model）
 
-> **状态**：草案 `specVersion 0.1` ｜ **最后更新**：2026-10-15
+> **状态**：草案 `specVersion 0.2` ｜ **最后更新**：2026-12-12（`ClientLaunchPlan` 新增可选 `connect`，契约见 `behavior.md` B12）
 > 语言无关的数据形状定义；末节给出 Python ↔ Swift 字段对照。
 > 未定项以 **【待定】** 标注。
 
@@ -191,6 +191,7 @@
 | `classpath` | 库 + 客户端 jar + loader 附加库 |
 | `tokens` | `natives_directory` / `assets_root` / `assets_index_name` / `auth_player_name` / `version_name` / `game_directory` / `launcher_name` / `launcher_version` / `version_type` / `auth_uuid` / `auth_access_token` / `user_type` / `clientid` / `auth_xuid` / `path`(log config) |
 | `features` | `is_demo_user` / `has_custom_resolution` / `quick_play_*`（规则开关） |
+| `connect` | 直连目标（`-s`，见 [`behavior.md`](behavior.md) B12）；未指定时为 `null` |
 
 **认证 token 语义**（正版授权见 [`auth.md`](auth.md)；离线/已认证两态）：
 
@@ -203,7 +204,23 @@
 | `auth_xuid` | `""` | 当前留空（保留） |
 | `clientid` | `""` | `""`（保留） |
 
+**`connect` 子结构**（客户端直连，B12）：
+
+| 字段 | 说明 |
+|:--|:--|
+| `requested` | 用户原样输入（`host[:port]`） |
+| `mode` | 生效参数族（`auto` 已解析完，不落盘）：`quick-play` / `legacy` |
+| `reason` | 选择依据：`version>=1.20` / `version<=1.19` / `forced` / `unknown-version` |
+| `host` | 归一化主机名（IPv6 **不带**方括号） |
+| `port` | 整数端口（缺省 `25565`） |
+| `address` | 实际传给游戏的地址串：`host:port`；IPv6 为 `[host]:port` |
+
+`gameArgs` **包含** connect 产生的参数（追加在末尾：version JSON → loader addon → connect），
+「将要启动什么」因此只有一个真相源；`connect` 只承担可读性 / 可断言性（以及 `--json` 可观测）。
+
 **对照**：Python `domain/launch.py`（`jvm_args` / `game_args` / `memory_args`）↔ Swift `Client+Boot.parseBootArgs()`（内联 tokens）。
+> `connect` 的解析与拼装两侧都应是**纯函数**（Python `domain/connect.py` ↔ Swift `Game/Plan/ClientConnect.swift`），
+> 启动路径只负责把它接到 game 参数末尾。
 
 ---
 

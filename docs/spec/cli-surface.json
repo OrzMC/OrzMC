@@ -1,5 +1,5 @@
 {
-  "specVersion": "0.1",
+  "specVersion": "0.2",
   "description": "OrzMC CLI 命令面的机器可读 manifest（规范 cli-surface.md 的单一事实源；路线 A 第一步）。选项 `name` 为规范长名（选项 `--x`、位置参数为裸名），`aliases` 为兼容旧名，`short` 为短名（实现可不提供，校验器不强制）。",
   "globalOptions": [
     {
@@ -107,6 +107,23 @@
           "name": "--auth",
           "type": "boolean",
           "flag": true
+        },
+        {
+          "name": "--server",
+          "short": "-s",
+          "type": "string",
+          "help": "启动后直接联机(host[:port];缺省端口 25565)"
+        },
+        {
+          "name": "--connect-mode",
+          "type": "string",
+          "enum": [
+            "auto",
+            "quick-play",
+            "legacy"
+          ],
+          "default": "auto",
+          "help": "直连参数族覆盖(调试/旧版本逃生阀)"
         }
       ]
     },
@@ -490,9 +507,15 @@
     }
   ],
   "deviations": {
-    "note": "收敛 backlog：manifest 是**目标**命令面；此处列出各实现当前**已声明**的差异（validator 默认忽略，--strict 仅对未声明漂移失败）。实现跟进后应逐条移除。当前 python/swift 两侧均无 CLI 选项漂移（客户端 fabric/forge 类型均已在引擎落地）。**枚举（enum）已纳入比对**：实现须在 capabilities 里上报实际支持的枚举值；未上报视为 unknown（只提示，不算漂移）。已知声明差异——`app --channel` 的 `appstore` 未实现（App Store 尚未上架，两侧均显式报 `E_UNSUPPORTED`）。",
+    "note": "收敛 backlog：manifest 是**目标**命令面；此处列出各实现当前**已声明**的差异（validator 默认忽略，--strict 仅对未声明漂移失败）。实现跟进后应逐条移除。当前 python/swift 两侧均无 CLI 选项漂移（客户端 fabric/forge 类型均已在引擎落地）。**枚举（enum）已纳入比对**：实现须在 capabilities 里上报实际支持的枚举值；未上报视为 unknown（只提示，不算漂移）。已知声明差异——`app --channel` 的 `appstore` 未实现（App Store 尚未上架，两侧均显式报 `E_UNSUPPORTED`）；`client --server/--connect-mode`（B12 客户端直连）为**规范先行、实现待补**：两侧实现合入后必须删除对应 `missing` 条目（否则 validator 会继续容忍它们缺席）。",
     "python": {
       "options": {
+        "client": {
+          "missing": [
+            "--server",
+            "--connect-mode"
+          ]
+        },
         "app": {
           "mismatches": [
             [
@@ -505,6 +528,12 @@
     },
     "swift": {
       "options": {
+        "client": {
+          "missing": [
+            "--server",
+            "--connect-mode"
+          ]
+        },
         "app": {
           "mismatches": [
             [

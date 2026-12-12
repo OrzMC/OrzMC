@@ -1,6 +1,6 @@
 # 一致性套件（Conformance Suite）
 
-> **状态**：草案 `specVersion 0.2` ｜ **最后更新**：2026-10-18（新增 §12 CLI 行为验收）
+> **状态**：草案 `specVersion 0.3` ｜ **最后更新**：2026-12-12（`planClientLaunch` 增加可选 `connect` 输入，契约 B12）
 > 用**黄金样例**把规范变成可断言对象：各语言实现跑同一批样例，**差异即红灯**。
 > 这是"规范不漂移"的唯一长期保障（决策 D4）。
 
@@ -94,7 +94,7 @@ scripts/conformance/           # spec-owned 运行器（父仓库）
 | `resolveVersion` | channel/version/snapshot | 版本条目 |
 | `planClientDownload` | version/loader/platform/snapshot(+assetIndex) | `DownloadItem[]`（`{url,path,sha1,size}`） |
 | `planServerDeploy` | version/type/snapshot | `ServerDeployPlan` |
-| `planClientLaunch` | version/platform/options/snapshot | `ClientLaunchPlan` |
+| `planClientLaunch` | version/platform/options/snapshot(**+ 可选 `connect`**) | `ClientLaunchPlan` |
 | `planServerLaunch` | version/type/options | `ServerLaunchPlan` |
 | `normalizeExit` | returnCode | `{exitCode, signaled, signal}` |
 | `requiredJava` | snapshot | `JavaRequirement` |
@@ -110,6 +110,12 @@ scripts/conformance/           # spec-owned 运行器（父仓库）
 > **版本源（已决）**：`planClientLaunch` / `planClientDownload` 以显式 `given.version` 为准（路径 / jar 名 /
 > `--version` / 令牌），即使与 `snapshot.id` 不一致也以它为准（fixture `*/mismatched-version-id`）。
 > `planLayout` 的 `type` 可选：缺省时只产出客户端路径，省略全部 server 字段（fixture `layout/no-type-*`）。
+>
+> **客户端直连（B12）**：`planClientLaunch` 接受可选 `given.connect`：
+> `{ "requested": "host[:port]", "mode": "auto|quick-play|legacy" }`。
+> 输出里 `connect` 为归一化结果（`requested/mode/reason/host/port/address`，未传时为 `null`），
+> 且产物参数**追加在 `gameArgs` 末尾**（故用已有的 `gameArgsContains` / `gameArgsOrder` 断言即可）。
+> 非法目标 → `E_USAGE`；`legacy` + IPv6 → `E_UNSUPPORTED`。参数族按 `given.version` 判定（不读快照 id）。
 
 ---
 
