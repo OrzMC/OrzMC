@@ -1,6 +1,6 @@
 # 行为契约（Behavior Contracts）
 
-> **状态**：草案 `specVersion 0.2` ｜ **最后更新**：2026-10-18（B9/B11 按 2026-10 的 CLI 契约增补重新定稿）
+> **状态**：草案 `specVersion 0.3` ｜ **最后更新**：2026-12-12（新增 B12 客户端直连，依据对官方客户端 `Main` 的实测取证）
 > 定义实现必须一致的**行为**（而非数据形状）。每条契约都应有对应一致性样例（见 [`conformance.md`](conformance.md)）。
 > 标注：`P`=Python 现状、`S`=Swift 现状；✅ 已符合 / ⚠️ 需对齐 / ❌ 缺失。
 
@@ -150,6 +150,48 @@
 - 现状：`P` ✅（`_console_err` + `_reporter` 切 stderr；`main()` 收敛退出码）；`S` ✅（`ErrorPresentation` + `StderrConsole`）。
 - 用例：`error/*`；CLI 层行为见 [`conformance.md`](conformance.md) §7 的 acceptance `envelope` / `surface` 组。
 
+## B12 客户端直连（启动后自动进服）
+
+无人值守场景（直播机 / CI / 批量拉起）不得依赖 GUI 点击「多人游戏 → 服务器 → 加入」，
+`client -s` 把「启动后连接哪个服务器」变成**一个确定性的启动参数**。
+
+| 项 | 契约 |
+|:--|:--|
+| 入口 | `client -s/--server <host[:port]>`；`--connect-mode auto\|quick-play\|legacy` 覆盖参数族（默认 `auto`） |
+| 语义 | **一次启动一个目标**；不写 `servers.dat` / `launcher_profiles.json` / 全局配置（无持久化副作用） |
+| 地址归一 | 支持 `host`、`host:port`、`[v6]`、`[v6]:port`；缺省端口 `25565`；**输出总是显式带端口**（`example.com:25565` / `[::1]:25565`） |
+| 非法输入 | 空值 / 缺 host / 端口非整数 / 端口越界（1–65535）/ 裸 IPv6（多冒号无方括号）/ 含空白或 `://` → **`E_USAGE`**，且**在任何 IO 之前**失败 |
+| 参数族（`auto`） | `major>=2`（26.x 新编号）或 `major==1 && minor>=20` → **quick-play**；`major==1 && minor<=19` → **legacy** |
+| 无法判定的版本 id | 快照式 id（如 `23w14a`）→ **quick-play**，并在 stderr 提示一行（可用 `--connect-mode legacy` 覆盖；不静默） |
+| quick-play 拼装 | `--quickPlayMultiplayer <address>`（`address` 见上）；**不传** `--quickPlayPath` |
+| legacy 拼装 | `--server <host> --port <port>`（显式端口，不依赖客户端默认值）；**IPv6 目标 → `E_UNSUPPORTED`**（旧版未验证） |
+| 位置 | 追加在 game 参数**末尾**，顺序固定：`versionJSON.game → loader addon → connect` |
+| 唯一性 | quick-play 族参数**至多一个**（游戏对多个 quick play 选项直接抛异常崩溃） |
+| 覆盖告警 | 显式 `--connect-mode` 与版本能力不符时**仍按用户要求执行**，但必须在 stderr 警告「该版本会静默忽略该族参数」 |
+| `--connect-mode` 但无 `-s` | `E_USAGE`（无意义组合，早失败） |
+| `--extract-music` + `-s` | 提取优先，忽略 connect 并在 stderr 提示一行 |
+| 连接失败 | 由游戏本体处理（回落主菜单并提示）；`orzmc` 只负责传参，**不重试、不解析游戏日志** |
+| `--json` | 传了 `-s` 时 `data.connect = {mode, address}`（未传则省略） |
+
+**事实依据**（2026-12-12 反编译官方客户端 `net/minecraft/client/main/Main` 逐条核对，
+本机 26.3.jar 的 sha1 与官方 manifest 一致）：
+
+1. **选项表按版本分叉**：1.19.4 有 `--server`（值）+ `--port`（整数，默认 `25565`）、**无** quick play；
+   1.20 / 1.20.4 / 26.3 相反（**没有** `server` / `port`，只有 `quickPlayPath` / `quickPlaySingleplayer` /
+   `quickPlayMultiplayer` / `quickPlayRealms`）。→ 分界点就是 **1.20**。
+2. **地址格式**：`--quickPlayMultiplayer` 的值经 `ServerAddress.parseString` → Guava
+   `HostAndPort.fromString(..).withDefaultPort(25565)` → `ConnectScreen.startConnecting`，
+   所以 `host` / `host:port` / `[v6]:port` 都可用；非法值退化为 `server.invalid`（不崩溃，回落主菜单）。
+3. **`--quickPlayPath` 非必需**：`QuickPlayLog.of(null)` → `INACTIVE`；26.3 的
+   `QuickPlay.connect(Minecraft, variant, RealmsClient)` 已无 log 参数。→ 默认不传（也不往游戏目录写日志）。
+4. **多个 quick play 选项会崩**：`getQuickPlayVariant` 计数 >1 → `IllegalArgumentException("Only one quick play option can be specified")`。
+5. **传错族是静默失败**：`Main` 调用了 `allowsUnrecognizedOptions()`，未知选项被忽略而不是报错
+   → 选错参数族的表现是「客户端正常启动、停在主菜单」。这正是必须有自动判定 + 覆盖告警的原因。
+
+- 现状：`P` ☐ / `S` ☐（待实现，来源 issue [`OrzMC/OrzMC#337`](https://github.com/OrzMC/OrzMC/issues/337)）。
+- 样例：`client-plan/connect-*`（随两侧实现合入，见 [`conformance.md`](conformance.md) §5）。
+- 非目标：自动 `/login`（AuthMe 等需发聊天命令，另议）、把服务器写进 profile/全局配置、接管重试与超时。
+
 ---
 
 ## 契约 × 实现 × 样例 对照
@@ -167,6 +209,7 @@
 | B9 非 TTY | ✅ | ✅ | `non-tty/*` |
 | B10 版本解析 | ✅ | ✅ | `version-resolve/*` |
 | B11 错误语义 | ✅ | ✅ | `error/*` |
+| B12 客户端直连 | ☐ | ☐ | `client-plan/connect-*` |
 
 > 说明：`⚠️` 不等于错误，而是"行为需按契约固化并被样例覆盖"。
 > **2026-10-17 复核结论**：Swift 侧 B1–B11 **全部落地**（早前标 ❌/⚠️ 的条目源于 2026-10-13 快照，已全部过期）；

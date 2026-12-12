@@ -119,6 +119,7 @@ python3 scripts/verify/check.py        # 父仓库组合校验（登记表一致
 | 2 | **GSC sitemap 重新提交** | 站点 `sitemap.xml` 实测 200 / 3727 B，GSC 显示「无法读取」是 12-01 旧状态 | 维护者操作（必做项） |
 | 3 | **`OrzMCLive` 定位** | 该仓**未**登记为父仓库子模块，但有 2 个草稿 PR（camera validation / recovery adapter） | 维护者拍板 |
 | 4 | 其余 dependabot（6 个）/ PluginTemplate 视频 issue（2 个） | 按维护者明确要求**本轮不处理** | — |
+| 5 | **客户端直连（issue `#337`）**：`orzmc client -s/--server` | **规范已落**（父仓库 `docs/spec` 0.3：B12 + `connect` 数据模型 + `cli-surface.json` 选项 + `deviations` 标两侧 `missing` + `reference.py` 已实现）。**下一步（按序）**：① `OrzPythonMC` 与 `OrzMCKit` 各自 PR 实现（纯函数 `connect` + 启动路径接线 + adapter 输出 `connect` + 单测）；② 父仓库加 `client-plan/connect-*` fixtures 并**删掉 `deviations` 的 `missing` 条目**；③ 真机 2 跑（`-s 127.0.0.1:25565` 看日志出现 `Connecting to`；`-t fabric` 一条）；④ bump 指针 + 两侧 CHANGELOG | — |
 
 **刚发布、无需再动的东西**（避免重复劳动）：
 

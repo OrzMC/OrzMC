@@ -163,6 +163,63 @@ def subst(arg, tokens):
 
 
 # ---------------------------------------------------------------- client launch
+# ---------------------------------------------------------------- client connect (B12)
+DEFAULT_SERVER_PORT = 25565
+CONNECT_MODES = ("auto", "quick-play", "legacy")
+
+
+def parse_connect_target(text):
+    """`host[:port]` / `[v6]` / `[v6]:port` → (host, port, address)。
+
+    规范化：端口**总是**显式输出；IPv6 地址串带方括号。非法输入 → ValueError（调用方转 E_USAGE）。
+    契约见 `behavior.md` B12。
+    """
+    if not isinstance(text, str):
+        raise ValueError("connect.requested 必须是字符串")
+    if not text or any(ch.isspace() for ch in text):
+        raise ValueError("目标不能为空或包含空白")
+    if "://" in text:
+        raise ValueError("目标不要带协议前缀（只写 host[:port]）")
+    host_part, port_part = text, None
+    if text.startswith("["):
+        end = text.find("]")
+        if end < 0:
+            raise ValueError("IPv6 地址缺少 ']'")
+        host_part, rest = text[1:end], text[end + 1:]
+        if rest:
+            if not rest.startswith(":"):
+                raise ValueError("']' 之后只能是 ':port'")
+            port_part = rest[1:]
+    elif text.count(":") == 1:
+        host_part, port_part = text.split(":", 1)
+    elif ":" in text:
+        raise ValueError("IPv6 目标必须加方括号（如 [::1]:25565）")
+    if not host_part:
+        raise ValueError("缺少主机名")
+    port = DEFAULT_SERVER_PORT
+    if port_part is not None:
+        if not port_part.isdigit():
+            raise ValueError(f"端口必须是整数：{port_part!r}")
+        port = int(port_part)
+        if not 1 <= port <= 65535:
+            raise ValueError(f"端口越界（1-65535）：{port}")
+    address = f"[{host_part}]:{port}" if ":" in host_part else f"{host_part}:{port}"
+    return host_part, port, address
+
+
+def connect_mode(version_id, override="auto"):
+    """版本 id → (参数族, 依据)。分界点 1.20（1.19.x 及以前用 `--server/--port`）。"""
+    if override and override != "auto":
+        return override, "forced"
+    m = re.match(r"(\d+)\.(\d+)", version_id or "")
+    if not m:
+        return "quick-play", "unknown-version"
+    major, minor = int(m.group(1)), int(m.group(2))
+    if major >= 2 or (major == 1 and minor >= 20):
+        return "quick-play", "version>=1.20"
+    return "legacy", "version<=1.19"
+
+
 def op_client_launch(req):
     gtype = req.get("type", "vanilla")
     if gtype not in CLIENT_CAPABLE:
@@ -216,6 +273,32 @@ def op_client_launch(req):
     jvm = [a for a in jvm if a != "-cp" and "${classpath}" not in a]
     jvm = [subst(a, tokens) for a in jvm]
     game = [subst(a, tokens) for a in game]
+
+    # 客户端直连（B12）：解析目标 → 选参数族 → 追加到 game 末尾
+    connect = req.get("connect")
+    connect_plan = None
+    if connect:
+        override = connect.get("mode") or "auto"
+        if override not in CONNECT_MODES:
+            return err("E_USAGE", f"connect.mode 非法：{override!r}")
+        try:
+            host, port, address = parse_connect_target(connect.get("requested"))
+        except ValueError as exc:
+            return err("E_USAGE", str(exc))
+        mode, reason = connect_mode(version, override)
+        if mode == "legacy" and ":" in host:
+            return err("E_UNSUPPORTED", "legacy 模式不支持 IPv6 目标（用 --connect-mode quick-play）")
+        connect_plan = {
+            "requested": connect.get("requested"),
+            "mode": mode,
+            "reason": reason,
+            "host": host,
+            "port": port,
+            "address": address,
+        }
+        game = game + (["--quickPlayMultiplayer", address] if mode == "quick-play"
+                       else ["--server", host, "--port", str(port)])
+
     return ok({
         "executable": exe,
         "cwd": client_dir,
@@ -227,6 +310,7 @@ def op_client_launch(req):
         "memory": {"min": opts.get("minMem") or "512M", "max": opts.get("maxMem") or "2G"},
         "tokens": tokens,
         "features": features,
+        "connect": connect_plan,
     })
 
 
