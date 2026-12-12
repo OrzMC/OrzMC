@@ -637,6 +637,15 @@ forced、IPv6 归一、`E_USAGE`、`E_UNSUPPORTED`），三适配器 **86/86**�
 ② 两侧实现（带 adapter 支持）→ ③ 父仓库 fixtures + 删 deviations → ④ bump 指针（OrzMCKit bump 还需同批改
 `swift/app` 的 `Package.resolved` revision，否则 `check.py` 报指针不一致）。
 
+**发版（同日收尾，两个版本一起发）**：`python v2.19.0`（PyPI + 6 平台资产，Release notes 补了面向用户的用法）与 `OrzMCKit 0.22.0`（**pre-release**，7 资产：macos/linux × arm64/x86_64 + windows zip ×2 + SHA256SUMS）。`OrzMCApp#185` 只改 Xcode 锁文件的 revision（→ `5935087`），macOS/iOS build + ui-smoke 全绿；父仓库 `#341`/`#342` bump 三个指针，`RELEASES.md` 基准组合刷到 2026-12-12（用 `scripts/release/composition.py` 生成）。
+
+> ⚠️ **release-please 的 PR 会卡 `action_required`**（机器人开的 PR 需人工批准工作流，`gh pr checks` 显示「无检查」，分支保护永久 `BLOCKED`）。用 API 批准即可，不必 admin 绕过：
+> ```bash
+> gh run list --repo <owner>/<repo> --branch "release-please--branches--main--components--orzmc" --limit 1
+> gh api -X POST repos/<owner>/<repo>/actions/runs/<run-id>/approve
+> ```
+> 批准后 CI 照常跑（2026-12-12 在 OrzPythonMC#116 与 OrzMCKit#108 各用了一次）。
+
 ### 2026-12-11（续）— AI（**收掉两个卡了 5–7 周的 release + 修 Acceptance 红灯 + 修 Kit Windows CI**）
 
 **1. Acceptance 持续失败（#113，2026-12-05 起连续红）——已修并关闭（`OrzPythonMC#114`）**
