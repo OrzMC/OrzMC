@@ -3,6 +3,40 @@
 > 父仓库是产品组合的锚点：本文件记录 `main` 上一次基准组合的各子模块**记录指针**（gitlink）。
 > 更新：`python3 scripts/release/composition.py` 生成表格后粘贴至此；校验：`python3 scripts/verify/check.py`。
 
+## 基准组合（2026-12-12）—— **python v2.19.0 + OrzMCKit 0.22.0 已发布（B12 客户端直连）**
+
+> 本轮产品级变更：`orzmc client -s/--server`（规范 B12）——Python v2.19.0（PyPI + 6 平台资产）与
+> OrzMCKit 0.22.0（pre-release，7 资产）同步落地；app 只跟随锁文件。
+> 相比 2026-11-04：`backup` 已合入世界优化单仓改造（`spec/` + `java/` + `rust/`，取代旧的
+> `tools/OrzMCBackup` / `tools/rust-thanos` / `tools/thanos` 三条）、新增 `.agents/skills/orzmc`，
+> `plugin` / `deploy` / `site` / `webmc` / `tools/RealTime` / `tools/EzShops` 等均前移（详见各自 CHANGELOG）。
+
+| 子模块 | 仓库 | 分支 | 记录指针 |
+|---|---|---|---|
+| `.agents/skills/orzmc` | OrzMC/OrzMCAdmin | `main` | `2cd26b108c11` |
+| `backup` | OrzMC/OrzMCBackup | `main` | `fa399ead316d` |
+| `deploy` | OrzMC/OrzMCDeploy | `main` | `bbe3407cff59` |
+| `plugin` | OrzMC/OrzMCPlugin | `main` | `c839a782c149` |
+| `profile` | OrzMC/.github | `main` | `7eeeddd0d8e9` |
+| `proxy` | OrzMC/OrzMCProxy | `main` | `087bb52129a1` |
+| `python` | OrzMC/OrzPythonMC | `main` | `68af82d687d1` |
+| `site` | OrzMC/OrzMCSite | `main` | `19945376c00c` |
+| `swift/app` | OrzMC/OrzMCApp | `main` | `ce67b447ef48` |
+| `swift/lib/ExarotonAPI` | OrzMC/ExarotonAPI | `main` | `bd965265ed43` |
+| `swift/lib/MCSManagerAPI` | OrzMC/MCSManagerAPI | `main` | `061866fd4ccd` |
+| `swift/lib/MojangAPI` | OrzMC/MojangAPI | `main` | `c5a0eadb4e83` |
+| `swift/lib/OrzAppUpdater` | OrzGeeker/OrzAppUpdater | `main` | `b23e0c414d78` |
+| `swift/lib/OrzMCKit` | OrzMC/OrzMCKit | `main` | `5935087468e9` |
+| `swift/lib/OrzSwiftKit` | OrzGeeker/OrzSwiftKit | `main` | `71193475ef2f` |
+| `swift/lib/PaperMC` | OrzMC/PaperMC | `main` | `14df3289ed74` |
+| `tools/DeathChest` | OrzMC/death-chest | `main` | `71d257127c7e` |
+| `tools/EzShops` | OrzMC/EzShops | `main` | `fff7f8aa3a8f` |
+| `tools/GetMeHome` | OrzMC/GetMeHome | `main` | `fdbe86df0ab0` |
+| `tools/LoginSecurity` | OrzMC/LoginSecurity | `main` | `d45fbcf377eb` |
+| `tools/PluginTemplate` | OrzMC/PluginTemplate | `main` | `4d5da6d0e3cd` |
+| `tools/RealTime` | OrzMC/RealTime | `main` | `10aa3c88addd` |
+| `webmc` | OrzMC/OrzWebMC | `main` | `a6bbf15c3f63` |
+
 ## 基准组合（2026-11-04）—— **plugin 1.0.30 正式版已发布**（Hangar/Modrinth release + GitHub Release）
 
 | 子模块 | 仓库 | 分支 | 记录指针 |
