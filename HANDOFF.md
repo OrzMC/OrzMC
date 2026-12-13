@@ -119,7 +119,7 @@ python3 scripts/verify/check.py        # 父仓库组合校验（登记表一致
 | 2 | **GSC sitemap 重新提交** | 站点 `sitemap.xml` 实测 200 / 3727 B，GSC 显示「无法读取」是 12-01 旧状态 | 维护者操作（必做项） |
 | 3 | **`OrzMCLive` 定位** | 该仓**未**登记为父仓库子模块，但有 2 个草稿 PR（camera validation / recovery adapter） | 维护者拍板 |
 | 4 | 其余 dependabot（6 个）/ PluginTemplate 视频 issue（2 个） | 按维护者明确要求**本轮不处理** | — |
-| 5 | ~~**`orzmclobby` 独立成库 + 删 hub 面板实例**~~ **✅ 2026-12-13 完成** | 仓库 `OrzMC/OrzMCLobby`（v1.0.0 已发布）+ 子模块 `tools/OrzMCLobby`；hub 实例已从面板删除；交接验收 1–4 **全部通过**（1–3 由 AI 实测：Done→交接差 2 秒；4 由维护者在浏览器复测）；死代码已清（`63f7ba3`）。**待维护者一键开启** `OrzMC/OrzMCLobby` 的 Dependency graph（Settings → Code security；不开则 `Dependency Submission` job 永久红，原因在日志里写得很清楚）。详见 [`docs/orzmclobby-handover.md`](docs/orzmclobby-handover.md) §5 | — |
+| 5 | ~~**`orzmclobby` 独立成库 + 删 hub 面板实例**~~ **✅ 2026-12-13 完成** | 仓库 `OrzMC/OrzMCLobby`（v1.0.0 已发布）+ 子模块 `tools/OrzMCLobby`；hub 实例已从面板删除；交接验收 1–4 **全部通过**（1–3 由 AI 实测：Done→交接差 2 秒；4 由维护者在浏览器复测）；死代码已清（`63f7ba3`）；`OrzMC/OrzMCLobby` 的 **Dependency graph 已由维护者开启并验证转绿**（`Dependency Submission` 在 `63f7ba3` 上 success，重跑历史红 run 也一并转绿）。详见 [`docs/orzmclobby-handover.md`](docs/orzmclobby-handover.md) §5 | — |
 
 **刚发布、无需再动的东西**（避免重复劳动）：
 
@@ -649,9 +649,10 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
 旧 javadoc 也删了（保留下方讲 status ping 的那段）。另外把 `Config.fallbackServer` 的默认值从已下线的 `"hub"` 改成 `""`
 （删掉 config.json 时不再对着不存在的服空转）。
 
-**待维护者一键开启**：`OrzMC/OrzMCLobby` 的 **Dependency graph**（Settings → Code security）。现在
-`Dependency Submission` job 每次 push 都红，日志写的是 "The Dependency graph is disabled for this repository"
-—— 与 PluginTemplate 当初同一项设置；开启后该 job 自动转绿，无需改代码。
+**Dependency graph 已开启并验证**：`OrzMC/OrzMCLobby` 的 `Dependency Submission` 起初每次 push 都红
+（"The Dependency graph is disabled for this repository"，与 PluginTemplate 当初同一项设置），
+维护者 2026-12-13 在 Settings → Code security 打开后，`workflow_dispatch` 跑一次即 success，
+历史那条红 run 用 `gh run rerun` 重跑也转绿 → `63f7ba3` 现在四项检查全绿（build / Analyze Java / submit-dependency-graph ×2）。
 
 **未推送状态（维护者要求"先不推送，在本地开发"）**：父仓库仍在分支 `docs/orzmclobby-handover`（含今天的文档/子模块提交，
 未 push）；`python` 的两个修复在 `fix/asset-dedupe-and-markup`（未 push）。
