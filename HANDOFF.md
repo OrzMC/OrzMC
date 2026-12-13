@@ -708,6 +708,13 @@ actionbar「即将进入 paper…」+ 播放 `handoverSound`（默认 `minecraft
 并保留 `fillSkyLight/fillBlockLight(15)` 灌满 + 逐 section 刷新 `lastUpdate`（自检 `touched 648 / 18-18 / max 15`）。
 教训：`WaitingRoom.build()` 抛异常 = 等待屋整体关闭（只留一条 warn），**新增光照/几何代码必须逐处容错**。
 
+**结论（2026-12-13 终局）**：1.1.7（所有 section 灌满 15 + 逐段刷新 lastUpdate，自检 touched 648 / 18-18 / max 15）
+部署后维护者实测**仍是黑的**；加上之前 1.20.4 也黑 → **我们这边已经把所有能控制的都做对了，
+客户端就是不消费 LimboAPI 1.2.0 发的 chunk light**。按维护者决定**收口（方案 A）**：不再改光照代码
+（数据本身正确，上游修好后会自动变亮），也不做夜视。
+上游 issue 草稿已写进 `tools/OrzMCLobby/docs/upstream-limboapi-light.md`（含环境、我们调用的代码、
+快照自检证据、已试过的 5 种方案、3 个向上游提的问题）——**待维护者确认后再提交到 Elytrium/LimboAPI**（外部仓库，不擅自发）。
+
 **决定（2026-12-13，维护者拍板）：不实现（方案 A）。** 理由：收益是观感、风险是掉线/错效果，
 而我们的光照数据本身已经正确 —— **LimboAPI 修好后会自动变亮，代码不用再改**。
 想临时缓解的服主把客户端「亮度」拉到最亮即可。
