@@ -751,6 +751,17 @@ actionbar「即将进入 paper…」+ 播放 `handoverSound`（默认 `minecraft
    与写死值当前一致；`transport: nethernet` 是**有意选择**（deploy architecture §8 不做 RakNet 回退），
    所以 UDP ping 无回应是设计如此、不是故障；信令 TCP 19132 返回 404 说明服务活着。
 
+**基岩仍不通 → 定位到端口（2026-12-13 决定性证据）**：用 check-host.net 从三个外部节点测 TCP：
+- `114.240.149.150:25565`（Java）→ **3/3 可达**（0.16 / 0.23 / 0.37s）
+- `114.240.149.150:19132`（NetherNet 信令）→ **3/3 全部 timeout**
+→ **路由器没有把 TCP 19132 转发进来**（或规则指向了旧的局域网 IP）。`transport: nethernet` + `signaling.mode: builtin`
+下信令就走 TCP 19132，客户端连信令都到不了 → 服务端零日志，与现象完全一致（不是 Geyser 版本问题，升级仍值得已做）。
+Windows 防火墙侧没问题（规则已放行 TCP 25565,19132 与 UDP 19132,24454）。
+2026-11-15 的「手机流量进服成功」说明当时 TCP 19132 是通的 → 期间规则丢了/指错了（建议核对是否指向 192.168.0.33）。
+**待维护者在路由器上补：TCP 19132（信令）+ UDP 19132（NetherNet 媒体，webrtc-port=0 复用）+ UDP 24454（语音）→ 192.168.0.33**。
+自检办法：手机浏览器打开 `http://114.240.149.150:19132/` —— 有响应（404 也算）= TCP 通了；转圈超时 = 没转发。
+若不想动路由器，备选是把 `transport` 切 `raknet`（只需 UDP 19132，经典基岩客户端直连），但需先确认 UDP 也是通的。
+
 **未推送状态（维护者要求"先不推送，在本地开发"）**：父仓库仍在分支 `docs/orzmclobby-handover`（含今天的文档/子模块提交，
 未 push）；`python` 的两个修复在 `fix/asset-dedupe-and-markup`（未 push）。
 
