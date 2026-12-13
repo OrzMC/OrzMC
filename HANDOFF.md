@@ -602,6 +602,35 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
 
 ## 5. 会话日志（Session Log，只追加，最新在最上）
 
+### 2026-12-13（续 2）— AI（**基岩排查收口 + LimboAPI 光照根因自修并发 PR + 三仓同步收尾**）
+
+**基岩版连不上 → 结论**：不是我们插件，是网络/端口。
+- Geyser 升级 `2.12.1-b1318 → 2.12.2-b1333`（Modrinth，sha512 校验，留 `.bak-…`），update 提示与 ERROR 清零。
+- `transport` 只有 `nethernet` / `both` 两个合法值（**没有 `raknet`**，写错会静默回落 nethernet）。
+  试过 `both`（RakNet UDP 19132 + 信令 TCP 19132 + NetherNet 媒体 UDP 19134），最终按维护者要求恢复 `nethernet` + `webrtc-port: 0`。
+- **A/B 实测（维护者，Wi-Fi 直连 `192.168.0.33:19132`，插件 enabled）：paper 在线直进、paper 离线进等待屋再正常交接 —— 都通**
+  → OrzMCLobby 无罪；交接单里「基岩端从等待屋交接未实测」这条缺口关闭。
+- 外网仍不通，但定位到**路由器个别规则不生效**（check-host 外部探针，同一台 .33）：
+  `2234→22 ✅ / 18443→443 ✅ / 25565 ✅`，而 `443 ❌ / 19132 ❌`（TCP+UDP 都 ❌）。路由器重启后 WAN IP 变更
+  `114.240.149.150 → 114.240.149.61`（DDNS 已跟上），规则仍未生效 → 待维护者后续处理（拆规则/换外部端口 19133 判别）。
+- **坑**：本机到 `192.168.0.33` 的自测全被 Clash TUN 污染（连 25565 都测出 False），判断只能看外部探针；
+  `advertise-addresses` 也**不能写域名**（Clash fake-ip 解析成 198.18.1.35 → "special purpose" 拒绝）。
+
+**LimboAPI 光照 —— 不等上游，本地定位并自修 ✅**（详见 `tools/OrzMCLobby/docs/upstream-limboapi-light.md`）
+- 根因：`ChunkDataPacket` 把 **0-based 区块掩码** 复用成 **1-based 光照掩码**（光照 index 0 = 世界下方那一段），
+  所有光照数组整体下移一段 → 玩家所在段没有光照数据 → 客户端整片黑。掩码位数与数组数量也不匹配。
+- 顺带：`46ab1a3 (MC 26.4)` 把 `SimpleItemComponentManager` 的 `LinkedTreeMap` 改成 `LinkedHashMap` →
+  Gson raw Map 嵌套值 CCE → **master/dev-build 根本起不来**（这才是 dev-build 崩溃真因）。
+- PR：<https://github.com/Elytrium/LimboAPI/pull/286>、<https://github.com/Elytrium/LimboAPI/pull/287>；issue #285 已回帖。
+- 验证：Velocity 4.3.1-45 / Java 25，1.20.4 与 26.3 客户端 —— 修前全黑、修后全亮（维护者目视）。
+- 生产临时跑 `plugins/limboapi-1.2.0-lightfix.jar`（官方 1.2.0 + 只重编译 `ChunkDataPacket.class`），
+  原版留底 `.off` / `.bak-*`；上游发版后换官方 jar 即可，我们插件零改动。
+
+**三仓同步收尾 ✅**
+- `plugin`：切回 `main` 拉 `9ccb28f`（1.0.33）→ 父仓 bump，随后**按维护者要求切回 `develop`**（489e10a）。
+- `python`：`fix/asset-dedupe-and-markup` → PR #117（CI 9 项全绿）→ squash 合并 → release-please #118 → **v2.19.1 已发**。
+- 父仓本分支 25 个提交（交接文档 + OrzMCLobby 建库 + 两个 bump + HANDOFF）。
+
 ### 2026-12-13（续）— AI（**OrzMCLobby 独立成库 + 删 hub 实例 + 1.19.x legacy 冒烟（顺带修两个 Windows 缺陷）**）
 
 **任务 A：删 hub 面板实例 ✅** —— 这版 MCSM 的删除路径是 `DELETE /api/instance?daemonId=…` + body
