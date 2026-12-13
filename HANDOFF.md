@@ -119,7 +119,7 @@ python3 scripts/verify/check.py        # 父仓库组合校验（登记表一致
 | 2 | **GSC sitemap 重新提交** | 站点 `sitemap.xml` 实测 200 / 3727 B，GSC 显示「无法读取」是 12-01 旧状态 | 维护者操作（必做项） |
 | 3 | **`OrzMCLive` 定位** | 该仓**未**登记为父仓库子模块，但有 2 个草稿 PR（camera validation / recovery adapter） | 维护者拍板 |
 | 4 | 其余 dependabot（6 个）/ PluginTemplate 视频 issue（2 个） | 按维护者明确要求**本轮不处理** | — |
-| 5 | ~~**`orzmclobby` 独立成库 + 删 hub 面板实例**~~ **✅ 2026-12-13 完成** | 仓库 `OrzMC/OrzMCLobby`（v1.0.0 已发布）+ 子模块 `tools/OrzMCLobby`；hub 实例已从面板删除；交接验收 1–4 **全部通过**（1–3 由 AI 实测：Done→交接差 2 秒；4 由维护者在浏览器复测）；死代码已清（`63f7ba3`）；`OrzMC/OrzMCLobby` 的 **Dependency graph 已由维护者开启并验证转绿**（`Dependency Submission` 在 `63f7ba3` 上 success，重跑历史红 run 也一并转绿）。详见 [`docs/orzmclobby-handover.md`](docs/orzmclobby-handover.md) §5 | — |
+| 5 | ~~**`orzmclobby` 独立成库 + 删 hub 面板实例**~~ **✅ 2026-12-13 完成** | 仓库 `OrzMC/OrzMCLobby`（v1.0.0 已发布）+ 子模块 `tools/OrzMCLobby`；hub 实例已从面板删除；交接验收 1–4 **全部通过**（1–3 由 AI 实测：Done→交接差 2 秒；4 由维护者在浏览器复测）；死代码已清（`63f7ba3`），等待屋**改成 33×33 大厅**并发 **v1.0.1**（`07cd31a`），随后修掉「进等待屋后无法移动」并发 **v1.0.2**（`WaitingSession` 的 `disableFalling()` → `enableFalling()`，前者把 abilities 的 flySpeed/walkSpeed 都发成 0）；测试服已部署；随后按需求加**交接前提醒**发 **v1.1.0**（`WaitingSession.announceHandover`：提示音 + title + 绿色 bossbar，等 `handoverNoticeMs`(默认 1500ms) 再送进目标服；自动回送也放同一提示音），当前线上 v1.1.0，`Waiting hall built: 35x35x9`；`OrzMC/OrzMCLobby` 的 **Dependency graph 已由维护者开启并验证转绿**（`Dependency Submission` 在 `63f7ba3` 上 success，重跑历史红 run 也一并转绿）。详见 [`docs/orzmclobby-handover.md`](docs/orzmclobby-handover.md) §5 | — |
 
 **刚发布、无需再动的东西**（避免重复劳动）：
 
@@ -653,6 +653,24 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
 （"The Dependency graph is disabled for this repository"，与 PluginTemplate 当初同一项设置），
 维护者 2026-12-13 在 Settings → Code security 打开后，`workflow_dispatch` 跑一次即 success，
 历史那条红 run 用 `gh run rerun` 重跑也转绿 → `63f7ba3` 现在四项检查全绿（build / Analyze Java / submit-dependency-graph ×2）。
+
+**等待屋 → 大厅（`OrzMCLobby v1.0.1`，`07cd31a`）**：17×17×4 的小房间在人多时显拥挤 → 33×33×7（外形 35×35×9，
+面积≈4×）。墙面改成「底部 2 格实心 + 4 行整条玻璃带 + 压顶 + 每 6 格壁柱」，去掉中央 5×5 台子（中央完全空旷），
+加 4 根立柱与天花板 7×7 天窗，灯格 4→6。行为零变化。布局用一次性桩化 dump 工具（不入库）打成 ASCII 核对：
+走人那层只有 4 根柱身、玻璃带整圈、出生点在中央空地。**升级须知**：老服的 `config.json` 优先于默认值，
+要把 `roomRadius` 改 16、`roomWallHeight` 改 7 才会变大（测试服已改，改前备份 `config.json.bak-20261213-1356`）。
+
+**「进等待屋后无法移动」根因（v1.0.2 修掉）**：反编译 LimboAPI 1.2.0 的 `LimboPlayerImpl` —— `disableFalling()` 发的是
+`PlayerAbilitiesPacket(getAbilities() | 2 | 4, flySpeed=0.0f, walkSpeed=0.0f)`，两个速度全 0 = 客户端移动速度 0
+（走不动也飞不动）；`enableFalling()` 才是「清 flying 位 + 恢复 0.05/0.1」。`getAbilities()` 对 ADVENTURE 返回 0
+（只有 CREATIVE=13 / SPECTATOR=7 带 flying 位），所以修完是纯走路状态。教训：LimboAPI 的 `disableFalling`
+名字像"防掉落"，实际是"冻结"——要防掉落应该靠地面方块/传送，不能靠它。
+
+**交接前提醒（v1.1.0）**：`pollTask` 检测到就绪不再直接 `disconnect`，改成 `announceHandover()` ——
+actionbar「即将进入 paper…」+ 播放 `handoverSound`（默认 `minecraft:block.note_block.bell`）+ 中央 title/subtitle
++ bossbar 变绿，等 `handoverNoticeMs`（默认 1500ms）再交接；提醒期内 1 秒刷新的等待 bossbar 会被 `noticeGiven`
+挡住，不会覆盖绿色提示。配置 5 个新键（`handoverNoticeMs`/`handoverSound`/`Volume`/`Pitch`/`handoverTitle`），
+老配置不用改；音效键非法只 warn 不炸。自动回送路径也放同一声音。
 
 **未推送状态（维护者要求"先不推送，在本地开发"）**：父仓库仍在分支 `docs/orzmclobby-handover`（含今天的文档/子模块提交，
 未 push）；`python` 的两个修复在 `fix/asset-dedupe-and-markup`（未 push）。
