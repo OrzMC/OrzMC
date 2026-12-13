@@ -762,6 +762,25 @@ Windows 防火墙侧没问题（规则已放行 TCP 25565,19132 与 UDP 19132,24
 自检办法：手机浏览器打开 `http://114.240.149.150:19132/` —— 有响应（404 也算）= TCP 通了；转圈超时 = 没转发。
 若不想动路由器，备选是把 `transport` 切 `raknet`（只需 UDP 19132，经典基岩客户端直连），但需先确认 UDP 也是通的。
 
+**基岩排查第二轮（2026-12-13，端口已定案）**：路由器 `mc_bedrock`（19132→192.168.0.33，协议 ALL）配好后仍不通，
+用 `check-host.net` 从外部节点分别测：
+| 探测 | 结果 |
+|---|---|
+| TCP 25565 | 3/3 可达 |
+| TCP 19132 | 3/3 timeout |
+| UDP 19132（RakNet 已起） | 3/3 timeout |
+Windows 防火墙侧两条放行规则都在（`OrzMC-MC-Public-TCP` 25565+19132、`OrzMC-MC-Public-UDP` 19132+24454，Inbound/Allow/Any），
+**本机 RakNet ping 有应答**（返回我们的 MOTD / gamemode Survival / port 19132）→ 服务端已就绪，**卡在路由器那两个 19132 没真正放通**。
+另：本机所有「到 192.168.0.33 自测」的结果都不可信 —— Clash TUN 会劫持（连 25565 都会测出 False），只能看外部探针。
+
+**Geyser 配置现状**（我改的，与原 deploy 规范不同）：`transport: both`（RakNet UDP 19132 + NetherNet）、
+`webrtc-port: 19134`（NetherNet 媒体单独端口）、`signaling.mode: builtin`、`advertise-addresses: ["192.168.0.33", "114.240.149.150:19132"]`。
+注意：`transport` 只有 `nethernet`/`both` 两个合法值（**没有 `raknet`**，写错会静默回落 nethernet —— 我踩过）；
+`both` 让经典 RakNet 客户端也能连，代价是多一个 UDP 19134；若改回 `nethernet`+`webrtc-port: 0` 则只需 19132 一个端口，
+但**必须** TCP 19132 通。`up` 会按 `.env`（`EAGLER_GEYSER_TRANSPORT=nethernet`、`WEBRTC_PORT=0）重渲染配置，覆盖上面这些手改。
+**待维护者**：把路由器 `mc_bedrock` 拆成 **TCP 19132 + UDP 19132 两条**（或重启路由器让规则生效/查 UPnP 冲突），
+再用 4G 测；若 Wi-Fi 能连而 4G 不能 → 就是 NAT 转发/回环问题。
+
 **未推送状态（维护者要求"先不推送，在本地开发"）**：父仓库仍在分支 `docs/orzmclobby-handover`（含今天的文档/子模块提交，
 未 push）；`python` 的两个修复在 `fix/asset-dedupe-and-markup`（未 push）。
 
