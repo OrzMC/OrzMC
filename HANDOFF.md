@@ -733,6 +733,24 @@ actionbar「即将进入 paper…」+ 播放 `handoverSound`（默认 `minecraft
 是 1.2.0 之后唯一的新构建；若哪天 26.x 光照被修，最可能出现在那条线上（换 jar 前留 `.bak` 可回滚；
 交接单记过 dev-build 曾因字节码版本在本机初始化崩）。
 
+**基岩版连不上（2026-12-13 排查）**：两个原因，① 已修、② 发现原方案在本机不可行。
+1) **Geyser 太旧**：线上 `Geyser-Velocity 2.12.1-b1318`（12-07）的 Bedrock codec 最高 **v975**，
+   启动日志自己就打 `There's a new Geyser update available to support Bedrock version 26.70` ——
+   最新基岩客户端（26.70）在握手阶段被拒，**服务端一条连接记录都没有**。已升级到 **2.12.2-b1333**
+   （Modrinth，sha512 校验一致），升级后**提示消失**、`Built-in signaling started` 正常。
+2) **`signaling.advertise-addresses` 不能用域名**（原本想按 deploy 文档改成 `[LAN_IP, 域名]`）：
+   本机 Clash TUN 会把 `dev.jokerhub.cn` 解析成 **fake-ip `198.18.1.35`**，Geyser 直接拒绝启动：
+   `Advertised address 198.18.1.35 is special purpose, no player can reach it`（`AdvertisedAddresses.requireUsable`）
+   → **信令起不来 = 基岩全断**，已回滚成硬编码 `["192.168.0.33", "114.240.149.150:19132"]`。
+   这解释了当初为什么手改成 IP（在本机是**必要 workaround**）；也说明 deploy `docs/eaglercraft-deploy.md`
+   里「代理侧 advertise = `[LAN_IP, 域名]`」这条**在这台机器上不成立**，文档该改。
+   代价：家里公网 IP 一变（DDNS 会跟），写死的地址就失效 → 基岩断，而 Java 走域名不受影响。
+   **可选后续**：用 DoH（`dns.google/resolve`，绕过 Clash）定时取真实 A 记录，与配置比对，变了就改写配置 + 重启
+   Geyser 并告警 —— 这是彻底解法，尚未实现。
+   查证：真实解析链 `dev.jokerhub.cn → home.jokerhub.cn → wangzhizhou.kmdns.net → 114.240.149.150`，
+   与写死值当前一致；`transport: nethernet` 是**有意选择**（deploy architecture §8 不做 RakNet 回退），
+   所以 UDP ping 无回应是设计如此、不是故障；信令 TCP 19132 返回 404 说明服务活着。
+
 **未推送状态（维护者要求"先不推送，在本地开发"）**：父仓库仍在分支 `docs/orzmclobby-handover`（含今天的文档/子模块提交，
 未 push）；`python` 的两个修复在 `fix/asset-dedupe-and-markup`（未 push）。
 
