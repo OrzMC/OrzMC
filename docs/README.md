@@ -32,6 +32,7 @@
 | [cli-comparison.md](cli-comparison.md) | 生效中 | **两套 CLI 实测对比**：启动/CPU/内存、独立可运行性、依赖数、迭代效率、发布难易、结论与并行期分工；可复跑脚本 `scripts/bench/cli.py` | docs/ |
 | [platform-support.md](platform-support.md) | 现行 | **平台支持矩阵**：macOS 版本 × 芯片架构分层（Intel 已支持 / 逻辑层 CLI 钉 macOS 13 / GUI 要求 14）、证据与复跑命令、Intel 冒烟清单、「要不要把 GUI 降到 13」的代价清单 | docs/ |
 | [windows-port.md](windows-port.md) | 进行中 | **Windows 移植（Phase 6.5）**：8 轮探针的失败点与处理、冒烟结果、剩余 W1–W6、CI 前提（windows-2022 + Swift 6.2） | docs/ |
+| [orzmclobby-handover.md](orzmclobby-handover.md) | 交接（待执行） | **Velocity 落点插件 `orzmclobby` 交接**：后端就绪判定（status ping，实测依据）+ 删 hub 面板实例 + 用 `tools/PluginTemplate` 抽库为 `tools/orzmclobby` 的模板改造清单、发布与验收标准 | docs/ |
 | [github-iteration-workflow.md](github-iteration-workflow.md) | 现行（建议） | **GitHub 迭代流程**：短分支 + Draft PR + 子模块独立合并 + 父仓库显式锁定组合；合并前门禁、合并后清理分支与 bump 指针的规范动作 | 维护者 / AI |
 | [iteration-efficiency.md](iteration-efficiency.md) | 生效中 | **迭代效率**：跨平台推进的实测耗时、根因（反馈回路太长）、已落地措施（秒级可移植性检查 / CI 缓存 / 本地容器脚本 / 发布后自动验收）与建议 | docs/ |
 | [spec/README.md](spec/README.md) | 草案 | **语言无关规范**（`orzmc-spec` 雏形）：定位、原则、实现映射、已知差异 | docs/spec/ |
@@ -85,6 +86,7 @@
 | [`tools/DeathChest`](../tools/DeathChest) | 死亡掉落箱子（派生） | [目录](../tools/DeathChest) |
 | [`tools/RealTime`](../tools/RealTime) | 现实时间服务插件（Paper/Folia，自研） | [README](../tools/RealTime/README.md) · [AGENTS](../tools/RealTime/AGENTS.md) |
 | [`tools/PluginTemplate`](../tools/PluginTemplate) | 可复用 Paper 插件模板（Java 25 / Gradle，多模块） | [README](../tools/PluginTemplate/README.md) · [AGENTS](../tools/PluginTemplate/AGENTS.md) |
+| [`tools/OrzMCLobby`](../tools/OrzMCLobby) | **Velocity 落点插件**：虚拟等待屋（LimboAPI）+ 目标服就绪自动送入/回送 | [README](../tools/OrzMCLobby/README.md) · [AGENTS](../tools/OrzMCLobby/AGENTS.md) · [交接](orzmclobby-handover.md) |
 
 ### 站点与组织
 | 子模块 | 一句话职责 | 文档入口 |
