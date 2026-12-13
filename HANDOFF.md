@@ -119,7 +119,7 @@ python3 scripts/verify/check.py        # 父仓库组合校验（登记表一致
 | 2 | **GSC sitemap 重新提交** | 站点 `sitemap.xml` 实测 200 / 3727 B，GSC 显示「无法读取」是 12-01 旧状态 | 维护者操作（必做项） |
 | 3 | **`OrzMCLive` 定位** | 该仓**未**登记为父仓库子模块，但有 2 个草稿 PR（camera validation / recovery adapter） | 维护者拍板 |
 | 4 | 其余 dependabot（6 个）/ PluginTemplate 视频 issue（2 个） | 按维护者明确要求**本轮不处理** | — |
-| 5 | ~~**`orzmclobby` 独立成库 + 删 hub 面板实例**~~ **✅ 2026-12-13 完成** | 仓库 `OrzMC/OrzMCLobby`（v1.0.0 已发布）+ 子模块 `tools/OrzMCLobby`；hub 实例已从面板删除；交接验收 1–4 **全部通过**（1–3 由 AI 实测：Done→交接差 2 秒；4 由维护者在浏览器复测）；死代码已清（`63f7ba3`），等待屋**改成 33×33 大厅**并发 **v1.0.1**（`07cd31a`），随后修掉「进等待屋后无法移动」并发 **v1.0.2**（`WaitingSession` 的 `disableFalling()` → `enableFalling()`，前者把 abilities 的 flySpeed/walkSpeed 都发成 0）；测试服已部署；随后按需求加**交接前提醒**发 **v1.1.0**（`WaitingSession.announceHandover`：提示音 + title + 绿色 bossbar，等 `handoverNoticeMs`(默认 1500ms) 再送进目标服；自动回送也放同一提示音），当前线上 v1.1.0，`Waiting hall built: 35x35x9`；`OrzMC/OrzMCLobby` 的 **Dependency graph 已由维护者开启并验证转绿**（`Dependency Submission` 在 `63f7ba3` 上 success，重跑历史红 run 也一并转绿）。详见 [`docs/orzmclobby-handover.md`](docs/orzmclobby-handover.md) §5 | — |
+| 5 | ~~**`orzmclobby` 独立成库 + 删 hub 面板实例**~~ **✅ 2026-12-13 完成** | 仓库 `OrzMC/OrzMCLobby`（v1.0.0 已发布）+ 子模块 `tools/OrzMCLobby`；hub 实例已从面板删除；交接验收 1–4 **全部通过**（1–3 由 AI 实测：Done→交接差 2 秒；4 由维护者在浏览器复测）；死代码已清（`63f7ba3`），等待屋**改成 33×33 大厅**并发 **v1.0.1**（`07cd31a`），随后修掉「进等待屋后无法移动」并发 **v1.0.2**（`WaitingSession` 的 `disableFalling()` → `enableFalling()`，前者把 abilities 的 flySpeed/walkSpeed 都发成 0）；测试服已部署；随后按需求加**交接前提醒**发 **v1.1.0**（`WaitingSession.announceHandover`：提示音 + title + 绿色 bossbar，等 `handoverNoticeMs`(默认 1500ms) 再送进目标服；自动回送也放同一提示音），当前线上 **v1.1.3**：1.1.0 交接提醒 / 1.1.1 光照进快照 / 1.1.2 自检坐标 / **1.1.3 固定白天 + 方块光 15**（Java 端仍有暗区，待维护者肉眼确认）；自检 `light sections 18/18, sky@(0,66,0)=15 block@(0,66,0)=15`；`OrzMC/OrzMCLobby` 的 **Dependency graph 已由维护者开启并验证转绿**（`Dependency Submission` 在 `63f7ba3` 上 success，重跑历史红 run 也一并转绿）。详见 [`docs/orzmclobby-handover.md`](docs/orzmclobby-handover.md) §5 | — |
 
 **刚发布、无需再动的东西**（避免重复劳动）：
 
@@ -671,6 +671,46 @@ actionbar「即将进入 paper…」+ 播放 `handoverSound`（默认 `minecraft
 + bossbar 变绿，等 `handoverNoticeMs`（默认 1500ms）再交接；提醒期内 1 秒刷新的等待 bossbar 会被 `noticeGiven`
 挡住，不会覆盖绿色提示。配置 5 个新键（`handoverNoticeMs`/`handoverSound`/`Volume`/`Pitch`/`handoverTitle`），
 老配置不用改；音效键非法只 warn 不炸。自动回送路径也放同一声音。
+
+**Java 端大厅整片黑（v1.1.1 修）**：`waitingRoom` 原来用 `world.fillSkyLight/fillBlockLight` 铺光 —— 反编译确认
+`fill*` 直接改 `LightSection` 的 `NibbleArray3D`、**不更新 `LightSection#lastUpdate`**，而
+`SimpleChunk.createSnapshot(full, lastUpdate)` 只把 `lightSection.getLastUpdate() > lastUpdate` 的 light section
+塞进客户端 chunk 包 → Java 端收到「无光照」区块（Eaglercraft 不消费光照数据，所以那边正常）。
+改成逐点 `VirtualChunk#setSkyLight/setBlockLight` 后，启动自检可见 `center chunk light sections 18/18, sky@(0,66,0)=15`。
+**教训**：LimboAPI 里凡是 `fill*` 系的批量写入，都要确认它有没有刷新快照用的 `lastUpdate`。
+
+**大厅亮度（Java 端）进展**：1.1.1 修掉「`fill*Light` 不更新 `lastUpdate` → light section 被快照裁掉」
+（自检从 0/18 变 18/18）；实测仍有暗区 → 1.1.3 再补两条：`Limbo#setWorldTime(1000)` 固定白天
+（未设时间时客户端可能按夜间算日照系数，天空光 15 被乘成 0）+ **方块光一律 15**（不受日照系数 /
+`has_skylight` 影响）。最终是否够亮待维护者确认；若仍暗，判别法是**换 1.20.4 客户端进同一个等待屋**：
+1.20.4 亮、26.3 黑 → LimboAPI 对新协议的光照编码问题（上游）。
+（另：v1.1.3 的 Release 首跑因 Maven Central 429 失败，`gh run rerun` 后成功 —— 见 §5）
+
+**大厅光照：结论（2026-12-13 收口）** —— 服务端侧已经证明是对的，问题在客户端/协议侧：
+- 1.1.1：`fill*Light` 不更新 `LightSection#lastUpdate` → light section 被快照裁掉（自检 0/18 → 18/18）；
+- 1.1.3：固定白天 `Limbo#setWorldTime(1000)` + 方块光一律 15；
+- 1.1.5：自检改成扫全部 section 取最大值（`light[]` 索引带世界最小 Y 偏移，前面按 `y>>4` 读成 4 是假象）——
+  实测 `center chunk snapshot light: 18/18 sections, max sky=15, max block=15`，即**光照已经在发给客户端的快照里**，
+  但 26.3 客户端仍渲染成大片黑暗。
+- 反编译补充事实：LimboAPI 的 JoinGame 用 **固定 `entityId = 1`**；维度信息走
+  `DimensionInfo(key, key, false, false, protocol)` —— 两个 boolean 都 false（`hasSkylight=false` 一类的语义），
+  所以**天空光本来就不该生效**，只有方块光有意义，而方块光也确实在快照里。
+
+→ 结论：**LimboAPI 1.2.0 对 26.x 的 chunk/light 编码客户端不认**，我们这边再怎么调都不行。
+若维护者仍要「Java 端也不看光照」（对齐 Eaglercraft 的观感），唯一服务端手段是**给玩家上夜视**
+（客户端 fullbright）：LimboAPI 没有该包，需要自己 `Limbo#registerPacket` 一个 `Update Mob Effect`
+（26.3 的 clientbound id = 124，从 26.3 jar 的 GameProtocols 顺序数出来），entityId 直接用常量 1，
+但 **effect registry id（night_vision）在 26.x 是动态注册表**，要试；错了可能给错效果甚至串包。
+**决定（2026-12-13，维护者拍板）：不实现（方案 A）。** 理由：收益是观感、风险是掉线/错效果，
+而我们的光照数据本身已经正确 —— **LimboAPI 修好后会自动变亮，代码不用再改**。
+想临时缓解的服主把客户端「亮度」拉到最亮即可。
+
+**LimboAPI 版本状态（查证）**：插件 `1.2.0` 是**正式 release**（GitHub Release，`prerelease=false`，
+2026-11-01，"bump FastPrepareAPI and fix some concurrency stuff"）；但 **maven 没有 1.2.0 的 `api` 构件**
+（`net.elytrium.limboapi:api` 只有 …`1.1.27` 与 `2.0.0-SNAPSHOT`）→ 只能拿插件 jar 做 `compileOnly`，
+与交接单 3.4 一致。另有滚动 `dev-build` pre-release（2026-12-10，"Add missing fallback blockstate mappings"），
+是 1.2.0 之后唯一的新构建；若哪天 26.x 光照被修，最可能出现在那条线上（换 jar 前留 `.bak` 可回滚；
+交接单记过 dev-build 曾因字节码版本在本机初始化崩）。
 
 **未推送状态（维护者要求"先不推送，在本地开发"）**：父仓库仍在分支 `docs/orzmclobby-handover`（含今天的文档/子模块提交，
 未 push）；`python` 的两个修复在 `fix/asset-dedupe-and-markup`（未 push）。
