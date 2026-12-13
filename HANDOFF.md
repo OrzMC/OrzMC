@@ -626,6 +626,13 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
 - 生产临时跑 `plugins/limboapi-1.2.0-lightfix.jar`（官方 1.2.0 + 只重编译 `ChunkDataPacket.class`），
   原版留底 `.off` / `.bak-*`；上游发版后换官方 jar 即可，我们插件零改动。
 
+**`orzmc` 启动耗时分析（`time orzmc` 8.1s 的由来）✅**
+- 8.1s 是**冷启动**（新写出的二进制首次运行，Defender 扫描 + 冷缓存）；稳态 onefile 约 1.3s，实测新二进制首跑 4.4s、onedir 首跑 10.8s。
+- 拆解：解释器 40–60ms + typer/click 95ms + rich 43ms + 本包 ~80ms + **requests/urllib3 140ms** + **PyInstaller onefile 每次解包 16MB ~850ms**。
+- **已做（v2.19.2）**：`infra/http.py` 惰性导入 requests/urllib3（`_ensure_requests()`，注解走 `TYPE_CHECKING` 保类型精确）→ import 374→242ms、`orzmc` 0.66→0.50s、`version` 0.57→0.42s。
+- **未做（维护者决定先不做）**：onefile → onedir 实测稳态 0.40–0.49s（省 ~0.85s，总量 1/3），但要同步改 install / `update` / `uninstall` / CI 产物形态 → 另起一条线。
+- 排除项：`upx=True` 在本机/CI 上空操作（没装 UPX），不是因素。
+
 **三仓同步收尾 ✅**
 - `plugin`：切回 `main` 拉 `9ccb28f`（1.0.33）→ 父仓 bump，随后**按维护者要求切回 `develop`**（489e10a）。
 - `python`：`fix/asset-dedupe-and-markup` → PR #117（CI 9 项全绿）→ squash 合并 → release-please #118 → **v2.19.1 已发**。
