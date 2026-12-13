@@ -794,6 +794,22 @@ Geyser 对 LimboAPI 的等待屋是能接的（交接单里原「未实测」的
 → 转发本身没问题（2234/18443 通），是个别规则没生效：建议**删掉重建这两条 + 重启路由器**；
 443 那条大概率被**路由器自身的 HTTPS 管理页**占用。可先用「外部 19133 → 内部 19132」做判别实验。
 
+**LimboAPI 光照 bug —— 已定位并提交上游 PR（2026-12-13）**：不等上游了，本地 clone `E:/dev/LimboAPI` 直接修。
+真正的根因（不是世界数据）：`ChunkDataPacket` 复用了 **0-based 的区块掩码** 去当 sky/block **光照掩码**，
+而光照段是 **1-based**（index 0 = 世界下方那一段，这正是 `getLight()` 有 18 项而 sections 只有 16 项的原因）
+→ 每个光照数组整体下移一段，玩家脚下的那段没有光照数据 → 客户端整片黑，只有发光方块可见。
+顺带：原来无论掩码几位都写 18 个数组，数组与置位也对不上。修复 = 掩码按实际存在的光照段构造 + 每个置位只写一个数组（升序）。
+第二个 bug：`46ab1a3 (Initial Minecraft 26.4 support)` 把 `SimpleItemComponentManager` 的 `LinkedTreeMap` 改成 `LinkedHashMap`，
+Gson 对 raw Map 的嵌套值只会给 `LinkedTreeMap` → 静态初始化 CCE，**master/dev-build 根本起不来**（这才是 dev-build 崩溃的真因，与 JDK25/ASM 无关）。
+
+PR：<https://github.com/Elytrium/LimboAPI/pull/286>（光照）、<https://github.com/Elytrium/LimboAPI/pull/287>（Gson 崩溃）；
+issue #285 已回帖说明根因与修法。验证：Velocity 4.3.1-45 / Java 25，1.20.4 与 26.3 客户端，修前全黑、修后全亮（维护者目视确认）。
+
+**当前生产跑的是临时验证 jar**：`plugins/limboapi-1.2.0-lightfix.jar`
+（= 官方 1.2.0 + 只用 javac 重编译的 `ChunkDataPacket.class`；原版留底 `limboapi-1.2.0.jar.off` 与 `limboapi-1.2.0.jar.bak-*`）。
+上游发版后应换成官方 jar 并删掉 lightfix。本地 `E:/dev/LimboAPI` 分支：`fix/chunk-light-mask-index`、`fix/gson-linkedtreemap`。
+注：上游 gradle 构建会先跑 MC 全版本数据生成（1.7.2→26.4，30 分钟才到 1.18），本地完整构建没跑完；PR 由上游 CI 构建。
+
 **未推送状态（维护者要求"先不推送，在本地开发"）**：父仓库仍在分支 `docs/orzmclobby-handover`（含今天的文档/子模块提交，
 未 push）；`python` 的两个修复在 `fix/asset-dedupe-and-markup`（未 push）。
 
