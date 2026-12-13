@@ -625,6 +625,11 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
 - paper 空载 2 分钟 → `空载 2 分钟，进入休眠：rcon … command=stop` → 面板 `status` 3→0。
 - 把 folia 临时设为登录默认，同样跑通「唤醒 → 就绪 → 交接（2 人）→ RCON 休眠」。
 - 现网配置已恢复 `paper` 在前、`emptyMinutes=5 / minUptimeMinutes=10`；paper/folia 现在都处于**休眠**态。
+- **生命周期已统一走面板 API**（维护者口径：启动用了 apikey，停止也用同一套，更一致、不易出错）：
+  `wake = http POST /protected_instance/open`、`sleep = http POST /protected_instance/stop`。
+  实测：open 200 → status 0→3；stop 200 → 面板把 `stopCommand`(`stop`) 送进控制台 → status 3→1→0。
+  加速配置（`emptyMinutes=1, minUptimeMinutes=0`）跑通「唤醒→就绪→交接→空载休眠」后已恢复生产参数。
+  配置里不再需要 RCON 密码；`command` / `rcon` 保留为无面板环境的替代方案（README 写明取舍）。
 
 **开发中踩到并修掉的两个真问题**
 1. `drainHandovers` 缺 `isOnlineCached()` 守卫 → 目标还没起来就把等待屋的人"送过去"（探针实测触发）。
