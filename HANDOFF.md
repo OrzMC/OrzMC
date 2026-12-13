@@ -708,6 +708,13 @@ actionbar「即将进入 paper…」+ 播放 `handoverSound`（默认 `minecraft
 并保留 `fillSkyLight/fillBlockLight(15)` 灌满 + 逐 section 刷新 `lastUpdate`（自检 `touched 648 / 18-18 / max 15`）。
 教训：`WaitingRoom.build()` 抛异常 = 等待屋整体关闭（只留一条 warn），**新增光照/几何代码必须逐处容错**。
 
+**dev-build 试过（2026-12-13）**：`Dev-build 81c1d04`（2026-12-10，Java 25 字节码）在 Velocity 4.3.1-45 / Java 25 上
+**加载即崩**：`SimpleItemComponentManager.<clinit>` 里 `LinkedTreeMap cannot be cast to LinkedHashMap`；
+连错误报告都被 Velocity 自带 ASM 拦下（`Unsupported class file major version 69`）。
+→ 与交接单记录一致，dev-build 在本栈**不可用**；已回滚官方 1.2.0（SHA `25582ebf…`），复核
+`Loaded plugin limboapi 1.2.0` / `Waiting hall built` / `waitingRoom=true`，Paper 与探针路由均正常。
+**至此「升级 LimboAPI」两条路都试完：正式版已是最新、dev-build 不可用 → 只能等上游**。
+
 **结论（2026-12-13 终局）**：1.1.7（所有 section 灌满 15 + 逐段刷新 lastUpdate，自检 touched 648 / 18-18 / max 15）
 部署后维护者实测**仍是黑的**；加上之前 1.20.4 也黑 → **我们这边已经把所有能控制的都做对了，
 客户端就是不消费 LimboAPI 1.2.0 发的 chunk light**。按维护者决定**收口（方案 A）**：不再改光照代码
