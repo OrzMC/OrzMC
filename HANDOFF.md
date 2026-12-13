@@ -630,6 +630,12 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
   实测：open 200 → status 0→3；stop 200 → 面板把 `stopCommand`(`stop`) 送进控制台 → status 3→1→0。
   加速配置（`emptyMinutes=1, minUptimeMinutes=0`）跑通「唤醒→就绪→交接→空载休眠」后已恢复生产参数。
   配置里不再需要 RCON 密码；`command` / `rcon` 保留为无面板环境的替代方案（README 写明取舍）。
+- **凭据不再落配置文件**（v1.2.1）：新增 `${file:PATH}` 占位，apikey 放在实例目录的
+  `plugins/orzmclobby/panel.key`（`${file:panel.key}`），`config.json` 里已无明文；
+  该文件随实例目录迁移、不进 git，也不会出现在 `docker inspect`（所以比 `docker.env` 干净）。
+  实测：真客户端 `test` 登录 → 唤醒 → 交接 → 后端 `test joined the game`；空载 → `http POST …/stop` → 面板 3→1→0；
+  启动日志 0 条占位告警。顺带把 wake 的 HTTP 超时 5s→20s（MCSM `open` 阻塞到容器创建完成，5s 会稳定超时）。
+  注：面板 API key **没有** `PUT /api/instance` 权限（403），故没有走 `docker.env` 注入这条路。
 
 **开发中踩到并修掉的两个真问题**
 1. `drainHandovers` 缺 `isOnlineCached()` 守卫 → 目标还没起来就把等待屋的人"送过去"（探针实测触发）。
