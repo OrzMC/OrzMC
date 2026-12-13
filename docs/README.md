@@ -86,7 +86,7 @@
 | [`tools/DeathChest`](../tools/DeathChest) | 死亡掉落箱子（派生） | [目录](../tools/DeathChest) |
 | [`tools/RealTime`](../tools/RealTime) | 现实时间服务插件（Paper/Folia，自研） | [README](../tools/RealTime/README.md) · [AGENTS](../tools/RealTime/AGENTS.md) |
 | [`tools/PluginTemplate`](../tools/PluginTemplate) | 可复用 Paper 插件模板（Java 25 / Gradle，多模块） | [README](../tools/PluginTemplate/README.md) · [AGENTS](../tools/PluginTemplate/AGENTS.md) |
-| [`tools/orzmclobby`](../tools/orzmclobby) | 待建：Velocity 等待屋落点插件（交接见 [handover](orzmclobby-handover.md)） | — |
+| [`tools/OrzMCLobby`](../tools/OrzMCLobby) | **Velocity 落点插件**：虚拟等待屋（LimboAPI）+ 目标服就绪自动送入/回送 | [README](../tools/OrzMCLobby/README.md) · [AGENTS](../tools/OrzMCLobby/AGENTS.md) · [交接](orzmclobby-handover.md) |
 
 ### 站点与组织
 | 子模块 | 一句话职责 | 文档入口 |

@@ -1,7 +1,8 @@
 # OrzMC Lobby（Velocity 落点插件）交接单
 
-> **状态**：草案（交接，待接手方执行）　**最后更新**：2026-12-13
-> **交接对象**：维护者 / 本地 pi agent
+> **状态**：**任务 A / B 已完成**（2026-12-13，本地 pi agent 执行；余 1 项可选复测，见文末）
+> **最后更新**：2026-12-13（执行完成）
+> **仓库**：`OrzMC/OrzMCLobby` → 子模块 `tools/OrzMCLobby`（原计划名 `orzmclobby`，维护者拍板用 OrzMCLobby）
 > **前置阅读**：`AGENTS.md`（三条铁律）→ `HANDOFF.md` §1、§5 → 本文件
 > **来源工程**：`E:\dev\orzmclobby`（尚未纳入本仓库，是本次任务 B 的**输入**）
 
@@ -64,13 +65,13 @@
 
 ---
 
-## 3. 任务 B：把 `orzmclobby` 做成独立仓库（维护 + 迭代 + 发布）
+## 3. 任务 B：把 `orzmclobby` 做成独立仓库（维护 + 迭代 + 发布）—— ✅ 已完成
 
 ### 3.1 为什么要做 / 目标形态
 
 现在插件散落在 `E:\dev\orzmclobby`：无 git、无版本策略、无 CI，`build.sh` / `tools/deploy.sh` 里硬编码了 WSL 路径、面板地址、实例 UUID 与密钥文件位置。
 
-目标：**组织自有仓库 `OrzMC/orzmclobby` + 作为父仓库子模块 `tools/orzmclobby`**，与 `tools/RealTime` 同级同形态：
+目标：**组织自有仓库 `OrzMC/OrzMCLobby` + 作为父仓库子模块 `tools/OrzMCLobby`**，与 `tools/RealTime` 同级同形态：
 - 代码与发布走自己的仓库（tag → Release jar）；
 - 父仓库只 bump 指针（铁律 1、3），一次提交只 bump 这一个子模块；
 - 部署仍用工程内脚本，**不引入额外部署抽象层**（维护者明确反感多余间接层）。
@@ -87,7 +88,7 @@
 
 ```bash
 python3 tools/PluginTemplate/scripts/init_project.py \
-  --output ../orzmclobby-new \
+  --output ../OrzMCLobby \
   --project-name "OrzMC Lobby" \
   --plugin-name OrzMCLobby \
   --package-name cn.jokerhub.orzmclobby \
@@ -138,9 +139,9 @@ tools/run_limbo_test.sh  → 评估后决定（一次性实验脚本，倾向丢
 
 ### 3.6 建仓与登记（父仓库动作）
 
-1. 新建组织仓库 `OrzMC/orzmclobby`（main），推入生成 + 改造后的工程；
+1. 新建组织仓库 `OrzMC/OrzMCLobby`（main），推入生成 + 改造后的工程；
 2. `git submodule add https://github.com/OrzMC/orzmclobby.git tools/orzmclobby`；
-3. 更新 `AGENTS.md` §4 子模块登记表（路径 `tools/orzmclobby` / 仓库 / `main` / 自研 / 一句话职责 / 子模块 AGENTS ✅）与 `docs/README.md` 的「游戏内插件（工具集）」表；
+3. 更新 `AGENTS.md` §4 子模块登记表（路径 `tools/OrzMCLobby` / 仓库 / `main` / 自研 / 一句话职责 / 子模块 AGENTS ✅）与 `docs/README.md` 的「游戏内插件（工具集）」表；
 4. 子模块提交一个只含指针的 PR（**禁用 `git add -A`**，一次提交只 bump 一个子模块）；
 5. 仓库内 `AGENTS.md` 按 `tools/RealTime` 的写法给新子模块写一份（构建/验收/发布命令）。
 
@@ -215,3 +216,41 @@ tools/run_limbo_test.sh  → 评估后决定（一次性实验脚本，倾向丢
 - MCSM 数据根 `E:\orzmc\mcsmanager\daemon\data\InstanceData\`；程序 `E:\deploy\orzmc`；备份 `E:\orzmc-backups`。
 - `InstanceData\…` 下的文件用 Hermes 的 `write_file` 会被拦，需用脚本/Python 直接写（pi agent 若同样被拦，照此办理）。
 - 相关长期技能（父仓库 `.agents/skills/orzmc` 与本地 Hermes 技能）：`velocity-plugin-dev`（插件开发/部署/排障全部实测教训）、`mcsm-instance-ops`（面板实例操作）、`orzmc`（整栈运维）。
+
+---
+
+## 5. 执行结果（2026-12-13，本地 pi agent）
+
+### 任务 A：hub 实例已删除 ✅
+
+- 面板 API 调用（这版 MCSM 的路径是 `DELETE /api/instance?daemonId=…`，body `{"uuids":[…],"deleteFile":true}`；
+  `/api/instance/delete` 是 404）→ 返回 `{"instanceUuids":["39f8c190…"]}`；
+- 复核：`GET /api/instance?uuid=39f8c190…` → “does not exist”；`InstanceData/39f8c190…` 目录已随实例删除；
+  `wsl docker ps -a` 无 hub 容器；Velocity(`orzmc-velocity`) 与 Paper(`MCSM-716c2f`) 全程未受影响；
+- 残留引用复核：探针进服（`probe.py HubDelChk 127.0.0.1 25565 12`）→ 正常路由到 `paper`，
+  被纸服白名单挡在 configuration 阶段（**没有任何「找不到服务器」类错误**），符合预期。
+
+### 任务 B：独立仓库 + 子模块 ✅（v1.0.0 已发布）
+
+| 项 | 结果 |
+|---|---|
+| 仓库 | `OrzMC/OrzMCLobby`（public，main） |
+| 生成方式 | `tools/PluginTemplate/scripts/init_project.py --apply`（provenance 记录模板 `4d5da6d` + project UUID） |
+| 平台层替换 | 单模块 + `velocity-api:4.3.1`（compileOnly+annotationProcessor）+ gson + `libs/limboapi-1.2.0.jar`；`@Plugin` 生成 `velocity-plugin.json`；删掉 `plugin-paper`/`plugin-core`/MockBukkit 测试/Folia·Paper 夜间冒烟/marketplace 发布 |
+| 门禁 | `scripts/inspect-jar.sh` 改查 `velocity-plugin.json` + `@Plugin` 版本 == tag/`mod_version` + 禁止打包 velocity/limboapi/gson/adventure |
+| CI | ci（版本一致性 + build + JAR 门禁 + CHANGELOG 小节校验）、CodeQL、dependency-submission、release 全绿 |
+| 发布 | tag `v1.0.0` → Release 资产 `OrzMCLobby-1.0.0.jar` + `.sha256` |
+| 部署 | `tools/deploy.sh` 参数化后部署测试服成功：`Loaded plugin orzmclobby 1.0.0`、`Waiting room built (19x19 interior)`、`target=paper, fallback=none, autoReturn=false, waitingRoom=true` |
+| 子模块 | `git submodule add … tools/OrzMCLobby`（当前指针 `4998c4b`，含部署脚本两条修复）；AGENTS §4 登记表 + `docs/README.md` 插件表已登记 |
+| 交接验收 1–3 | **全部实测通过**：纸服停 → `WeTestBot tried to join while paper is offline, holding in the waiting room`；面板启纸服 → `Done (87.077s)` @12:55:25 → `is being moved from the waiting room to paper` @12:55:27（**差 2 秒**，证明就绪判定走的是 status ping 而不是 TCP）；后端 `WeTestBot joined the game` @12:55:30，客户端同一秒 `joined the game` |
+| 交接验收 4 | Java 客户端 ✅；**Eaglercraft 浏览器复测未做**（需人工开浏览器，留作可选：代码与线上旧版完全一致，代理侧无改动） |
+| 交接验收 5 | 仓库无密钥、无 `build/`、无 `*.bak`（`.gitignore` 已覆盖）；父仓库只多一个指针 + 两处文档登记 |
+
+### 顺带发现并修复的两个真机缺陷（Python 侧，见 `OrzPythonMC` 本地分支 `fix/asset-dedupe-and-markup`）
+
+1. **资源对象重复写同一 dest** → Windows `[WinError 32] 另一个程序正在使用此文件`，1.19.4 客户端装到
+   3561/3637 个资源时中断（内容寻址：一个 hash 被多个逻辑名引用，16 worker 并发写同一 `.tmp`）。
+2. **外部文本被当 rich markup** → 服务端输出 `guest [/127.0.0.1:61253] logged in …` 里的 `[/…]`
+   让 `MarkupError` 直接把 `orzmc server` 崩掉，`_fail` 再崩一次，用户只看到 traceback。
+
+两处均已修 + 补回归用例（535 tests 全绿）。

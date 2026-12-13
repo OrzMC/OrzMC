@@ -43,7 +43,7 @@
 
 **聚合型 monorepo / 产品伞**，本身几乎不含业务代码：
 
-- 通过 **Git 子模块（submodule）** 汇集 20 个独立仓库（插件 / CLI / Swift（`swift/app` + `swift/lib/*`）/ 部署 / 中转 / 官网 / 工具集 / 组织主页）。
+- 通过 **Git 子模块（submodule）** 汇集 24 个独立仓库（插件 / CLI / Swift（`swift/app` + `swift/lib/*`）/ 部署 / 中转 / 官网 / 工具集 / 组织主页）。
 - 父仓库的职责只有三件事：
   1. **锁定版本**：记录各子模块的 commit 指针，对同一套产品定义一个可复现的组合。
   2. **承载伞级内容**：`README.md`、`docs/`、`scripts/`、`images/`、`skins/`、`LICENSE`。
@@ -159,6 +159,7 @@ git commit -m "docs: ..."
 | `tools/LoginSecurity` | `OrzMC/LoginSecurity` | `master` | 派生 | 登录认证插件（上游 lenis0012） | — |
 | `tools/RealTime` | `OrzMC/RealTime` | `main` | 自研 | 现实时间服务插件（Paper/Folia，独立构建与发布） | ✅ |
 | `tools/PluginTemplate` | `OrzMC/PluginTemplate` | `main` | 自研 | 可复用的 Paper 插件模板（Java 25 / Gradle，多模块与 Agent 友好生命周期骨架） | ✅ |
+| `tools/OrzMCLobby` | `OrzMC/OrzMCLobby` | `main` | 自研 | **Velocity 落点插件**（目标服离线时用 LimboAPI 虚拟等待屋兜住玩家，就绪后自动送入；就绪判定走协议层 status ping） | ✅ |
 | `.agents/skills/orzmc` | `OrzMC/OrzMCAdmin` | `main` | 自研 | OrzMC 服务器运维统一技能（AI 过程文档：三端运维/插件构建/性能诊断/权限/测试/基岩）；独立 tag 迭代，可单独 clone | — |
 
 **完整 URL / 分支以 `.gitmodules` 为准**；本表漂移时以 `.gitmodules` 为准并回来修正本表。
