@@ -1,6 +1,6 @@
 # OrzMC Lobby（Velocity 落点插件）交接单
 
-> **状态**：**任务 A / B 已完成**（2026-12-13，本地 pi agent 执行；余 1 项可选复测，见文末）
+> **状态**：**任务 A / B 已完成、交接验收 1–4 全部通过**（2026-12-13；1–3 由 pi agent 实测，4 由维护者在浏览器复测）
 > **最后更新**：2026-12-13（执行完成）
 > **仓库**：`OrzMC/OrzMCLobby` → 子模块 `tools/OrzMCLobby`（原计划名 `orzmclobby`，维护者拍板用 OrzMCLobby）
 > **前置阅读**：`AGENTS.md`（三条铁律）→ `HANDOFF.md` §1、§5 → 本文件
@@ -243,7 +243,7 @@ tools/run_limbo_test.sh  → 评估后决定（一次性实验脚本，倾向丢
 | 部署 | `tools/deploy.sh` 参数化后部署测试服成功：`Loaded plugin orzmclobby 1.0.0`、`Waiting room built (19x19 interior)`、`target=paper, fallback=none, autoReturn=false, waitingRoom=true` |
 | 子模块 | `git submodule add … tools/OrzMCLobby`（当前指针 `4998c4b`，含部署脚本两条修复）；AGENTS §4 登记表 + `docs/README.md` 插件表已登记 |
 | 交接验收 1–3 | **全部实测通过**：纸服停 → `WeTestBot tried to join while paper is offline, holding in the waiting room`；面板启纸服 → `Done (87.077s)` @12:55:25 → `is being moved from the waiting room to paper` @12:55:27（**差 2 秒**，证明就绪判定走的是 status ping 而不是 TCP）；后端 `WeTestBot joined the game` @12:55:30，客户端同一秒 `joined the game` |
-| 交接验收 4 | Java 客户端 ✅；**Eaglercraft 浏览器复测未做**（需人工开浏览器，留作可选：代码与线上旧版完全一致，代理侧无改动） |
+| 交接验收 4 | Java 客户端 ✅；**Eaglercraft 浏览器端 ✅**（2026-12-13 维护者在浏览器复测通过 —— 等待屋与自动送入在网页客户端同样生效） |
 | 交接验收 5 | 仓库无密钥、无 `build/`、无 `*.bak`（`.gitignore` 已覆盖）；父仓库只多一个指针 + 两处文档登记 |
 
 ### 顺带发现并修复的两个真机缺陷（Python 侧，见 `OrzPythonMC` 本地分支 `fix/asset-dedupe-and-markup`）

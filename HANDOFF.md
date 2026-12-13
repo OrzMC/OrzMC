@@ -119,7 +119,7 @@ python3 scripts/verify/check.py        # 父仓库组合校验（登记表一致
 | 2 | **GSC sitemap 重新提交** | 站点 `sitemap.xml` 实测 200 / 3727 B，GSC 显示「无法读取」是 12-01 旧状态 | 维护者操作（必做项） |
 | 3 | **`OrzMCLive` 定位** | 该仓**未**登记为父仓库子模块，但有 2 个草稿 PR（camera validation / recovery adapter） | 维护者拍板 |
 | 4 | 其余 dependabot（6 个）/ PluginTemplate 视频 issue（2 个） | 按维护者明确要求**本轮不处理** | — |
-| 5 | ~~**`orzmclobby` 独立成库 + 删 hub 面板实例**~~ **✅ 2026-12-13 完成** | 仓库 `OrzMC/OrzMCLobby`（v1.0.0 已发布）+ 子模块 `tools/OrzMCLobby`；hub 实例已从面板删除；交接验收 1–3 实测通过（Done→交接差 2 秒）。余 1 项可选：Eaglercraft 浏览器复测。详见 [`docs/orzmclobby-handover.md`](docs/orzmclobby-handover.md) §5 | — |
+| 5 | ~~**`orzmclobby` 独立成库 + 删 hub 面板实例**~~ **✅ 2026-12-13 完成** | 仓库 `OrzMC/OrzMCLobby`（v1.0.0 已发布）+ 子模块 `tools/OrzMCLobby`；hub 实例已从面板删除；交接验收 1–4 **全部通过**（1–3 由 AI 实测：Done→交接差 2 秒；4 由维护者在浏览器复测）。详见 [`docs/orzmclobby-handover.md`](docs/orzmclobby-handover.md) §5 | — |
 
 **刚发布、无需再动的东西**（避免重复劳动）：
 
@@ -627,7 +627,7 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
 **交接验收 1–3 实测**（本机真实 26.3 客户端，用白名单里的 `WeTestBot`）：
 停纸服 → `WeTestBot tried to join while paper is offline, holding in the waiting room` →
 面板启纸服 → `Done (87.077s)` @12:55:25 → **`is being moved from the waiting room to paper` @12:55:27（差 2 秒）** →
-纸服 `WeTestBot joined the game` @12:55:30，客户端同步 `joined the game`。第 4 项的 Eaglercraft 浏览器复测**未做**（可选）。
+纸服 `WeTestBot joined the game` @12:55:30，客户端同步 `joined the game`。第 4 项的 Eaglercraft 浏览器复测由**维护者当日完成并通过**（等待屋与自动送入在网页客户端同样生效）→ 交接验收 1–4 全绿。
 
 **1.19.x legacy 族真机冒烟 ✅**（B12 的最后一个待验证分支）：
 本地起 vanilla **1.19.4** 服务端（`--server-args "--port 25577"`，离线模式）→ 客户端
