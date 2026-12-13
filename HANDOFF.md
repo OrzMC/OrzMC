@@ -701,6 +701,13 @@ actionbar「即将进入 paper…」+ 播放 `handoverSound`（默认 `minecraft
 （客户端 fullbright）：LimboAPI 没有该包，需要自己 `Limbo#registerPacket` 一个 `Update Mob Effect`
 （26.3 的 clientbound id = 124，从 26.3 jar 的 GameProtocols 顺序数出来），entityId 直接用常量 1，
 但 **effect registry id（night_vision）在 26.x 是动态注册表**，要试；错了可能给错效果甚至串包。
+**再补一轮（1.1.6 -> 1.1.7）**：维护者补测 **1.20.4 也黑** -> 排除「26.x 专属编码」；
+推断是「光被客户端映射到别的 section 层」（LimboAPI 的 `light[]` 是 **1 基**：`y<0 -> 0`、`y>=0 -> (y>>4)+1`，世界 18 段）。
+1.1.6 先用 `y=-128..512` 扫所有段 —— 结果 `y>271` 越界，
+`Failed to build the waiting room` -> `waitingRoom=false`（约 1 分钟窗口）；1.1.7 改成**每个 Y 单独 try/catch**，
+并保留 `fillSkyLight/fillBlockLight(15)` 灌满 + 逐 section 刷新 `lastUpdate`（自检 `touched 648 / 18-18 / max 15`）。
+教训：`WaitingRoom.build()` 抛异常 = 等待屋整体关闭（只留一条 warn），**新增光照/几何代码必须逐处容错**。
+
 **决定（2026-12-13，维护者拍板）：不实现（方案 A）。** 理由：收益是观感、风险是掉线/错效果，
 而我们的光照数据本身已经正确 —— **LimboAPI 修好后会自动变亮，代码不用再改**。
 想临时缓解的服主把客户端「亮度」拉到最亮即可。
