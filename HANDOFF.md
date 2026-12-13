@@ -119,7 +119,7 @@ python3 scripts/verify/check.py        # 父仓库组合校验（登记表一致
 | 2 | **GSC sitemap 重新提交** | 站点 `sitemap.xml` 实测 200 / 3727 B，GSC 显示「无法读取」是 12-01 旧状态 | 维护者操作（必做项） |
 | 3 | **`OrzMCLive` 定位** | 该仓**未**登记为父仓库子模块，但有 2 个草稿 PR（camera validation / recovery adapter） | 维护者拍板 |
 | 4 | 其余 dependabot（6 个）/ PluginTemplate 视频 issue（2 个） | 按维护者明确要求**本轮不处理** | — |
-| 5 | ~~**`orzmclobby` 独立成库 + 删 hub 面板实例**~~ **✅ 2026-12-13 完成** | 仓库 `OrzMC/OrzMCLobby`（v1.0.0 已发布）+ 子模块 `tools/OrzMCLobby`；hub 实例已从面板删除；交接验收 1–4 **全部通过**（1–3 由 AI 实测：Done→交接差 2 秒；4 由维护者在浏览器复测）。详见 [`docs/orzmclobby-handover.md`](docs/orzmclobby-handover.md) §5 | — |
+| 5 | ~~**`orzmclobby` 独立成库 + 删 hub 面板实例**~~ **✅ 2026-12-13 完成** | 仓库 `OrzMC/OrzMCLobby`（v1.0.0 已发布）+ 子模块 `tools/OrzMCLobby`；hub 实例已从面板删除；交接验收 1–4 **全部通过**（1–3 由 AI 实测：Done→交接差 2 秒；4 由维护者在浏览器复测）；死代码已清（`63f7ba3`）。**待维护者一键开启** `OrzMC/OrzMCLobby` 的 Dependency graph（Settings → Code security；不开则 `Dependency Submission` job 永久红，原因在日志里写得很清楚）。详见 [`docs/orzmclobby-handover.md`](docs/orzmclobby-handover.md) §5 | — |
 
 **刚发布、无需再动的东西**（避免重复劳动）：
 
@@ -642,6 +642,16 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
    玩家进服那行 `guest [/127.0.0.1:61290] logged in with entity id 42` 的 `[/…]` 是 closing tag → `MarkupError`；
    `_fail()` 又把同一段文本拼进 markup 二次崩，用户只看到 traceback。修：`RichReporter._print/plain` 与 `_fail`
    一律 `rich.markup.escape()`。**修复后在 1.19.4 冒烟里同一行日志被正常转发**（当场验证）。
+
+**收尾清理（`OrzMCLobby@63f7ba3`，行为零变化）**：删掉 TCP 时代与「Eagler 跳过等待屋」时代留下的死代码 ——
+`isFakeIp()`（Clash fake-ip 判断，无人调用）、`isEaglerClient()`（反射探测，无人调用）、只写不读的 `held` 集合与
+`recordHeld/forgetHeld`、只赋值不读的 `factory` 字段、随之无用的 3 个 import；`isServerOnline()` 上方那段讲 TCP 的
+旧 javadoc 也删了（保留下方讲 status ping 的那段）。另外把 `Config.fallbackServer` 的默认值从已下线的 `"hub"` 改成 `""`
+（删掉 config.json 时不再对着不存在的服空转）。
+
+**待维护者一键开启**：`OrzMC/OrzMCLobby` 的 **Dependency graph**（Settings → Code security）。现在
+`Dependency Submission` job 每次 push 都红，日志写的是 "The Dependency graph is disabled for this repository"
+—— 与 PluginTemplate 当初同一项设置；开启后该 job 自动转绿，无需改代码。
 
 **未推送状态（维护者要求"先不推送，在本地开发"）**：父仓库仍在分支 `docs/orzmclobby-handover`（含今天的文档/子模块提交，
 未 push）；`python` 的两个修复在 `fix/asset-dedupe-and-markup`（未 push）。
