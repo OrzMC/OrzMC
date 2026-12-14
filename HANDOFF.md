@@ -603,6 +603,32 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
 
 ## 5. 会话日志（Session Log，只追加，最新在最上）
 
+### 2026-12-14 — AI（**OrzMCLobby 1.3.0：凭据模型收敛 + http 通用化 + reload/status**）
+
+**动机**：维护者问「公开发布成通用插件时，凭据提供方式是否合理」。结论：方向对（不落配置文件、日志脱敏），
+但**三套并列写法**（明文 / `${env:}` / `${file:}`）和「缺 `headers`/`body`」是真缺口。
+
+**结论：只保留一套 —— `plugins/orzmclobby/secrets.json` + `${secret:名字}`**（1.3.0 破坏性变更，
+`${env:}` / `${file:}` 已删除，理由：一套写法用户不用猜；`${file:绝对路径}` 等于给配置一个任意本地文件读取原语）。
+
+- **fail-closed**：引用不存在的密钥 → 该方向禁用 + ERROR（不会带空串认证，否则表现为"面板 403"）。
+- **`http` 出口**支持 `headers`（值支持 `${secret:}`）与 `body`；凭据优先放头部 → URL 可安全贴出。
+- **`/orzmclobby status`**：`paper: SLEEPING players=0 waiting=0 pending=0 wake=http sleep=http`。
+- **`/orzmclobby reload`**：重读 config + secrets，**换密钥/改参数不重启**，等待中玩家迁移到新运行态。
+- 明文嗅探 WARN；`command` 出口日志脱敏；`secrets.json` POSIX 权限体检（chmod 600 后告警消失）。
+
+**测试服实测（全部走新路径；旧 `panel.key` 已删）**
+- `Loaded 1 secret(s) … panelKey`；`/orzmclobby status` 正常输出两台 SLEEPING；
+- 唤醒：probe 登录 → 单次 `POST /open` → 面板 `0→3`；休眠：空载 1 分钟 → `POST /stop` → `3→0`；
+- 故障演练：写入错误密钥名 → `reload` → `缺少密钥 panelKey…该方向已禁用`（status `wake=none`）→
+  恢复 secrets.json → `reload` → 重新启用（**全程未重启代理**）。
+
+**踩到**：CI 上 `slf4j-api:2.0.16` 撞 Maven Central **429**（仅为测试里的 Logger 桩）→ 改成
+`Secrets.load(Path)` 无日志重载，测试不再引入 slf4j。CHANGELOG 也曾因一次 `replace` 把
+`## [Unreleased]` 头吃掉导致 1.3.0 小节没写进去（CI 的 release-notes 校验抓到）→ 补回并加了断言。
+
+**状态**：tag `v1.3.0` 已发布，测试服跑的就是**发布产物**（`Loaded plugin orzmclobby 1.3.0`），父仓库指针 bumped。
+
 ### 2026-12-13（续 3）— AI（**OrzMCLobby 1.2.0：按需启停（睡/醒）+ 可插拔执行出口**）
 
 **目标**：测试服不常驻核心 —— 空载自动睡、有人进就醒（Exaroton 式），且**尽量不依赖面板**。
