@@ -603,6 +603,26 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
 
 ## 5. 会话日志（Session Log，只追加，最新在最上）
 
+### 2026-12-14（再再再续）— AI（**OrzMCLobby 1.4.2：掉线可重定向到常驻 lobby + deploy 窗口加宽**）
+
+**维护者复验（1.4.1）**：在 paper 里从面板停 paper → 提示语变成新文案
+（"paper 掉线了，正在自动重启。请重新连接：你会先进入等待厅…"）；**没人重连，paper 自己重启完成**
+→ 证明 1.4.1 的 crashWake 窗口生效（1.4.0 时不会自启）。等它起来后重进，直接进 paper。
+
+**1.4.2（补「不想被踢」这条路）**
+- `onKicked`：若 `fallbackServer` 指向**已注册**后端 → `RedirectPlayer`（不掉线，提示"先送你到 lobby，
+  起来后自动回去"）；没配就仍是 `DisconnectPlayer` + 提示。切服途中被踢仍 `Notify`（Velocity 保留连接）。
+- `pollAutoReturn`：目标服离线时，把 fallback 上等待的玩家交给 `TargetRuntime.requestSwitch()`
+  → 与登录/切服共用同一套唤醒（去重/退避/限速交接）。以前这个循环只 `isServerOnline`，
+  **目标服睡着时根本不会醒**。
+- `docs/examples.md` 新增第 7 节「零掉线」：NanoLimbo（~2 MB）+ `fallbackServer: lobby` +
+  `try = ["paper","lobby"]`，附链路表；README 中英的已知限制都指向它。
+- **未在本机端到端验证**：测试服没有常驻 lobby（会引入一个常驻进程，属产品决策，没擅自装）。
+  要验的话装 NanoLimbo 约 10 分钟。
+
+**顺带**：`tools/deploy.sh` 等 `Listening` 的窗口 90s → 240s —— 同一套配置实测出现过 14s 与 119s
+（Eaglercaster 启动拉证书/皮肤库），90s 会把正常部署误判失败（今天部署 1.4.2 就撞上）。
+
 ### 2026-12-14（再再续）— AI（**OrzMCLobby 1.4.1：修正掉线兜底 —— Velocity 的 Notify 在踢人时等于 disconnect**）
 
 **维护者真机验收结果（三条）**
