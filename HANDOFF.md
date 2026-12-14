@@ -603,6 +603,28 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
 
 ## 5. 会话日志（Session Log，只追加，最新在最上）
 
+### 2026-12-14（收工）— AI（**依赖升级落地 + 文档补齐 + 分支清理**）
+
+**Dependabot 4 个 PR 全部处理完**（都是 CI 全绿后 squash 合并）
+| PR | 内容 |
+|---|---|
+| `OrzMCLobby#16` | gradle-wrapper 9.9.2 → **9.9.4** |
+| `OrzMCLobby#1` | gson 2.11.0 → **2.15.0**（compileOnly + 测试依赖同步） |
+| `OrzMCLobby#15` | junit-jupiter 5.11.3 → **6.1.3**（跨大版本） |
+| `OrzPythonMC#112` | pytest **9.2.0** / ruff **0.17.7** / mypy **2.4.1** |
+
+**合并后没只看 CI**：在三个 PR 依次合并后的 main 上复跑 `./gradlew clean build test`（23 用例全绿）
++ `inspect-jar.sh`，并核实 `testRuntimeClasspath` 里 junit **6.1.3** 真实生效、wrapper 指向 9.9.4。
+这条经验写进了 `tools/OrzMCLobby/CONTRIBUTING.md`「依赖升级（Dependabot）」：
+单个 PR 绿 ≠ 组合绿；gson 是 compileOnly 要同步测试依赖；不用 `@dependabot merge` 自动合并。
+
+**分支清理**：父仓库 13 个、`tools/OrzMCLobby` 20 个、`python` 1 个，共 **34 个已合并本地分支**
+（全部 `upstream: gone`）已删除；保留 `plugin: develop`（本地开发线）、`site: gh-pages`（发布分支）、
+`/e/dev/LimboAPI` 的两个 fix 分支（上游 PR #286/#287 仍 OPEN）。
+远端现在只剩默认分支（dependabot 分支合并时已自动删除）。
+
+**最终指针**：`tools/OrzMCLobby` = `117a944`，`python` = `b7e1fb0`，父仓库 main 见下一条 PR。
+
 ### 2026-12-14（收尾）— AI（**OrzMCLobby 收尾：上游核查 → 对外发布推迟，保持现状**）
 
 **维护者决策**：等 LimboAPI 上游修好再考虑对外发布；在此之前保持现状、本轮做收尾。
