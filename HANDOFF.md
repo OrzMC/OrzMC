@@ -603,6 +603,33 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
 
 ## 5. 会话日志（Session Log，只追加，最新在最上）
 
+### 2026-12-14（续）— AI（**OrzMCLobby 1.4.0：配置改 YAML + 注释模板**）
+
+**动机**：维护者反馈「config.json 人类不友好」。JSON 的大括号/引号对服主不友好，YAML 还能写注释。
+
+**实现**
+- `config.yml` / `secrets.yml` 取代 JSON；**旧 json 首次启动自动迁移**（旧文件保留，日志提示可删）。
+- 首次运行写出 **jar 内带中文注释的完整模板**（每个键都有说明）；`secrets.yml` 同样带示例。
+- SnakeYAML **shade 进 jar**（Velocity 只自带 TOML，不提供 YAML）：jar 67 KB → ~400 KB；
+  JAR 门禁新增「必须含 snakeyaml」，防止漏 shade 导致插件起不来。
+- 安全：只用 `SafeConstructor`、重复键报错；**未知键 WARN**（拼错的键不再静默忽略）。
+- **模板漂移守卫**（单测）：打包模板必须与内置默认值逐字段一致。
+- 迁移时把 Gson 弱类型 Map 的 `Double` 还原成整数（否则 `autoReturnPollMs: 2000.0`）。
+
+**顺手踩到的两个坑（都已处理）**
+1. **MCSManager 不接受 `X-Api-Key` 请求头**（实测 403）→ 面板场景必须 `?apikey=` 查询串；
+   `headers` 是给自建 webhook / 云 API 的。已写进模板注释、README、CHANGELOG。
+2. **不要在核心启动过程中手动 stop**：面板会停在 `status=1` 而进程仍在跑（状态漂移）。
+   恢复用面板 `kill`（→0）再 `open`。注意：本插件自己不会踩这个坑 —— `SLEEP` 只在
+   「ping 成功且在线人数 0」时才下发，启动中永远不会触发休眠。
+
+**测试服实测（发布产物 1.4.0，YAML + `${secret:panelKey}` + 查询串认证）**
+- 迁移日志：`已把 config.json 迁移为 config.yml` / `secrets.json → secrets.yml`；
+- 重写成注释版 YAML 后 `reload` 正常（`targets=[paper, folia] secrets=1`，无未知键告警）；
+- 唤醒：probe 登录 → 单次 `POST /open` → 面板 `0→3`（Paper `Done (114.519s)`）；
+- 休眠：空载 5 分钟 → `POST /stop` → 面板 `3→0`；
+- 现网实例目录只剩 `config.yml`（2.9 KB 带注释）+ `secrets.yml`（600）+ 两个旧 `.bak`。
+
 ### 2026-12-14 — AI（**OrzMCLobby 1.3.0：凭据模型收敛 + http 通用化 + reload/status**）
 
 **动机**：维护者问「公开发布成通用插件时，凭据提供方式是否合理」。结论：方向对（不落配置文件、日志脱敏），
