@@ -625,6 +625,15 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
 
 **最终指针**：`tools/OrzMCLobby` = `117a944`，`python` = `b7e1fb0`，父仓库 main 见下一条 PR。
 
+**待决策（已评估、暂不处理）**：`OrzGeeker/OrzAppUpdater#1`
+（`feat/stateless-update-check`，2026-10-21 开，+237/−0，新增 Foundation-only 的 `OrzAppUpdaterCore`）
+- 评估结论：**没有消费者**（`swift/app` 只用 Sparkle 的 `OrzAppUpdaterController`）、仓库**无 CI**
+  （4 个测试从未在本仓跑过）、作者自述只在"另一个独立包 / macOS27 / Swift6"验证过，
+  而本仓库是 `swift-tools-version 5.10` + macOS 13。
+- **维护者决定：暂不处理** —— 等他在苹果设备上开发 `swift/app` 时再定（届时若要做，前置条件：
+  ① 有真实消费者；② 仓库先加 macOS CI（`swift build` + `swift test`）；③ rebase 到当时 main）。
+- 因此该远端分支**故意保留**，分支清理时不要删。
+
 ### 2026-12-14（收尾）— AI（**OrzMCLobby 收尾：上游核查 → 对外发布推迟，保持现状**）
 
 **维护者决策**：等 LimboAPI 上游修好再考虑对外发布；在此之前保持现状、本轮做收尾。
