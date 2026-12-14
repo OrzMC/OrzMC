@@ -603,6 +603,25 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
 
 ## 5. 会话日志（Session Log，只追加，最新在最上）
 
+### 2026-12-14（再续）— AI（**OrzMCLobby 公开发布收尾：中英 README + 示例 + 排障 + 已知问题**）
+
+目标：让陌生服主「照着抄就能装对」。**纯文档**（jar 未变，仍是 v1.4.0）。
+
+- `README.md` 从内部视角改写为用户视角：5 分钟快速开始、完整 MCSManager 双目标示例、
+  动作字段表、运行时行为表、**排障表**、**已知限制**；测试服细节（面板 UUID / `deploy.sh` / `wsl`）
+  挪到新的 `docs/deploy-internal.md`。
+- `README.en.md` 英文版；`docs/examples.md` 六份可抄配置（面板/systemd/docker/RCON/仅等待屋/灰度）
+  + 「后端启动耗时 → 超时怎么给」速查；`docs/limboapi.md` 讲清钉 1.2.0 的理由、
+  dev-build 的 `LinkedTreeMap` 崩溃（PR #287）、**等待屋偏暗的上游光照 bug**（PR #286）与三种 workaround；
+  `CONTRIBUTING.md` + Issue 模板（强制附 `orzmclobby status`，提醒别贴密钥）。
+- GitHub 仓库描述与 topics 已更新（velocity / limboapi / waiting-room / sleep-wake）。
+
+**诚实披露**：等待屋偏暗是 LimboAPI 1.2.0 的上游 bug；我们测试服跑的是本地打过 #286 的 1.2.0，
+出于许可证/溯源不分发二进制，公开文档给的是「等上游 / 换自发光方块 / 自己打补丁」三条路。
+
+**仍待真机验收**（探针做不了，见 README 排障）：`/server <其他目标>` 的在线切服拦截、
+「有玩家时后端掉线」的崩溃兜底。日志关键字：`想切到 <server>` / `掉线（崩溃或被外部停止）`。
+
 ### 2026-12-14（续）— AI（**OrzMCLobby 1.4.0：配置改 YAML + 注释模板**）
 
 **动机**：维护者反馈「config.json 人类不友好」。JSON 的大括号/引号对服主不友好，YAML 还能写注释。
