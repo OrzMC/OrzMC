@@ -603,6 +603,28 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
 
 ## 5. 会话日志（Session Log，只追加，最新在最上）
 
+### 2026-12-14（收尾）— AI（**OrzMCLobby 1.5.0：移除常驻大厅/自动回送，等待屋是唯一兜底**）
+
+**维护者决策**：本项目是「用最小资源实现等待屋」，不要为了"掉线不掉线"再让服主常驻一个大厅服。
+→ 把 1.4.2 刚加的 fallback 重定向连同**历史遗留的 `fallbackServer` / `autoReturn*` 全套**一起删除。
+
+**代码**
+- 删 `fallbackServer` / `autoReturnEnabled` / `autoReturnPollMs` / `autoReturnMaxAttempts`；
+  删 `startAutoReturn()` / `pollAutoReturn()`、`attempts` / `gaveUp` / `connectedTo` 三个映射、
+  `KickedFromServerEvent` 的 fallback 重定向分支（回到：切服途中 `Notify`、其余断开+提示）。
+- 老配置残留这些键**不报错**，只打「已移除」提示（`REMOVED_KEYS` 表），不再混进"未知键"。
+- 切服重试上限迁到 `concurrency.switchMaxAttempts`（默认 3）；
+  `ServerConnectedEvent` 改为 `TargetRuntime.completePending()` 清残留。
+- 模板 / README 中英 / examples（删「零掉线」配方）/ AGENTS 全部同步。
+
+**实测（测试服 1.5.0，发布产物）**
+- `Loaded plugin orzmclobby 1.5.0`，日志不再有 `fallback=` / `autoReturn=`；
+- 清掉现场 `config.yml` 的 4 个旧键后零告警；`status` 两台目标正常；
+- 回归：停 paper → 探针进等待屋 → **单次**唤醒 → 面板 `0→3`。
+
+**能力边界（已写进 README/已知限制）**：后端崩溃时玩家必然被断开（Velocity 语义），
+插件会立刻重启后端；等待屋（内存世界）是唯一的兜底，掉线只差一次"重新连接"。
+
 ### 2026-12-14（再再再续）— AI（**OrzMCLobby 1.4.2：掉线可重定向到常驻 lobby + deploy 窗口加宽**）
 
 **维护者复验（1.4.1）**：在 paper 里从面板停 paper → 提示语变成新文案
