@@ -603,6 +603,35 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
 
 ## 5. 会话日志（Session Log，只追加，最新在最上）
 
+### 2026-12-14（再再续）— AI（**OrzMCLobby 1.4.1：修正掉线兜底 —— Velocity 的 Notify 在踢人时等于 disconnect**）
+
+**维护者真机验收结果（三条）**
+1. `paper` 里执行 `/server folia` → **通过**（留在原服 + 后台唤醒 + 就绪自动送过去）。
+2. `paper` 里有玩家时从面板停 paper → 客户端显示 `Connection Lost` + 我们的提示语，
+   **没有**进等待屋；退出重连后 → 等待屋 → paper 自动启动 → 自动进入。**即兜底实现是错的。**
+3. 玩家离线一段时间后，paper 与 folia **都自动休眠** → 通过（`idle` 逻辑正常）。
+
+**根因（Velocity v4.3.1 源码 `ConnectedPlayer.handleKickEvent`）**
+```java
+case Notify res -> {
+  if (event.kickedDuringServerConnect() && previousConnection != null) sendMessage(...);
+  else disconnect(res.getMessageComponent());   // ← 被当前后端踢掉时
+}
+```
+`KickedFromServerEvent.Notify` 在「被当前后端踢掉」时**就是断开**；只有「切服途中的 kick」才保留连接。
+后端没了，代理只能断开或转到另一个**已注册**后端 —— 协议层无法把在线玩家挪进 limbo。
+→ 我此前"兜进等待屋"的承诺是错的，已在 1.4.1 改正并写进 README/已知限制。
+
+**1.4.1 改动**
+- 被当前后端踢掉 → 显式 `DisconnectPlayer` + 可照着做的提示（"正在自动重启，请重新连接…"）；
+- 切服途中被踢 → `Notify`（Velocity 会保留连接）+ "还在启动，正在重试"；
+- 两种情况都立刻唤醒；新增**崩溃唤醒窗口** `crashWakeUntil`（`crashWakeWindowSeconds`，
+  默认 300s，`crashWake: false` 可关）—— 以前 `noteCrash()` 只记崩溃、`demand` 仍为 0，
+  根本不会唤醒，得等玩家重连才启动。
+- README/README.en/examples 同步真实行为，并给替代方案（常驻 lobby 服 + `fallbackServer`）。
+
+**待复验**：在 paper 里、面板停 paper → 应看到新提示语，且**不用重连 paper 就已开始启动**（面板 0→3）。
+
 ### 2026-12-14（再续）— AI（**OrzMCLobby 公开发布收尾：中英 README + 示例 + 排障 + 已知问题**）
 
 目标：让陌生服主「照着抄就能装对」。**纯文档**（jar 未变，仍是 v1.4.0）。
