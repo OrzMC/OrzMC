@@ -603,6 +603,30 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
 
 ## 5. 会话日志（Session Log，只追加，最新在最上）
 
+### 2026-12-14（收尾）— AI（**OrzMCLobby 收尾：上游核查 → 对外发布推迟，保持现状**）
+
+**维护者决策**：等 LimboAPI 上游修好再考虑对外发布；在此之前保持现状、本轮做收尾。
+
+**上游核查（2026-12-14）**
+- PR [#286](https://github.com/Elytrium/LimboAPI/pull/286)（光照 mask）/ [#287](https://github.com/Elytrium/LimboAPI/pull/287)
+  （`LinkedTreeMap` 崩溃）都是 **OPEN**、0 review / 0 comment / 无 CI；issue #285 仍 OPEN。
+- 上游最后提交停在 **2026-12-10**；最新 Release 仍是 **1.2.0**（11-01）；dev-build `81c1d04`
+  不含这两个修复（且 master 因 #287 **启动即崩**）。
+- → 官方 1.2.0 + 本地打 #286 的补丁仍是**唯一可用组合**（测试服跑的就是它）。
+- 结论已写进 `tools/OrzMCLobby/docs/limboapi.md`「上游状态」小节。
+
+**本轮收尾内容**
+- 文档：`docs/limboapi.md` 加「上游状态（2026-12-14 核查）」+ 对外发布推迟的说明。
+- 现网：paper / folia 均 `status=0`（休眠中），Velocity 运行 1.5.0 发布产物。
+- 三个仓库状态：`OrzMCLobby` main = `076f823`；父仓库指针已 bump；`plugin` 本地仍在 `develop`（已知，不 bump）。
+
+**下次开工第一件事（对外发布前）**
+1. 重新核查上游：`gh pr view 286/287 -R Elytrium/LimboAPI --json state`、`gh release list -R Elytrium/LimboAPI`；
+   一旦合并并发版 → 换回官方 jar，删掉 `limboapi-1.2.0-lightfix.jar` 与 `.off/.bak-*`，把
+   `docs/limboapi.md` 的「已知问题」改成历史记录。
+2. 再按 `README.md` 的「已知限制」逐条复核（暗厅、掉线、90–120s 唤醒），确认对外发布口径。
+3. 可选：`docs/examples.md` 之外，再补一份英文 quickstart 的截图/动图（当前是纯文本）。
+
 ### 2026-12-14（收尾）— AI（**OrzMCLobby 1.5.0：移除常驻大厅/自动回送，等待屋是唯一兜底**）
 
 **维护者决策**：本项目是「用最小资源实现等待屋」，不要为了"掉线不掉线"再让服主常驻一个大厅服。
