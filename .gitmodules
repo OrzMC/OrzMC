@@ -33,10 +33,6 @@
 [submodule "tools/DeathChest"]
 	path = tools/DeathChest
 	url = https://github.com/OrzMC/death-chest
-[submodule "tools/EzShops"]
-	path = tools/EzShops
-	url = https://github.com/OrzMC/EzShops.git
-	branch = main
 [submodule "deploy"]
 	path = deploy
 	url = https://github.com/OrzMC/OrzMCDeploy.git
