@@ -154,7 +154,6 @@ git commit -m "docs: ..."
 | `profile` | `OrzMC/.github` | `main` | 自研 | GitHub 组织主页 profile | — |
 | `backup` | `OrzMC/OrzMCBackup` | `main` | 自研 | **世界优化与备份单仓**：`spec/`（语言无关规范+一致性向量）、`java/`（Kotlin CLI + Maven Central 库）、`rust/`（CLI + lib）、`upstream/thanos`（官方 PHP，嵌套只读子模块） | ✅ |
 | `tools/DeathChest` | `OrzMC/death-chest` | `main` | 派生 | 死亡掉落箱子插件 | — |
-| `tools/EzShops` | `OrzMC/EzShops` | `main` | 派生 | 商店插件（上游 ez-plugins） | ✅ |
 | `tools/GetMeHome` | `OrzMC/GetMeHome` | `main` | 派生 | 家的传送插件 | — |
 | `tools/LoginSecurity` | `OrzMC/LoginSecurity` | `master` | 派生 | 登录认证插件（上游 lenis0012） | — |
 | `tools/RealTime` | `OrzMC/RealTime` | `main` | 自研 | 现实时间服务插件（Paper/Folia，独立构建与发布） | ✅ |
