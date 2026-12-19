@@ -603,6 +603,19 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
 
 ## 5. 会话日志（Session Log，只追加，最新在最上）
 
+### 2026-12-19 — AI（**LimboAPI 上游复核（2026-12-19）：#287 上游已自修，#286 仍 OPEN，结论不变**）
+
+- 复核上游状态：
+  - **PR #287（启动崩溃 `LinkedTreeMap`）已 CLOSED（未合并）**：上游自己在 `de67779
+    Add support for legacy GSON versions`（2026-12-15）用等价写法修了（`LinkedHashMap` → `Map`），进了 master 与 dev-build。
+  - **PR #286（光照 mask）+ Issue #285 仍 OPEN**；master 的 `ChunkDataPacket.encode()` 仍是原写法（clone 确认）。
+  - 最新正式 Release 仍是 **1.2.0**（11-01）；最新 dev-build `de67779`（2026-12-19，含 Minecraft 26.4.1 support）
+    **能启动但不含光照修复**。
+- 结论不变：测试服继续跑 **官方 1.2.0 + 光照补丁**（`limboapi-1.2.0-lightfix.jar`），对外发布仍推迟，
+  判据：**#286 合并 + 上游发正式版**。
+- 落盘：OrzMCLobby PR #26（`docs/limboapi.md` 上游状态表 → 2026-12-19、`docs/upstream-limboapi-light.md` 复核注记、
+  CHANGELOG [Unreleased]）→ main = `e0941f1`；父仓库 #369 bump 指针 → `45e4161`。
+
 ### 2026-12-14（收工）— AI（**依赖升级落地 + 文档补齐 + 分支清理**）
 
 **Dependabot 4 个 PR 全部处理完**（都是 CI 全绿后 squash 合并）
