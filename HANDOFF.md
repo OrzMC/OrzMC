@@ -207,7 +207,7 @@ python3 scripts/verify/check.py        # 父仓库组合校验（登记表一致
 | **生产升级已完成（2026-12-09）** | `E:\orzmc` 已升：① `WEBMC_IMAGE` → `sha256:61ca18da…`（`.env` 与 `.env.wsl`，备份 `.env.bak-20261209-1914` / `.env.wsl.bak-20261209-1914`）；② 生产包 `install.sh -d /e/deploy/orzmc -v 0.8.0`（旧包备份 `E:/orzmc/backups/deploy-pkg-0.7.9-20261209-1916.tar.gz`）。`up` 只重建 `orzmc-webmc`；验证：容器 healthy、`logs: dir=/data/logs`、`$DATA_ROOT/webmc/logs/webmc.log` 已生成、docker 日志上限 `json-file 10m×3`、`https://webmc.jokerhub.cn/api/health` 200 / `/play?version=26.3` 200 / `/live/api/metrics` 404（**直播默认关闭**）。**启用直播**：在 `.env` 加 `WEBMC_STREAM_TOKEN=<自定>` → `up`（只重建 webmc）；入口仍只经反代。`up` 仍会重写 velocity 实例 `Geyser-Velocity/config.yml`（内容与现环境一致：19132 / webrtc 0 / nethernet / 离线），**无需**为它重启实例（重启会踢在线玩家）。 |
 | **下一步（下次从这里开始）** | ⓪ **已结案**：EasyBot 0.0.46「显式禁用适配器被自动拉起」→ 上游 v0.0.47 修复（#226，我们的报障）+ `deploy` v0.7.6（`31d301a`，tag + Release 已发，父仓库 #184 bump）；生产 easybot 已升 `1369a5f0`(0.0.47) 并实测「`enabled: false` → `explicitly disabled in config`、80s 零 Reconnecting」。0.7.5 的临时规避（删 `gateway.local.yaml`）已可在 0.0.47 上保留或恢复为显式 `enabled: false`（生产现为显式关闭）。① `site` 的 `web_client_fallback_url` 可选按服调整默认版本（webmc 侧已就绪）。② velocity 实例已于 2026-11-24 22:34 在面板重启（见 §5），`Geyser-Velocity/config.yml` 生效：Geyser 起在 `19132`（nethernet / webrtc-port 0），eagler 探针 `SERVER_VERSION` OK。③ 1.8.8/1.12.2 首次确认仍需真人点一次（内容警告/用户名）；要全自动再评估预置档案。④ 0.1.3 的 `loading` 仍只在 iframe load 时隐藏；要真实字节进度再评估 fetch/blob。⑤ 可选：`18092` 现在只绑 `127.0.0.1`，若还想留一条本机排障通道，注意 WSL mirrored 模式下宿主连 `127.0.0.1:<publish>` 本来就不通（对所有容器都如此），排障请用 `docker exec`。 |
 
-### 1.5 RealTime 独立现实时间插件（2026-11-25，更新 2026-12-28）——**PR1–PR27 全部完成；/rtime board 直驱七段点阵灯牌已合并并真机验收通过**
+### 1.5 RealTime 独立现实时间插件（2026-11-25，更新 2026-12-28）——**PR1–PR27 全部完成；v0.12.0 已发布，main 0.13.0-SNAPSHOT**
 
 | 项 | 内容 |
 |---|---|
@@ -249,9 +249,10 @@ python3 scripts/verify/check.py        # 父仓库组合校验（登记表一致
 | **当前设备运维命令** | `/rtime device create <名称> <minute\|second> <世界> <x> <y> <z> <轴> [间距] [bcd\|analog]`；`/rtime device set <uuid> <槽位> <x> <y> <z>`；`/rtime device list/info/status`；`/rtime device enable/disable <uuid>`；`/rtime device remove <uuid>`（admin，必须先 disable）；`/rtime device cleanup list`；`/rtime device cleanup retry <job-uuid>`（admin，仅重试 `NEEDS_ATTENTION`）。 |
 | **PR19–PR26（完成，0.10.0 命令面整备）** | 子仓库 #90–#96 七个 PR（squash）：提示/帮助语法单一来源（`command.syntax.*`）+ 缺参/拼错/保留名修正；Tab 补全推进 + 权限过滤；`remove`/`place` 自动关机；`~` 相对坐标；清理任务短 ID；**展示方块随手工摆位撤销**（不再 `on` 时原地重建、不再误报位置占用）；原点改为"准星方块外侧空中格/站着那格"；`/rtime help <动词>` + 按权限过滤的帮助页 + 可点击"下一步"（`suggest_command`）+ 钟名校验（≤24 字符、无 `& § { }`）；开发脚本跨平台（CRLF 门禁、去 jq、sha256/`sed -i` 回退）。**真机验收（2026-11-29，Paper `MCSM-716c2f` / Folia `MCSM-8A932D`，`RealTime-0.10.0-SNAPSHOT` sha256 `8a6e3aad…`）通过**。**下一步**：按 `docs/release/process.md` 先跑 release dry-run，再发 `0.10.0`（无破坏性变更，`modules/command.yml → enabled` 移除已写入升级须知）。 |
 | **PR27（完成，2026-12-28）** | RealTime [#106](https://github.com/OrzMC/RealTime/pull/106)（squash `e71fc20`）：新增 **`/rtime board` 直驱七段点阵灯牌**。默认 `second`（HH:MM:SS、27×7、126 点阵格+4 冒号=130 段），`minute` 可选（HH:MM、17×7、84+2=86 段）；名字/坐标/朝向全部可选（自动 `board-N`，默认按准星/朝向）。3×7 点阵字形（0 连续边框、1/4/7 右列通高、8 边框+中横，修复旧段条断开/显小）；冒号每 0.5s 闪烁；亮格/冒号=红石灯，暗格/冒号=黑色混凝土，`applyPhysics=false`；背面为同色黑色混凝土背板并在上下左右各外扩 1 格 padding 边框（旧像素板加载时 `inferBoard` 自动扩充）。生命周期复用 `off/on/remove/cleanup`（`place` 拒绝）；`data/devices.yml` schema v8（设备/清理任务 `kind`，灯牌 `pixels`/`colons`/`demo`，旧 `lamps:` 段条板仍可加载）；状态行 `灯牌：N 台 · 段位：K 个`。真机 Paper 26.3-277 / Folia 26.3-31 多轮验收（最终维护者手动验收通过）；本地 `verify.sh` 321 tests、PR CI 10/10 全绿。 |
+| **v0.12.0 发布（完成，2026-12-28）** | RealTime 发布准备 PR [#107](https://github.com/OrzMC/RealTime/pull/107)（`8338739`：闭合 `CHANGELOG` 0.12.0、合入 Folia 物理输出验收报告与 Folia 支持边界文档，关闭旧 docs PR #105）→ dry-run run `52212928899` 通过 → annotated tag `v0.12.0` push → Release run `52213102344`（维护者批准 release environment）全绿：**GitHub Release** `RealTime-0.12.0.jar` **2,445,928 B** sha256 `48a49e17…b94159e`（本地可复现构建逐字节一致）+ `.sha256`；**Hangar** `0.12.0`（version id 37491，频道 Release / PAPER 26.3 / sha256 一致，版本描述自动带入）并同步主页 4,555 字符；**Modrinth** 版本 `OZB24NFh`（listed，paper+folia/26.3）并同步项目简介/正文；发布后记录 PR [#108](https://github.com/OrzMC/RealTime/pull/108)（`96933d1`）推进版本到 0.13.0-SNAPSHOT 并补发布历史/platform-listings。维护者在 Paper/Folia 测试服手动验收通过。 |
 | **0.10.0 发布（完成，2026-11-29）** | tag `v0.10.0`（源 `e19f89f`）→ build ✓ → `release` environment 审批（维护者已批准）→ **GitHub Release** `RealTime-0.10.0.jar` **2,382,718 B** / sha256 `81f03b48…`；**Hangar** 自动发布 0.10.0（channel=Release、PAPER 26.3、sha256 与 GitHub 资产一致）并同步主页；**Modrinth** 自动发布并同步页面（项目仍在审核，`status=processing`）；`scripts/platform-audit.sh` → `platform audit passed`。main 推进到 `0.11.0-SNAPSHOT`（record 提交 `f2ba281` / PR #98）。 |
 | **发布后修复（2026-11-29）** | ① [#99](https://github.com/OrzMC/RealTime/pull/99)（`722ab15`）：`messages.yml` 形状自动迁移——加载时只把"形状已不匹配"的键（`command.usage`/`command.help.*` 缺 `{usage}`、`command.device.hint` 带 `{name}`/`{actions}`、关机类提示含 `<名字>`）换成默认值，形状正确的自定义键保留，启动日志列出迁移项。修掉"0.9.0 只换 jar 升级"后操作行重复/旧用法提示/旧帮助语法。② [#100](https://github.com/OrzMC/RealTime/pull/100)（`f05d86d`）：平台文案对齐 0.10.0 并已推送 Hangar 主页 + Modrinth body（4,555 字符），核对记录/审计段换成 2026-11-29 实测。③ [#101](https://github.com/OrzMC/RealTime/pull/101)（`c6e0d1e`）：**Hangar 版本描述自动化**——构建脚本设置 publish 插件的 `changelog`（优先 `-PhangarChangelogFile=dist/release-notes.md`，其次 `CHANGELOG` 版本段，2,000 字符整行截断），工作流已接；`printHangarChangelog` 可本地预览。**历史版本 `0.4.0`–`0.10.0` 的版本描述按维护者决定不再补**（API 无编辑端点）。 |④ [#102](https://github.com/OrzMC/RealTime/pull/102)（`3ca38d8`）：`platform-audit.sh` 把 Hangar 一句话简介与文档权威文本**逐字比对**；维护者已手动改好 Hangar 一句话（112 字符、与文档一致），文档/审计记录据此更新。
-| **父仓库集成** | `tools/RealTime` 已登记为子模块；gitlink 当前指向 RealTime main `e71fc20`（2026-12-28 PR27 `/rtime board` 合并；此前 `10aa3c8` = v0.11.0 发布线）。红石模块默认开启；只改 `tools/RealTime` 与本 HANDOFF，不碰其他子模块。 |
+| **父仓库集成** | `tools/RealTime` 已登记为子模块；gitlink 当前指向 RealTime main `96933d1`（v0.12.0 已发布，main = 0.13.0-SNAPSHOT；此前 `e71fc20` = PR27 `/rtime board` 合并、`10aa3c8` = v0.11.0）。红石模块默认开启；只改 `tools/RealTime` 与本 HANDOFF，不碰其他子模块。 |
 | **发布准备 / 真机验收** | PR #24 已合并，补齐 `CHANGELOG.md` 0.1.0、发布安全门禁与校验脚本；PR #25 已合并，交接文档为 [`docs/operations/production-acceptance-0.1.0.md`](https://github.com/OrzMC/RealTime/blob/main/docs/operations/production-acceptance-0.1.0.md)，覆盖安装、时区、BCD、设备退休、cleanup、迁移、重启和停止条件（已按 PR12 的 `minute`/`second` 两种分辨率更新）。**0.1.0 真机验收已通过（STAGING ACCEPTED）并已发 GitHub Release**；PR15–PR17 目前只有单测 + CI（`verify`、Paper/Folia `smoke`、`cleanup-smoke`、PAPI 全 8 项）背书，**analog 编码与分组布局的真机验收待做**（需要操作者在线：讲台所在区块要 entity-ticking 比较器才有读数）。 |
 
 ### 1.1 并行的第二条线：`plugin`（2026-11-04，pi）
@@ -603,6 +604,27 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
 - 本轮只修改父仓库子模块登记与文档；未改 `tools/RealTime`、`plugin`（OrzMCPlugin）或模板业务代码。父仓库 PR 保持 Draft，不自动合并。
 
 ## 5. 会话日志（Session Log，只追加，最新在最上）
+
+### 2026-12-28 — AI（**RealTime v0.12.0 发布（/rtime board + Folia 验收文档）+ 父仓库 bump**）
+
+**做了什么**
+- 文档同步：合入 Folia 26.3 物理输出验收报告（原 #105），更新 `docs/usage.md`/`README.md` Folia 支持边界与七段灯牌最终验收记录；
+  关闭已被并入的旧 docs PR #105。
+- 发布准备 PR #107（`8338739`）：闭合 `CHANGELOG ## [0.12.0]`（升级须知：schema v7→v8、旧段条板/像素板兼容、保留字 `board`）；
+  dry-run run `52212928899` 通过 → annotated tag `v0.12.0` → Release run `52213102344`（维护者批准 release）全绿。
+- 发布结果：GitHub Release `RealTime-0.12.0.jar` 2,445,928 B sha256 `48a49e17…b94159e`（本地可复现构建逐字节一致）；
+  Hangar 0.12.0（version id 37491）+ 主页、Modrinth OZB24NFh + 项目页全部自动成功。
+- 发布后记录 PR #108（`96933d1`）：版本推进 0.13.0-SNAPSHOT，更新 README/architecture/roadmap/release 历史/platform-listings。
+- 父仓库本 PR bump `tools/RealTime` → `96933d1` 并更新本 HANDOFF。
+
+**结果 / 产出文件**
+- RealTime main = `96933d1`（v0.12.0 已发布，0.13.0-SNAPSHOT）；tag `v0.12.0` 指向 `8338739`。
+- 父仓库本 PR 只 bump `tools/RealTime` + 本 HANDOFF。
+- 本地测试服已装最终 jar sha256 `fa8eaf04…f6a29fe`（注：正式发布 jar 为 0.12.0 可复现构建 `48a49e17…`，本地测试服当前仍是 0.12.0-SNAPSHOT 预发布构建；需要时可换正式包）。
+
+**遗留 / 下一步**
+- 下次发版/功能开发从 0.13.0-SNAPSHOT 继续；进入下一任务前先跑 `boot-check.sh` 并读 §1.5。
+- 本地测试服若需与正式 0.12.0 完全一致，可把 `plugins/RealTime-0.12.0.jar`（GitHub Release 资产）换入。
 
 ### 2026-12-28 — AI（**RealTime PR27 `/rtime board` 验收通过并合并 + 父仓库 bump**）
 
