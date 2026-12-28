@@ -163,6 +163,9 @@ swift --version                 # Apple Swift version 6.0.3
 | **纯文档/CHANGELOG push 不跑 CI** | `push.paths-ignore` | main 上的文档提交 |
 | **Windows job 只在源码/依赖/工作流变更时跑** | `ci.yml` 的 `Detect source changes`（`git diff HEAD~1 HEAD -- Sources Package.swift Package.resolved .github/workflows`） | **每次非源码 push 省 13 分钟** |
 | **`release.yml` 支持 `dry-run`** | 新增输入；`publish`/`verify-linux` 跳过 | 把 1–3 次真实重发（15–20 分/次）换成 1 次 dry-run |
+| **parity 台账 + 三处 CI 门禁** | `docs/spec/parity.json` / `scripts/verify/parity.py` | 不再"凭记忆决定两边都改"（见 `two-cli-strategy.md`） |
+| **推前验证钩子（pre-push）** | `scripts/dev/prepush.sh` + `scripts/dev/install-hooks.sh` | 把 W1（每推一次排 3.3 分钟）变成 **20–27 秒**；实测 `OrzMCKit` 一次 = 可移植性 1s + air 构建/单测 19–26s |
+| **验收判据只有一份（M2）** | `scripts/accept/cli.py`（父仓库），两侧 CI 稀疏检出调用 | 少维护 1566 → 870 行；同一份断言同时压两个实现，落地当天就抓出 Swift 侧 3 个真 bug |
 
 **dry-run 实测（2026-10-19，`tag=v0.15.0`）**：`verify` + 五个构建（macOS ×2、Linux ×2、Windows zip）
 全部 success，`publish` / `verify-linux` **skipped**，**总耗时 10 分钟**；发版前后 Release 资产快照
@@ -170,9 +173,6 @@ swift --version                 # Apple Swift version 6.0.3
 
 → 标准动作：**发版前必跑一次**
 `gh workflow run release.yml -f tag=vX.Y.Z -f dry-run=true`，绿了再正式 dispatch（不带 `dry-run`）。
-| **parity 台账 + 三处 CI 门禁** | `docs/spec/parity.json` / `scripts/verify/parity.py` | 不再"凭记忆决定两边都改"（见 `two-cli-strategy.md`） |
-| **推前验证钩子（pre-push）** | `scripts/dev/prepush.sh` + `scripts/dev/install-hooks.sh` | 把 W1（每推一次排 3.3 分钟）变成 **20–27 秒**；实测 `OrzMCKit` 一次 = 可移植性 1s + air 构建/单测 19–26s |
-| **验收判据只有一份（M2）** | `scripts/accept/cli.py`（父仓库），两侧 CI 稀疏检出调用 | 少维护 1566 → 870 行；同一份断言同时压两个实现，落地当天就抓出 Swift 侧 3 个真 bug |
 
 ## 3.7 流程规则（写进协作约定，按收益排序）
 

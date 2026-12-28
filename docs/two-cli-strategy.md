@@ -79,7 +79,7 @@
 | 里程碑 | 内容 | 收益 | 状态 |
 |---|---|---|---|
 | **M1** | 台账 + 校验器 + **三处 CI 门禁**（父仓库 `check.py`、两个子模块各自的 `ledger` job） | 不再"凭记忆决定两边改不改"；落后可见、可到期；**台账与真实 capabilities 双向对账** | ☑ 已完成 |
-| **M2** | **共享验收 harness** | ☑ **已完成（2026-10-19）**：`scripts/accept/cli.py` 一份，两侧 CI 稀疏检出父仓库调用；删除两份副本（842 + 724 行）；`--frozen` 表达冻结二进制专属用例 |
+| **M2** | **共享验收 harness** | 共享 `scripts/accept/cli.py` 一份，两侧 CI 稀疏检出父仓库调用；删除两份副本（842 + 724 行）；`--frozen` 表达冻结二进制专属用例 | ☑ **已完成（2026-10-19）** |
 | **M3** | ~~Python 作发行通道（转发 Swift 真身）~~ | ~~功能只有一份~~ | ⛔ **已归档（2026-10-20）**：方向改为「**Python 是主体与唯一对外分发**，Swift 同步迭代但不分发」，见 §6 |
 
 ### 5.1 M3 评估（2026-10-20）
@@ -155,7 +155,7 @@
 | 项 | 落地形态 |
 |---|---|
 | 规范 | `install-update.md` **§10.1**：launcher / payload 两个角色（F1 裁定）、`ORZMC_RUNTIME` 开关、`SHA256SUMS` 强校验、转发语义、版本号语义 |
-| PyPI CLI | `feat(runtime)`（`OrzPythonMC#80`）：`ORZMC_RUNTIME=swift` 时转发；`orzmc runtime status|install` 管理真身 |
+| PyPI CLI | `feat(runtime)`（`OrzPythonMC#80`）：`ORZMC_RUNTIME=swift` 时转发；`orzmc runtime status\|install` 管理真身 |
 | 台账 | `parity.json`：`runtime` = python `lead` / swift `na`（真身自己就是被转发方） |
 | 验收 | 共享 harness `contract/runtime-status-shape`（只有实现该命令的一侧跑） |
 | 端到端 | 真实资产实测：`ORZMC_RUNTIME=swift orzmc --version` → 首次下载 `orzmc-macos-x86_64`（SHA256 校验）→ 输出**真身** `0.18.0`；`install.conf` 记 `channel=wrapper` |
