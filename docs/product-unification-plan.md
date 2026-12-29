@@ -95,7 +95,6 @@ natives OS-arch 规则、Java 版本推导、Fabric/Forge/Paper provider、启�
 | D11 | **外部 Swift 依赖版本策略：HEAD 制**——`OrzMCKit` 的 `MojangAPI`/`PaperMC`/`OrzSwiftKit` 改用 `branch: main` | 与 Q7 一致，支撑快速迭代 |
 | D12 | **`MojangAPI` 平台下限抬到 macOS 13 / iOS 16**（消费 `CacheKit`） | 统一缓存层跨包复用；预稳定期可接受 |
 | D13（已替代） | **Swift `orzmc` CLI 作为发行产品**：独立 release 线（`OrzMCKit` 的 release-please + tag `vX.Y.Z`），资产 `orzmc-macos-{arm64,x86_64}`，与 Python 同规范（install.conf / PATH / 补全 / `update` / `uninstall` / `app`）；版本身份暂用 OrzMCKit 版本线（是否与 Python 统一待定） | 兑现 D7「一个 `orzmc`」：两面都发行 |
-
 | D14（已替代） | **迭代收敛到单一 CLI 实现**：以 **Swift `orzmc`** 为唯一 CLI 方向，**Python CLI 进入维护模式**（只修安全/致命缺陷，不再新增功能）；Swift 侧跨平台验证通过后**停掉 Python CLI 的迭代** | 维护「一份规范 + 两套实现」的双份迭代成本已高于收益（2026-10 的 CLI 契约 0.2 就要在两侧各改一遍）；Swift 长期会走向跨平台，且 GUI 已共用 `Game` 引擎，收敛后引擎只有一份。**但收敛必须由验证驱动**，见 D14.1 的退场判据 |
 
 **D14.1 Python CLI 退场判据（历史，已替代）**：以下为旧方案，并非当前执行规则。
