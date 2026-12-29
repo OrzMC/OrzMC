@@ -30,9 +30,6 @@
 [submodule "profile"]
 	path = profile
 	url = https://github.com/OrzMC/.github.git
-[submodule "tools/DeathChest"]
-	path = tools/DeathChest
-	url = https://github.com/OrzMC/death-chest
 [submodule "deploy"]
 	path = deploy
 	url = https://github.com/OrzMC/OrzMCDeploy.git
