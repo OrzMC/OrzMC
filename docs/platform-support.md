@@ -63,7 +63,7 @@
 
 > runner 上 **Rosetta 2 已预装**（日志里是 `Rosetta 已安装`）；两个 job 都保留了"缺失就装"的分支。
 
-> **CI runner 策略（2026-12-30）**：日常 PR/push 的 `swift/app` macOS job 已从紧缺的 arm64 `macos-26` 固定到独立 Intel 池 `macos-15-intel`；主架构 arm64 由 `ci.yml` 每日 18:17 UTC `schedule` 在 `macos-26` 完整重跑保留；`release-app`/`release-ios` 默认 `macos-26`、可手动切 `macos-15-intel`。`intel` job（arm64 上交叉编译 x86_64）不变。证据、弃用时间与回退见 [`swift/app/docs/ci-runners.md`](../swift/app/docs/ci-runners.md)。
+> **CI runner 策略（2026-12-30）**：日常 PR/push 的 macOS job 已从紧缺的 arm64 池固定到独立 Intel 池 `macos-15-intel`（覆盖 `swift/app`、`swift/lib/OrzMCKit`、`python`、`ExarotonAPI`、`MCSManagerAPI`、`MojangAPI`、`OrzSwiftKit`、`backup`）；主架构 arm64 由各仓每日 `schedule` 在 `macos-26` 完整重跑保留（发布/验收默认 `macos-26`，可手动切 `macos-15-intel`）。`swift/app` 的 `intel` job（arm64 上交叉编译 x86_64）保留在夜间/手动。证据、弃用时间与回退见各仓 `docs/ci-runners.md`（入口：[`swift/app/docs/ci-runners.md`](../swift/app/docs/ci-runners.md)）。
 
 Intel 相关的运行时证据（代码层面）：
 
