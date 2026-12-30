@@ -12,7 +12,8 @@
 > 3. 本文件是**状态**，不是**规则**（规则在 `AGENTS.md`）也不是**方案**（方案在 `docs/`）。
 >    只放"现在到哪了、下一步做什么"，不复制规则与方案正文。
 >
-> **最后更新**：2026-12-30 by AI（**OrzMCApp CI macOS runner 策略：日常 PR 固定 macos-15-intel + 夜间/发布 macos-26**：OrzMCApp #186 squash `fdbc71832` 已合并；`ci.yml` 日常 macOS job 从紧缺的 arm64 `macos-26` 改为独立 Intel 池 `macos-15-intel`，新增每日 18:17 UTC schedule 在 `macos-26` 完整重跑主架构回归，`intel` job 留在 `macos-26` 做 x86_64 交叉编译，缓存 key 加 `runner.arch`；`release-app`/`release-ios` 增加 `runner` 输入（默认 `macos-26`，可切 `macos-15-intel`）且 `release-app` 增加 universal 断言；新增 `swift/app/docs/ci-runners.md`。实测：`macos-15-intel` 全绿 30m10s（冷缓存），`runner=macos-26` dispatch 全绿但拿机等 0–18 分钟，`macos-26-intel` 命中 runner-images#15596 挂死（45m 作业上限后 55m 才结束）→ 故避开。见 §5）<br>
+> **最后更新**：2026-12-30（续）by AI（**OrzMCApp CI runner 策略 follow-up #187 + 缓存实测**：`intel` 交叉编译 job 不再随 main push 跑（只在 schedule / dispatch / PR 带 `intel` label），避免合并 main 时再抢 arm64 队列；`swift/app` 指针 `fdbc71832` → `fc6f098a0`。Intel 缓存命中后完整 PR CI **10m51s**（冷缓存 30m10s），各 job 全绿；main push 首次 Intel 冷构建已落盘两套缓存（iOS build `xcode-ios-X64-*` / macOS build `xcode-macos-X64-*`）。见 §5）<br>
+> 上一轮更新：2026-12-30 by AI（**OrzMCApp CI macOS runner 策略：日常 PR 固定 macos-15-intel + 夜间/发布 macos-26**：OrzMCApp #186 squash `fdbc71832` 已合并；`ci.yml` 日常 macOS job 从紧缺的 arm64 `macos-26` 改为独立 Intel 池 `macos-15-intel`，新增每日 18:17 UTC schedule 在 `macos-26` 完整重跑主架构回归，`intel` job 留在 `macos-26` 做 x86_64 交叉编译，缓存 key 加 `runner.arch`；`release-app`/`release-ios` 增加 `runner` 输入（默认 `macos-26`，可切 `macos-15-intel`）且 `release-app` 增加 universal 断言；新增 `swift/app/docs/ci-runners.md`。实测：`macos-15-intel` 全绿 30m10s（冷缓存），`runner=macos-26` dispatch 全绿但拿机等 0–18 分钟，`macos-26-intel` 命中 runner-images#15596 挂死（45m 作业上限后 55m 才结束）→ 故避开。见 §5）<br>
 > 上一轮更新：2026-12-28（续）by AI（**RealTime 预览媒体 + 可复用媒体工作流**：README/docs/usage/平台正文新增 2 张 WebP 与 11.5 秒演示视频；媒体托管在 GitHub Release `media-v1` pre-release，不进 git；新增 `scripts/prepare-media.sh` / `scripts/publish-media.sh` 与 `docs/operations/media.md` 快速流程；PR #116/#117 合并，Hangar/Modrinth 平台文案同步且 `platform-audit --version 0.13.0` 通过；父仓库 bump 到 `f0d80ee`。见 §1.5 与 §5）<br>
 > 上一轮更新：2026-12-28 by AI（**RealTime v0.13.0 发布 + 顶层补全/平台审计修复 + 测试服更新 + site 去 C2PA**：PR #109–#115 全部合并；tag `v0.13.0` → Release run `52264800391` 全绿，GitHub/Hangar/Modrinth 步骤全过，Modrinth 项目审核中待复核；Paper/Folia 测试服已装 `RealTime-0.13.0.jar`（sha256 `59b523bf…`，旧 0.12.0 已备份）；`site` 5 张 hero 图 C2PA 已无损移除并 bump 指针。见 §1.5 与 §5）<br>
 > 上一轮更新：2026-12-13（续 3）by AI（**OrzMCLobby 1.2.0：按需启停（睡/醒）上线**：核心空载自动休眠、有人要进就唤醒（Exaroton 式），但执行是**可配置出口**（`http`/`command`/`rcon`/`none`），插件里没有任何 MCSManager/docker/systemd 专属逻辑；`targets[]` 支持 paper+folia 各自独立策略；就绪轮询改成「每目标一份」（原来每玩家一份 2s ping），交接限速 2/s，唤醒去重 + 退避 + 崩溃熔断。测试服实测：2 人同时进只发 1 次 `open`、就绪后自动送入、空载 2 分钟 RCON `stop` → 面板 0；paper 与 folia 都验过。tag `v1.2.0` 已发布，父仓库指针 bumped。见 §5 最新一条）<br>
@@ -134,7 +135,7 @@ python3 scripts/verify/check.py        # 父仓库组合校验（登记表一致
 - `scripts/verify/check.py` 本机 exit 0（含新增的「申请材料 client_id/tenant_id ↔ 两套实现内置值」检查）
 - 官网 **hero 慢网重叠已修**：`site` `d12b1e8`（PR #36，父 #344），已部署上线并过 `post_deploy_check.py`；不变量「hero `<img>` 必须带 width/height」已写进模板与 CSS 注释
 - `RELEASES.md` 基准组合已刷到 **2026-12-12**（python v2.19.0 + OrzMCKit 0.22.0 + app 锁文件对齐）
-- 四个子模块指针：`python 68af82d` / `swift/lib/OrzMCKit 5935087` / `swift/app fdbc71832` / `site d12b1e8`
+- 四个子模块指针：`python 68af82d` / `swift/lib/OrzMCKit 5935087` / `swift/app fc6f098a0` / `site d12b1e8`
 
 ### 1.0 世界优化单仓改造（2026-11-14，pi）——**进行中，下次从这里继续**
 
@@ -608,6 +609,12 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
 - 本轮只修改父仓库子模块登记与文档；未改 `tools/RealTime`、`plugin`（OrzMCPlugin）或模板业务代码。父仓库 PR 保持 Draft，不自动合并。
 
 ## 5. 会话日志（Session Log，只追加，最新在最上）
+
+### 2026-12-30（续）— AI（**OrzMCApp CI runner 策略 follow-up：intel job 退出 main push + Intel 缓存命中验证**）
+
+- `OrzMC/OrzMCApp` PR #187（squash `fc6f098a0`）：`intel` job 改为只在 `schedule` / `workflow_dispatch` / PR 带 `intel` label 时跑，不再随 main push 抢占 `macos-26` arm64（实测 main push 的 intel job 排队 20 分钟后被自动取消）。日常 x86_64 切片已由 `macos-15-intel` 原生构建覆盖；夜间 schedule 保留 arm64 原生 + 交叉编译验证。同步 `docs/ci-runners.md` 与 `docs/iteration-flow.md`。
+- 缓存命中验证（PR #187，run `52696213032`）：全绿，整套 **10m51s**（对比 #186 冷缓存 30m10s）；`split` 6s、`protocol-live` 3m33s、`build (macOS)` 8m20s、`build (iOS Simulator)` 5m15s、`ui-smoke` 10m40s；拿机等待约 5 秒。
+- 父仓库指针：`swift/app` `fdbc71832` → `fc6f098a0`。
 
 ### 2026-12-30 — AI（**OrzMCApp CI macOS runner 策略：日常 Intel 池 + 夜间 arm64 完整回归**）
 
