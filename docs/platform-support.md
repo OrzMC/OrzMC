@@ -1,6 +1,6 @@
 # 平台支持矩阵（macOS 版本 / 芯片架构）
 
-> **状态**：现行 · **最后更新**：2026-10-26
+> **状态**：现行 · **最后更新**：2026-12-30
 > **适用**：OrzMC 的 GUI（`swift/app`）、Swift 逻辑层（`swift/lib/*`）、对外分发的 Python CLI（`python`）。
 > 相关：[`two-cli-strategy.md`](two-cli-strategy.md)（分发口径）、[`product-architecture.md`](product-architecture.md)（分层模型）。
 
@@ -62,6 +62,8 @@
 | 父仓库 | `verify`（ubuntu） | `scripts/dev/check-platforms.sh --declarations-only` | ✅ 分层一致（GUI 14 / 逻辑层 ≤13 / 无写死 ARCHS） |
 
 > runner 上 **Rosetta 2 已预装**（日志里是 `Rosetta 已安装`）；两个 job 都保留了"缺失就装"的分支。
+
+> **CI runner 策略（2026-12-30）**：日常 PR/push 的 `swift/app` macOS job 已从紧缺的 arm64 `macos-26` 固定到独立 Intel 池 `macos-15-intel`；主架构 arm64 由 `ci.yml` 每日 18:17 UTC `schedule` 在 `macos-26` 完整重跑保留；`release-app`/`release-ios` 默认 `macos-26`、可手动切 `macos-15-intel`。`intel` job（arm64 上交叉编译 x86_64）不变。证据、弃用时间与回退见 [`swift/app/docs/ci-runners.md`](../swift/app/docs/ci-runners.md)。
 
 Intel 相关的运行时证据（代码层面）：
 
