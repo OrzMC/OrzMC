@@ -12,7 +12,8 @@
 > 3. 本文件是**状态**，不是**规则**（规则在 `AGENTS.md`）也不是**方案**（方案在 `docs/`）。
 >    只放"现在到哪了、下一步做什么"，不复制规则与方案正文。
 >
-> **最后更新**：2026-12-30（续 3）by AI（**合并可合并的子模块 PR + 清理无用分支**：合并 `OrzMCBackup#101`、`OrzPythonMC#121`、`MojangAPI#12`、`OrzMCLobby#27`、`OrzAppUpdater#1`（本地验证 OrzAppUpdaterCoreTests 4 passed）、`OrzMCApp#189`（锁 MojangAPI/OrzAppUpdater 新指针）；`OrzMCPlugin#660`（build/folia-smoke fail）、`OrzMCKit#111`（linux fail）仍不可合并已保留；删除 `PluginTemplate` 4 条已合并/关闭的远端分支与各子模块本地 feature 分支；父仓库 bump 6 个子模块指针。详见 §5）<br>
+> **最后更新**：2026-12-30（续 4）by AI（**处理 OrzMCKit #111 与 OrzMCPlugin #660**：Kit 合并 `1ad7f773d`（swift-nio 2.97.1→2.106.1 + Linux 容器 Swift 6.0→6.2，修复 swift-tools-version 6.1 解析失败）；Plugin #660 自动合并进 develop `c6ff1d2f8`（Paper API 26.3.build.251→278-stable，修复 MockBukkit 4.134.1 的 RegistryKey.WORLD_CLOCK 缺失；folia-smoke 429 重跑通过；main 指针未动）；App #190 `202c16d79` 同步锁文件；父仓库 bump `swift/lib/OrzMCKit 1ad7f773d` + `swift/app 202c16d79`。见 §5）<br>
+> 上一轮更新：2026-12-30（续 3）by AI（**合并可合并的子模块 PR + 清理无用分支**：合并 `OrzMCBackup#101`、`OrzPythonMC#121`、`MojangAPI#12`、`OrzMCLobby#27`、`OrzAppUpdater#1`（本地验证 OrzAppUpdaterCoreTests 4 passed）、`OrzMCApp#189`（锁 MojangAPI/OrzAppUpdater 新指针）；`OrzMCPlugin#660`（build/folia-smoke fail）、`OrzMCKit#111`（linux fail）仍不可合并已保留；删除 `PluginTemplate` 4 条已合并/关闭的远端分支与各子模块本地 feature 分支；父仓库 bump 6 个子模块指针。详见 §5）<br>
 > 上一轮更新：2026-12-30（续 2）by AI（**CI macOS runner 策略批次 2：其余子模块全部跟进**：`OrzMCKit#110`、`OrzPythonMC#122`、`ExarotonAPI#4`、`MCSManagerAPI#3`、`MojangAPI#11`、`OrzSwiftKit#23`、`OrzMCBackup#120` 全部 squash 合并；各仓日常 macOS 固定 `macos-15-intel` + 每日 schedule `macos-26`（arm64）主架构回归（Python 夜间恢复 6 平台 test/binary/installer；backup java `macos-tests (17)` 名称不变）；`OrzMCApp#188` 同步 5 个自有 Swift 依赖锁文件到新指针；父仓库 bump 8 个子模块指针（`swift/app b72e05129`、`OrzMCKit 09424305`、`OrzSwiftKit aabcd0fe`、`ExarotonAPI 13f25897`、`MCSManagerAPI 54312ddb`、`MojangAPI f196bc0d`、`python e4f73553`、`backup 05ce4a37`）。PR 验证：各仓 macOS job 在 `macos-15-intel` 通过；并发触发多仓时 Intel 池也会排队（App 拿机 3–13 分钟、Python macos job 排队 9m23s、Mojang workflow 排队约 20 分钟），未出现代码失败。见 §5）<br>
 > 上一轮更新：2026-12-30（续）by AI（**OrzMCApp CI runner 策略 follow-up #187 + 缓存实测**：`intel` 交叉编译 job 不再随 main push 跑（只在 schedule / dispatch / PR 带 `intel` label），避免合并 main 时再抢 arm64 队列；`swift/app` 指针 `fdbc71832` → `fc6f098a0`。Intel 缓存命中后完整 PR CI **10m51s**（冷缓存 30m10s），各 job 全绿；main push 首次 Intel 冷构建已落盘两套缓存（iOS build `xcode-ios-X64-*` / macOS build `xcode-macos-X64-*`）。见 §5）<br>
 > 上一轮更新：2026-12-30 by AI（**OrzMCApp CI macOS runner 策略：日常 PR 固定 macos-15-intel + 夜间/发布 macos-26**：OrzMCApp #186 squash `fdbc71832` 已合并；`ci.yml` 日常 macOS job 从紧缺的 arm64 `macos-26` 改为独立 Intel 池 `macos-15-intel`，新增每日 18:17 UTC schedule 在 `macos-26` 完整重跑主架构回归，`intel` job 留在 `macos-26` 做 x86_64 交叉编译，缓存 key 加 `runner.arch`；`release-app`/`release-ios` 增加 `runner` 输入（默认 `macos-26`，可切 `macos-15-intel`）且 `release-app` 增加 universal 断言；新增 `swift/app/docs/ci-runners.md`。实测：`macos-15-intel` 全绿 30m10s（冷缓存），`runner=macos-26` dispatch 全绿但拿机等 0–18 分钟，`macos-26-intel` 命中 runner-images#15596 挂死（45m 作业上限后 55m 才结束）→ 故避开。见 §5）<br>
@@ -611,6 +612,14 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
 - 本轮只修改父仓库子模块登记与文档；未改 `tools/RealTime`、`plugin`（OrzMCPlugin）或模板业务代码。父仓库 PR 保持 Draft，不自动合并。
 
 ## 5. 会话日志（Session Log，只追加，最新在最上）
+
+### 2026-12-30（续 4）— AI（**OrzMCKit #111 + OrzMCPlugin #660 修复并合并**）
+
+- `OrzMCKit#111` → `1ad7f773d`（merged main）：swift-nio 2.97.1→2.106.1；根因 linux 容器 `swift:6.0` 无法解析 `swift-tools-version 6.1.0` 的 swift-nio，已把 CI/release 的 Linux 容器与 `scripts/dev/linux-build.sh` 默认镜像升到 Swift 6.2（包自身仍 tools-version 6.0），全 job 绿（linux 4m03s）。
+- `OrzMCPlugin#660` → `c6ff1d2f8`（auto-merged into develop；main 不动）：gradle-minor-patch 7 项更新（Kotlin 2.5.0 / run-paper 3.2.0 / pitest 1.31.0 / Gradle 9.9.4 / MockBukkit 4.134.1）；根因 `build` integrationTest `NoSuchFieldError RegistryKey.WORLD_CLOCK` —— MockBukkit 4.134.1 需要更新的 paper-api，`gradle.properties` 的 `paper_api_version` 26.3.build.251→**26.3.build.278-stable** 后通过；`folia-smoke` 的 Maven 429 为网络瞬态，重跑绿。全部检查绿（build/folia-smoke/e2e-* / approval-gate）。
+- `OrzMCApp#190` → `202c16d79`：Xcode 锁文件 `orzmckit` 同步 `1ad7f773d`（冷缓存 CI 全绿）。
+- 父仓库本次 bump：`swift/lib/OrzMCKit` `09424305e`→`1ad7f773d`、`swift/app` `9ec0adc71`→`202c16d79`；`plugin` 父指针不变（仍钉 main `9ccb28fef`，develop 已含 #660）。
+- 分支：Kit/Plugin 的 dependabot 远端分支随合并删除；本地 `pr-111`/`pr-660` 临时分支已删。
 
 ### 2026-12-30（续 3）— AI（**处理子模块可合并 PR + 清理无用分支 + 父仓库 bump**）
 
