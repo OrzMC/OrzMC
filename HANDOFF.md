@@ -12,7 +12,8 @@
 > 3. 本文件是**状态**，不是**规则**（规则在 `AGENTS.md`）也不是**方案**（方案在 `docs/`）。
 >    只放"现在到哪了、下一步做什么"，不复制规则与方案正文。
 >
-> **最后更新**：2026-12-30（续 2）by AI（**CI macOS runner 策略批次 2：其余子模块全部跟进**：`OrzMCKit#110`、`OrzPythonMC#122`、`ExarotonAPI#4`、`MCSManagerAPI#3`、`MojangAPI#11`、`OrzSwiftKit#23`、`OrzMCBackup#120` 全部 squash 合并；各仓日常 macOS 固定 `macos-15-intel` + 每日 schedule `macos-26`（arm64）主架构回归（Python 夜间恢复 6 平台 test/binary/installer；backup java `macos-tests (17)` 名称不变）；`OrzMCApp#188` 同步 5 个自有 Swift 依赖锁文件到新指针；父仓库 bump 8 个子模块指针（`swift/app b72e05129`、`OrzMCKit 09424305`、`OrzSwiftKit aabcd0fe`、`ExarotonAPI 13f25897`、`MCSManagerAPI 54312ddb`、`MojangAPI f196bc0d`、`python e4f73553`、`backup 05ce4a37`）。PR 验证：各仓 macOS job 在 `macos-15-intel` 通过；并发触发多仓时 Intel 池也会排队（App 拿机 3–13 分钟、Python macos job 排队 9m23s、Mojang workflow 排队约 20 分钟），未出现代码失败。见 §5）<br>
+> **最后更新**：2026-12-30（续 3）by AI（**合并可合并的子模块 PR + 清理无用分支**：合并 `OrzMCBackup#101`、`OrzPythonMC#121`、`MojangAPI#12`、`OrzMCLobby#27`、`OrzAppUpdater#1`（本地验证 OrzAppUpdaterCoreTests 4 passed）、`OrzMCApp#189`（锁 MojangAPI/OrzAppUpdater 新指针）；`OrzMCPlugin#660`（build/folia-smoke fail）、`OrzMCKit#111`（linux fail）仍不可合并已保留；删除 `PluginTemplate` 4 条已合并/关闭的远端分支与各子模块本地 feature 分支；父仓库 bump 6 个子模块指针。详见 §5）<br>
+> 上一轮更新：2026-12-30（续 2）by AI（**CI macOS runner 策略批次 2：其余子模块全部跟进**：`OrzMCKit#110`、`OrzPythonMC#122`、`ExarotonAPI#4`、`MCSManagerAPI#3`、`MojangAPI#11`、`OrzSwiftKit#23`、`OrzMCBackup#120` 全部 squash 合并；各仓日常 macOS 固定 `macos-15-intel` + 每日 schedule `macos-26`（arm64）主架构回归（Python 夜间恢复 6 平台 test/binary/installer；backup java `macos-tests (17)` 名称不变）；`OrzMCApp#188` 同步 5 个自有 Swift 依赖锁文件到新指针；父仓库 bump 8 个子模块指针（`swift/app b72e05129`、`OrzMCKit 09424305`、`OrzSwiftKit aabcd0fe`、`ExarotonAPI 13f25897`、`MCSManagerAPI 54312ddb`、`MojangAPI f196bc0d`、`python e4f73553`、`backup 05ce4a37`）。PR 验证：各仓 macOS job 在 `macos-15-intel` 通过；并发触发多仓时 Intel 池也会排队（App 拿机 3–13 分钟、Python macos job 排队 9m23s、Mojang workflow 排队约 20 分钟），未出现代码失败。见 §5）<br>
 > 上一轮更新：2026-12-30（续）by AI（**OrzMCApp CI runner 策略 follow-up #187 + 缓存实测**：`intel` 交叉编译 job 不再随 main push 跑（只在 schedule / dispatch / PR 带 `intel` label），避免合并 main 时再抢 arm64 队列；`swift/app` 指针 `fdbc71832` → `fc6f098a0`。Intel 缓存命中后完整 PR CI **10m51s**（冷缓存 30m10s），各 job 全绿；main push 首次 Intel 冷构建已落盘两套缓存（iOS build `xcode-ios-X64-*` / macOS build `xcode-macos-X64-*`）。见 §5）<br>
 > 上一轮更新：2026-12-30 by AI（**OrzMCApp CI macOS runner 策略：日常 PR 固定 macos-15-intel + 夜间/发布 macos-26**：OrzMCApp #186 squash `fdbc71832` 已合并；`ci.yml` 日常 macOS job 从紧缺的 arm64 `macos-26` 改为独立 Intel 池 `macos-15-intel`，新增每日 18:17 UTC schedule 在 `macos-26` 完整重跑主架构回归，`intel` job 留在 `macos-26` 做 x86_64 交叉编译，缓存 key 加 `runner.arch`；`release-app`/`release-ios` 增加 `runner` 输入（默认 `macos-26`，可切 `macos-15-intel`）且 `release-app` 增加 universal 断言；新增 `swift/app/docs/ci-runners.md`。实测：`macos-15-intel` 全绿 30m10s（冷缓存），`runner=macos-26` dispatch 全绿但拿机等 0–18 分钟，`macos-26-intel` 命中 runner-images#15596 挂死（45m 作业上限后 55m 才结束）→ 故避开。见 §5）<br>
 > 上一轮更新：2026-12-28（续）by AI（**RealTime 预览媒体 + 可复用媒体工作流**：README/docs/usage/平台正文新增 2 张 WebP 与 11.5 秒演示视频；媒体托管在 GitHub Release `media-v1` pre-release，不进 git；新增 `scripts/prepare-media.sh` / `scripts/publish-media.sh` 与 `docs/operations/media.md` 快速流程；PR #116/#117 合并，Hangar/Modrinth 平台文案同步且 `platform-audit --version 0.13.0` 通过；父仓库 bump 到 `f0d80ee`。见 §1.5 与 §5）<br>
@@ -610,6 +611,27 @@ Swift 侧少掉的只是「整包编译/单测」，静态与语法检查照旧�
 - 本轮只修改父仓库子模块登记与文档；未改 `tools/RealTime`、`plugin`（OrzMCPlugin）或模板业务代码。父仓库 PR 保持 Draft，不自动合并。
 
 ## 5. 会话日志（Session Log，只追加，最新在最上）
+
+### 2026-12-30（续 3）— AI（**处理子模块可合并 PR + 清理无用分支 + 父仓库 bump**）
+
+**已合并 PR**
+- `OrzMCBackup#101` → `7e702d2e5`：gradle/actions 6.4.1→6.5.0（checks 全绿）。
+- `OrzPythonMC#121` → `4475585ae`：python-deps 2 项依赖更新（checks 全绿）。
+- `OrzMojangAPI#12` → `1eab66a69`：swift-nio 2.97.1→2.106.1（间接依赖锁更新；unit 绿）。
+- `OrzMCLobby#27` → `e1529d658`：snakeyaml 2.3→2.7（build/CodeQL 绿）。
+- `OrzAppUpdater#1` → `54afcbba`：新增 Foundation-only `OrzAppUpdaterCore` 显式无状态检查（仓库无 CI；本地 `swift test --filter OrzAppUpdaterCoreTests` 4 tests passed）。
+- `OrzMCApp#189` → `9ec0adc71`：Xcode 锁文件同步 MojangAPI / OrzAppUpdater 新指针。⚠️ 运行中 ui-smoke 首次因 `macos-15-intel` 15m 未分配取消（`runner="" / steps=0`），rerun failed 后 21m02s 通过；说明高峰期 Intel 池也会排队/取消。
+
+**未合并（保留）**
+- `OrzMCPlugin#660`：build / folia-smoke FAILURE，BLOCKED。
+- `OrzMCKit#111`：linux FAILURE（其他 job 绿），不可合并。
+
+**分支清理**
+- 删除 `PluginTemplate` 4 条已合并/关闭 PR 的远端分支（`dependabot/github_actions/actions/setup-python-7`、`docs/github-only-template-branding`、`docs/licensed-plugin-template-icon`、`wangzhizhou-patch-1`）。
+- 清理本地已合并 feature 分支（各仓 `ci/macos-runner-strategy`、App `chore/deps-*` / `ci/*`）；`git fetch --prune` 清理远端跟踪引用。远端仅保留默认分支 + 3 条 open PR 分支（plugin #660、Kit #111、及当时 app #189 已随合并删除）。
+
+**父仓库指针（本次 bump）**
+- `backup 7e702d2e5`、`python 4475585ae`、`swift/lib/MojangAPI 1eab66a69`、`tools/OrzMCLobby e1529d658`、`swift/lib/OrzAppUpdater 54afcbba`、`swift/app 9ec0adc71`；`scripts/verify/check.py` 通过。
 
 ### 2026-12-30（续 2）— AI（**CI macOS runner 策略批次 2：OrzMCKit / Python / Swift 库 / backup 全部跟进**）
 
